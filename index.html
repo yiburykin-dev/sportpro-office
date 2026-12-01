@@ -4714,6 +4714,7 @@
           <section class="panel table-panel">
             <div class="toolbar ads-publications-toolbar">
               <button class="btn primary" id="adsNewPublicationBtn" type="button">Новая публикация вручную</button>
+              <button class="btn hidden" id="adsEditSelectedBtn" type="button">Редактировать</button>
               <button class="btn" id="adsCopyPublicationBtn" type="button">Копировать</button>
               <button class="btn danger" id="adsDeleteSelectedBtn" type="button">Удалить выбранные</button>
               <input class="search" id="search" type="search" placeholder="Поиск по теме или выводу">
@@ -8324,6 +8325,7 @@
     document.querySelector("#funnelExportPdfBtn").addEventListener("click", () => exportRowsToPdf("Реклама: лиды. итоги дня", funnelExportRows()));
     contentImportDate.addEventListener("change", renderContentImportControls);
     contentImportBtn.addEventListener("click", importSelectedContentToAds);
+    document.querySelector("#adsEditSelectedBtn").addEventListener("click", editSelectedAdRecord);
     document.querySelector("#adsCopyPublicationBtn").addEventListener("click", copySelectedAdsToContentPlan);
     document.querySelector("#adsDeleteSelectedBtn").addEventListener("click", deleteSelectedAdsRecords);
     contentCloudPullBtn.addEventListener("click", () => pullFromCloud());
@@ -8542,45 +8544,7 @@
       const record = records.find((item) => item.id === id);
       if (!record) return;
 
-      if (button.dataset.action === "edit") {
-        openAdsPublicationFormPanel();
-        const contentItem = getContentItemForAdRecord(record);
-        fields.id.value = record.id;
-        fields.date.value = record.date;
-        fields.time.value = record.time || contentItem?.time || "";
-        fields.platform.value = record.platform || contentItem?.platform || "Instagram";
-        updateAdPublicationTypeOptions(record.type);
-        updateAdsPlatformMetricFields();
-        fields.rubric.value = record.rubric || contentItem?.rubric || defaultContentRubrics()[0].name;
-        fields.topic.value = record.topic;
-        fields.prepare.value = record.prepare || contentItem?.prepare || "";
-        fields.text.value = record.text || contentItem?.text || "";
-        fields.cta.value = record.cta || contentItem?.cta || "";
-        fields.hashtags.value = record.hashtags || contentItem?.hashtags || "";
-        fields.owner.value = record.owner || contentItem?.owner || "";
-        fields.prepDeadline.value = record.prepDeadline || contentItem?.prepDeadline || "";
-        fields.impressions.value = Number(record.impressions) || 0;
-        fields.views.value = record.views;
-        fields.saves.value = record.saves;
-        fields.messages.value = record.messages;
-        fields.followers.value = getRecordFollowers(record);
-        fields.targetAction.value = record.targetAction || "Посещение профиля";
-        fields.targetActionCount.value = Number(record.targetActionCount) || 0;
-        fields.isAd.checked = Boolean(record.isAd);
-        fields.adDailyCost.value = Number(record.adDailyCost) || 0;
-        fields.adStartDate.value = record.adStartDate || record.date || "";
-        fields.adEndDate.value = record.adEndDate || record.adStartDate || record.date || "";
-        fields.adDays.value = adDateRangeDays(fields.adStartDate.value, fields.adEndDate.value);
-        fields.adBudget.value = adRecordBudget(record);
-        updateAdBudgetFields();
-        fields.link.value = record.link || contentItem?.link || "";
-        fields.preview.value = record.preview || contentItem?.preview || "";
-        fields.comment.value = record.comment || contentItem?.comment || "";
-        fields.conclusion.value = record.conclusion;
-        formTitle.textContent = "Редактирование";
-        cancelEditBtn.classList.remove("hidden");
-        fields.topic.focus();
-      }
+      if (button.dataset.action === "edit") startAdRecordEditing(record);
 
       if (button.dataset.action === "measure") {
         openMeasurementPanel(record.id);
@@ -13324,6 +13288,62 @@
       else alert(`${record.topic}\n\n${description}`);
     }
 
+    function renderAdsSelectionActions() {
+      const editButton = document.querySelector("#adsEditSelectedBtn");
+      const selectedCount = [...selectedRecordIds].filter((id) => records.some((record) => record.id === id)).length;
+      editButton.classList.toggle("hidden", selectedCount !== 1);
+    }
+
+    function editSelectedAdRecord() {
+      const selectedIds = [...selectedRecordIds].filter((id) => records.some((record) => record.id === id));
+      if (selectedIds.length !== 1) {
+        alert("Выберите одну публикацию для редактирования.");
+        return;
+      }
+      const record = records.find((item) => item.id === selectedIds[0]);
+      if (record) startAdRecordEditing(record);
+    }
+
+    function startAdRecordEditing(record) {
+      openAdsPublicationFormPanel();
+      const contentItem = getContentItemForAdRecord(record);
+      fields.id.value = record.id;
+      fields.date.value = record.date;
+      fields.time.value = record.time || contentItem?.time || "";
+      fields.platform.value = record.platform || contentItem?.platform || "Instagram";
+      updateAdPublicationTypeOptions(record.type);
+      updateAdsPlatformMetricFields();
+      fields.rubric.value = record.rubric || contentItem?.rubric || defaultContentRubrics()[0].name;
+      fields.topic.value = record.topic;
+      fields.prepare.value = record.prepare || contentItem?.prepare || "";
+      fields.text.value = record.text || contentItem?.text || "";
+      fields.cta.value = record.cta || contentItem?.cta || "";
+      fields.hashtags.value = record.hashtags || contentItem?.hashtags || "";
+      fields.owner.value = record.owner || contentItem?.owner || "";
+      fields.prepDeadline.value = record.prepDeadline || contentItem?.prepDeadline || "";
+      fields.impressions.value = Number(record.impressions) || 0;
+      fields.views.value = record.views;
+      fields.saves.value = record.saves;
+      fields.messages.value = record.messages;
+      fields.followers.value = getRecordFollowers(record);
+      fields.targetAction.value = record.targetAction || "Посещение профиля";
+      fields.targetActionCount.value = Number(record.targetActionCount) || 0;
+      fields.isAd.checked = Boolean(record.isAd);
+      fields.adDailyCost.value = Number(record.adDailyCost) || 0;
+      fields.adStartDate.value = record.adStartDate || record.date || "";
+      fields.adEndDate.value = record.adEndDate || record.adStartDate || record.date || "";
+      fields.adDays.value = adDateRangeDays(fields.adStartDate.value, fields.adEndDate.value);
+      fields.adBudget.value = adRecordBudget(record);
+      updateAdBudgetFields();
+      fields.link.value = record.link || contentItem?.link || "";
+      fields.preview.value = record.preview || contentItem?.preview || "";
+      fields.comment.value = record.comment || contentItem?.comment || "";
+      fields.conclusion.value = record.conclusion;
+      formTitle.textContent = "Редактирование";
+      cancelEditBtn.classList.remove("hidden");
+      fields.topic.focus();
+    }
+
     function copySelectedAdsToContentPlan() {
       const selected = records.filter((record) => selectedRecordIds.has(record.id));
       if (!selected.length) {
@@ -14132,6 +14152,7 @@
 
     function renderRows() {
       const visible = getVisibleRecords();
+      renderAdsSelectionActions();
       emptyState.classList.toggle("hidden", visible.length > 0);
       rowsEl.innerHTML = visible.map((record) => {
         const latest = getLatestMeasurement(record);
@@ -20473,6 +20494,7 @@
       } else {
         selectedSet.delete(checkbox.dataset.selectId);
       }
+      if (selectedSet === selectedRecordIds) renderAdsSelectionActions();
     }
 
     function handleContentPlanRowSelection(event) {
