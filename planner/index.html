@@ -108,6 +108,7 @@ dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;ma
 #svg.drawing,#svg.zm.drawing,#svg.drawing.panning{cursor:crosshair !important}
 .zlist button{display:flex;width:100%;gap:8px;align-items:center;margin:0 0 4px;min-height:30px;padding:4px 8px;font-size:13px;text-align:left}
 .zlist button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.pg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 8px}.pg button{padding:2px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;line-height:1.1;min-height:0}.pg button svg{flex:none}.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.chips button{padding:4px 8px;font-size:12px;min-height:28px}
 .hint{font-size:12px;color:var(--mut);margin:6px 0}
 </style>
 </head>
@@ -133,7 +134,7 @@ dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;ma
 <main>
   <aside class="l">
     <h2>Зоны зала</h2>
-    <button id="bzone" style="width:100%;margin-bottom:4px">✎ Редактировать зоны</button>
+    <button id="bzone" style="width:100%;margin-bottom:4px">✎ Зоны, помещения, зеркала</button>
     <div id="schemeBox"><h2>Схема помещения</h2>
     <button id="bsch" style="width:100%;margin-bottom:4px">⬆ Загрузить схему</button>
     <div id="schTools" hidden><button id="bruler" style="width:100%;margin-bottom:4px" title="Два щелчка — покажет расстояние в метрах">📐 Рулетка</button><button id="bcal" style="width:100%;margin-bottom:4px">📏 Масштаб по схеме</button><button id="bai" style="width:100%;margin-bottom:4px">✨ Черновик стен от Claude</button>
@@ -319,7 +320,133 @@ const zcol=a=>(ZK[a.kind]||ZK.strength)[1];
 function apts(a){if(!a.pts)a.pts=[[a.x1,a.y1],[a.x2,a.y1],[a.x2,a.y2],[a.x1,a.y2]];return a.pts}
 function abox(a){const p=apts(a);a.x1=Math.min(...p.map(q=>q[0]));a.x2=Math.max(...p.map(q=>q[0]));a.y1=Math.min(...p.map(q=>q[1]));a.y2=Math.max(...p.map(q=>q[1]))}
 function aarea(a){const p=apts(a);let s=0;for(let i=0;i<p.length;i++){const[x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];s+=x1*y2-x2*y1}return Math.abs(s)/2e6}
-function normAreas(){P.areas=P.areas||[];P.areas.forEach((a,i)=>{a.id=a.id||'z'+i+Math.random().toString(36).slice(2,5);if(!a.kind){const l=(a.label||'').toLowerCase();a.kind=/кардио/.test(l)?'cardio':/растяж|размин/.test(l)?'stretch':/свобод|гантел/.test(l)?'free':/функц|мульти/.test(l)?'func':'strength'}apts(a)})}
+function normAreas(){normRooms();P.areas=P.areas||[];P.areas.forEach((a,i)=>{a.id=a.id||'z'+i+Math.random().toString(36).slice(2,5);if(!a.kind){const l=(a.label||'').toLowerCase();a.kind=/кардио/.test(l)?'cardio':/растяж|размин/.test(l)?'stretch':/свобод|гантел/.test(l)?'free':/функц|мульти/.test(l)?'func':'strength'}apts(a)})}
+
+// ---- помещения (рецепшн, санузел, душевые…) и зеркала: правка в режиме «Зоны, помещения, зеркала» ----
+const RK={reception:['Рецепшн','#2f8fd6',['desk','chair']],trainer:['Комната тренера','#8a5cc2',['desk','chair']],wc:['Санузел','#19a7c9',['sink','toilet']],shower:['Душевые','#2f8fd6',['shower','drop']],locker:['Раздевалка','#d98a00',['locker','bench','hanger']],boiler:['Тепловой узел','#d9546a',['boiler','pipe']],tech:['Техническое помещение','#7a828c',['electro']],storage:['Склад, подсобка','#7a828c',['box']],custom:['Другое','#7a828c',[]]};
+const PICT={
+sink:['Раковина','<path d="M12 40H88V50Q88 76 62 76H38Q12 76 12 50Z"/><path d="M50 40V22H64V30"/>'],
+toilet:['Унитаз','<rect x="30" y="12" width="40" height="22" rx="4"/><path d="M26 40H74Q74 70 50 72Q26 70 26 40Z"/><path d="M42 72V86H58V72"/>'],
+urinal:['Писсуар','<path d="M34 10H66V50Q66 74 50 80Q34 74 34 50Z"/><path d="M50 80V92"/>'],
+shower:['Душ','<path d="M22 92V28Q22 14 36 14H52"/><path d="M46 24Q62 6 78 24Z"/><path d="M54 40V48M62 40V56M70 40V48M58 62V70M66 66V76"/>'],
+drop:['Вода','<path d="M50 10Q78 46 78 62A28 28 0 0 1 22 62Q22 46 50 10Z"/>'],
+hairdryer:['Фен','<path d="M14 34Q14 20 36 20H70Q86 20 86 34Q86 48 70 48H36Q14 48 14 34Z"/><path d="M58 48L54 88H42L46 48"/>'],
+mirror:['Зеркало','<ellipse cx="50" cy="40" rx="24" ry="30"/><path d="M50 70V90M38 90H62"/>'],
+bench:['Скамья','<rect x="10" y="38" width="80" height="12" rx="3"/><path d="M20 50V82M80 50V82"/>'],
+locker:['Шкафчики','<rect x="18" y="10" width="64" height="80" rx="3"/><path d="M50 10V90M40 46V56M60 46V56"/>'],
+hanger:['Вешалка','<path d="M50 38L12 66H88L50 38"/><path d="M50 38V30A8 8 0 1 0 42 22"/>'],
+desk:['Стойка, стол','<rect x="36" y="12" width="28" height="18" rx="2"/><path d="M10 42H90V56H10Z"/><path d="M18 56V88M82 56V88"/>'],
+chair:['Кресло','<path d="M34 14V50H70"/><path d="M34 50V84M70 50V84"/>'],
+boiler:['Бойлер, котёл','<rect x="26" y="10" width="48" height="74" rx="10"/><circle cx="50" cy="32" r="8"/><path d="M40 58H60M40 70H60M38 84V92M62 84V92"/>'],
+pipe:['Трубы, вентиль','<path d="M8 56H92"/><path d="M50 56V34"/><path d="M36 34H64"/><path d="M32 46V66M68 46V66"/>'],
+radiator:['Радиатор','<rect x="14" y="24" width="72" height="50" rx="6"/><path d="M30 30V68M44 30V68M58 30V68M72 30V68"/>'],
+electro:['Эл. щит','<rect x="22" y="10" width="56" height="80" rx="4"/><path d="M54 24L38 54H52L46 78L64 44H50Z"/>'],
+vent:['Вентиляция','<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="5"/><path d="M50 45Q40 20 56 16Q64 32 52 45"/><path d="M55 52Q82 52 82 68Q66 72 55 56"/><path d="M45 55Q34 80 20 68Q22 52 44 52"/>'],
+washer:['Стирка','<rect x="18" y="10" width="64" height="80" rx="6"/><circle cx="50" cy="58" r="20"/><path d="M30 24H34M44 24H70"/>'],
+wheelchair:['МГН','<circle cx="42" cy="16" r="7"/><path d="M42 28V54H66L76 82"/><path d="M42 42H64"/><path d="M32 60A22 22 0 1 0 60 86"/>'],
+firstaid:['Аптечка','<rect x="18" y="26" width="64" height="52" rx="6"/><path d="M50 38V66M36 52H64"/>'],
+box:['Склад','<path d="M14 34L50 18L86 34V74L50 90L14 74Z"/><path d="M14 34L50 50L86 34M50 50V90"/>']
+};
+const pictSVG=(id,x,y,sz,col)=>PICT[id]?`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(sz/100).toFixed(3)})" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${PICT[id][1]}</g>`:'';
+const pictMini=(id,sz)=>`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${PICT[id][1]}</svg>`;
+let rmTab='zones',selR=null,rDraw=false,rNew='custom';
+const rmEdit=exp=>!exp&&zoneMode&&rmTab!=='zones';
+function guessKind(l){l=(l||'').toLowerCase();return /рецеп|ресеп|reception/.test(l)?'reception':/тренер/.test(l)?'trainer':/санузел|туалет|\bwc\b|с\/у/.test(l)?'wc':/душ/.test(l)?'shower':/раздевал/.test(l)?'locker':/тепл|котел|котёл|узел/.test(l)?'boiler':/склад|подсоб|кладов/.test(l)?'storage':/техн|электр|венти/.test(l)?'tech':'custom'}
+function normRooms(){P.rooms=P.rooms||[];P.mirrors=P.mirrors||[];
+  P.rooms.forEach((r,i)=>{r.id=r.id||'r'+i+Math.random().toString(36).slice(2,5);if(!RK[r.kind])r.kind=guessKind(r.label);if(!Array.isArray(r.icons))r.icons=RK[r.kind][2].slice()});
+  P.mirrors.forEach((m,i)=>{m.id=m.id||'m'+i+Math.random().toString(36).slice(2,5)})}
+function roomSVG(r,C,exp){
+  const w=r.x2-r.x1,h=r.y2-r.y1,cx=(r.x1+r.x2)/2,col=(RK[r.kind]||RK.custom)[1],ed=rmEdit(exp)&&rmTab==='rooms',on=ed&&selR===r.id;
+  const lab=String(r.label||''),ic=(r.icons||[]).filter(i=>PICT[i]);
+  const fs=Math.max(100,Math.min(230,(w-160)/Math.max(5,lab.length*.6))),dh=160;
+  let sz=ic.length?Math.min(420,h-fs-dh-260,(w-160)/ic.length-40):0;if(sz<140)sz=0;
+  const showD=h>=fs+dh+260+(sz?sz+70:0);
+  const bh=(sz?sz+70:0)+fs+(showD?60+dh:0);let top=r.y1+Math.max(40,(h-bh)/2);
+  let g=`<rect x="${r.x1}" y="${r.y1}" width="${w}" height="${h}" fill="${C.room}"/><rect x="${r.x1}" y="${r.y1}" width="${w}" height="${h}" fill="${col}" fill-opacity=".10"/><rect x="${r.x1}" y="${r.y1}" width="${w}" height="${h}" fill="url(#h)" stroke="${on?'#ffb800':col}" stroke-width="${on?60:30}"/>`;
+  if(sz){const gap=40,tw=ic.length*sz+(ic.length-1)*gap;ic.forEach((id,i)=>{g+=pictSVG(id,cx-tw/2+i*(sz+gap),top,sz,col)});top+=sz+70}
+  g+=`<text x="${cx}" y="${top+fs*.85}" font-size="${fs}" text-anchor="middle" fill="${C.tx}" font-weight="600" pointer-events="none">${esc(lab)}</text>`;
+  if(showD)g+=`<text x="${cx}" y="${top+fs+60+dh*.85}" font-size="${dh}" text-anchor="middle" fill="${C.mu}" pointer-events="none">${(w/1000).toFixed(2)} × ${(h/1000).toFixed(2)} м</text>`;
+  return ed?`<g data-ro="${esc(r.id)}" style="cursor:move">${g}</g>`:g}
+const mHor=m=>(m.x2-m.x1)>=(m.y2-m.y1);
+function mirrorSVG(m,exp){const ed=rmEdit(exp)&&rmTab==='mirrors',on=ed&&selR===m.id,w=m.x2-m.x1,h=m.y2-m.y1;
+  let g=`<rect x="${m.x1}" y="${m.y1}" width="${w}" height="${h}" fill="#19a7c9" ${on?'stroke="#ffb800" stroke-width="40"':''}/>`;
+  g+=mHor(m)?`<line x1="${m.x1+40}" y1="${m.y1+h/2}" x2="${m.x2-40}" y2="${m.y1+h/2}" stroke="#d6f3fa" stroke-width="${Math.max(10,h/5)}" pointer-events="none"/>`:`<line x1="${m.x1+w/2}" y1="${m.y1+40}" x2="${m.x1+w/2}" y2="${m.y2-40}" stroke="#d6f3fa" stroke-width="${Math.max(10,w/5)}" pointer-events="none"/>`;
+  return ed?`<g data-mi="${esc(m.id)}" style="cursor:move"><rect x="${m.x1-90}" y="${m.y1-90}" width="${w+180}" height="${h+180}" fill="transparent"/>${g}</g>`:g}
+function rmHandles(){if(!rmEdit(false)||!selR)return'';const o=rmSel();if(!o)return'';const r=Math.max(60,(vb?vb.w:20000)/180);let s='';
+  const sq=(k,x,y,c)=>`<rect data-rh="${k}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${c}" stroke="#fff" stroke-width="${r*.3}" style="cursor:move"/>`;
+  if(rmTab==='rooms'){const c=(RK[o.kind]||RK.custom)[1];s+=sq('nw',o.x1,o.y1,c)+sq('ne',o.x2,o.y1,c)+sq('sw',o.x1,o.y2,c)+sq('se',o.x2,o.y2,c)}
+  else{const hz=mHor(o),yy=(o.y1+o.y2)/2,xx=(o.x1+o.x2)/2;s+=hz?sq('a',o.x1,yy,'#19a7c9')+sq('b',o.x2,yy,'#19a7c9'):sq('a',xx,o.y1,'#19a7c9')+sq('b',xx,o.y2,'#19a7c9')}
+  return s}
+function rmSel(){return (rmTab==='rooms'?P.rooms:P.mirrors).find(o=>o.id===selR)||null}
+const rmTabsHTML=()=>`<div class="row" style="margin-bottom:8px">${[['zones','Зоны'],['rooms','Помещения'],['mirrors','Зеркала']].map(([k,n])=>`<button data-rt="${k}" class="${rmTab===k?'pri':''}">${n}</button>`).join('')}</div>`;
+function rmTabsBind(el){el.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{rmTab=b.dataset.rt;selR=null;selA=null;rDraw=false;aDraw=false;svg.classList.remove('drawing');render()})}
+const rmLen=m=>Math.max(m.x2-m.x1,m.y2-m.y1);
+function rprops(el){
+  const isR=rmTab==='rooms',O=rmSel();
+  let h=rmTabsHTML();
+  if(isR){
+    h+=`<h2>Помещения и тех. зоны</h2><p class="hint">Добавить — выберите тип и протяните прямоугольник на плане:</p><div class="chips">${Object.entries(RK).map(([k,v])=>`<button data-rn="${k}" class="${rDraw&&rNew===k?'pri':''}"><span class="sw" style="background:${v[1]}"></span> ${esc(v[0])}</button>`).join('')}</div>`;
+    h+=`<div class="zlist">${(P.rooms||[]).map(r=>`<button data-rs="${esc(r.id)}" class="${r.id===selR?'on':''}"><span class="sw" style="background:${(RK[r.kind]||RK.custom)[1]}"></span><span style="flex:1">${esc(r.label||'Помещение')}</span><span style="color:var(--mut)">${(((r.x2-r.x1)*(r.y2-r.y1))/1e6).toFixed(1)} м²</span></button>`).join('')||'<p class="hint">Помещений пока нет</p>'}</div>`;
+    if(O)h+=`<h2>Выбранное помещение</h2><label>Название</label><input type="text" id="rlabel" value="${esc(O.label||'')}" style="width:100%"><label>Тип</label><select id="rkind" style="width:100%">${Object.entries(RK).map(([k,v])=>`<option value="${k}" ${O.kind===k?'selected':''}>${esc(v[0])}</option>`).join('')}</select>
+    <div class="row"><div><label>Ширина, м</label><input type="number" id="rw" step="0.05" min="0.5" value="${((O.x2-O.x1)/1000).toFixed(2)}"></div><div><label>Глубина, м</label><input type="number" id="rd" step="0.05" min="0.5" value="${((O.y2-O.y1)/1000).toFixed(2)}"></div></div>
+    <label>Пиктограммы (нажмите, чтобы включить или убрать)</label><div class="pg">${Object.entries(PICT).map(([k,v])=>`<button data-pi="${k}" class="${(O.icons||[]).includes(k)?'pri':''}" title="${esc(v[0])}">${pictMini(k,24)}<span>${esc(v[0])}</span></button>`).join('')}</div>
+    <p class="hint">Тянуть помещение — переместить. Квадратики в углах — менять размер. Пиктограммы показываются, если помещение достаточно большое.</p>
+    <div class="row"><button id="rdup">Копия</button><button id="rdel">Удалить</button></div>`;
+    else h+='<p class="hint">Щёлкните по помещению на плане или в списке, чтобы изменить название, размер и пиктограммы.</p>';
+  }else{
+    const tot=(P.mirrors||[]).reduce((a,m)=>a+rmLen(m),0)/1000;
+    h+=`<h2>Зеркала в зале</h2><button id="mnew" class="pri" style="width:100%">+ Добавить зеркало</button><p class="hint" id="mhint" ${rDraw?'':'hidden'}>Протяните линию вдоль стены: зеркало встанет полосой нужной длины</p>
+    <div class="zlist" style="margin-top:8px">${(P.mirrors||[]).map((m,i)=>`<button data-ms="${esc(m.id)}" class="${m.id===selR?'on':''}"><span class="sw" style="background:#19a7c9"></span><span style="flex:1">Зеркало ${i+1}</span><span style="color:var(--mut)">${(rmLen(m)/1000).toFixed(2)} м</span></button>`).join('')||'<p class="hint">Зеркал пока нет</p>'}</div>
+    <p class="hint">Всего: ${tot.toFixed(1)} м погонных</p>`;
+    if(O)h+=`<h2>Выбранное зеркало</h2><label>Длина, м</label><input type="number" id="mlen" step="0.1" min="0.5" value="${(rmLen(O)/1000).toFixed(2)}" style="width:100%"><p class="hint">Тянуть зеркало — переместить вдоль стены. Квадратики на концах — менять длину.</p><div class="row"><button id="mdup">Копия</button><button id="mdel">Удалить</button></div>`;
+    else h+='<p class="hint">Щёлкните по зеркалу на плане или в списке, чтобы изменить длину.</p>';
+  }
+  el.innerHTML=h;rmTabsBind(el);
+  const arm=(k)=>{rDraw=true;svg.classList.add('drawing');if(k)rNew=k;status(isR?'Протяните прямоугольник помещения на плане':'Протяните линию зеркала вдоль стены');render()};
+  el.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>arm(b.dataset.rn));
+  if($('mnew'))$('mnew').onclick=()=>arm();
+  el.querySelectorAll('[data-rs],[data-ms]').forEach(b=>b.onclick=()=>{selR=b.dataset.rs||b.dataset.ms;render()});
+  if(!O)return;
+  if(isR){
+    $('rlabel').onchange=e=>{snap();O.label=e.target.value.trim()||'Помещение';touch()};
+    $('rkind').onchange=e=>{snap();const old=RK[O.kind][0],nk=e.target.value;if(!O.label||O.label===old)O.label=RK[nk][0];O.kind=nk;O.icons=RK[nk][2].slice();touch()};
+    $('rw').onchange=e=>{const v=Math.round(+e.target.value*20)*50;if(v>=500){snap();O.x2=O.x1+v;touch()}};
+    $('rd').onchange=e=>{const v=Math.round(+e.target.value*20)*50;if(v>=500){snap();O.y2=O.y1+v;touch()}};
+    el.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{snap();const k=b.dataset.pi,i=O.icons.indexOf(k);if(i<0)O.icons.push(k);else O.icons.splice(i,1);touch()});
+    $('rdup').onclick=()=>{snap();const n=JSON.parse(JSON.stringify(O));n.id='r'+Date.now().toString(36);n.x1+=500;n.x2+=500;n.y1+=500;n.y2+=500;P.rooms.push(n);selR=n.id;touch()};
+    $('rdel').onclick=()=>{snap();P.rooms=P.rooms.filter(r=>r!==O);selR=null;touch()};
+  }else{
+    $('mlen').onchange=e=>{const v=Math.round(+e.target.value*20)*50;if(v>=500){snap();if(mHor(O))O.x2=O.x1+v;else O.y2=O.y1+v;touch()}};
+    $('mdup').onclick=()=>{snap();const n=JSON.parse(JSON.stringify(O));n.id='m'+Date.now().toString(36);const d=mHor(O)?[0,300]:[300,0];n.x1+=d[0];n.x2+=d[0];n.y1+=d[1];n.y2+=d[1];P.mirrors.push(n);selR=n.id;touch()};
+    $('mdel').onclick=()=>{snap();P.mirrors=P.mirrors.filter(m=>m!==O);selR=null;touch()};
+  }}
+function rmDown(e,x,y){
+  const sn=v=>Math.round(v/50)*50,isR=rmTab==='rooms',list=isR?P.rooms:P.mirrors;
+  if(rDraw){const s0=JSON.stringify(P);let o;
+    if(isR)o={id:'r'+Date.now().toString(36),label:RK[rNew][0],kind:rNew,icons:RK[rNew][2].slice(),x1:sn(x),y1:sn(y),x2:sn(x),y2:sn(y)};
+    else o={id:'m'+Date.now().toString(36),x1:sn(x),y1:sn(y),x2:sn(x),y2:sn(y)};
+    list.push(o);selR=o.id;drag={k:'Rn',o,x0:sn(x),y0:sn(y),s:s0,moved:false};return}
+  const hh=e.target.closest('[data-rh]'),cur=rmSel();
+  if(cur&&hh){drag={k:'Rh',o:cur,h:hh.dataset.rh,s:JSON.stringify(P),moved:false};return}
+  const g=e.target.closest(isR?'[data-ro]':'[data-mi]');
+  if(g){const id=isR?g.dataset.ro:g.dataset.mi,o=list.find(z=>z.id===id);if(o){selR=id;drag={k:'Rm',o,x0:x,y0:y,p0:{x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2},s:JSON.stringify(P),moved:false};render();return}}
+  drag={k:'p',sx:e.clientX,sy:e.clientY,v:{...vb}};svg.classList.add('panning');if(selR){selR=null;render()}}
+function rmMove(e){const [x,y]=pt(e),sn=v=>Math.round(v/50)*50,o=drag.o,isR=rmTab==='rooms';
+  if(drag.k==='Rn'){if(isR){o.x1=Math.min(drag.x0,sn(x));o.x2=Math.max(drag.x0,sn(x));o.y1=Math.min(drag.y0,sn(y));o.y2=Math.max(drag.y0,sn(y))}
+    else{const dx=sn(x)-drag.x0,dy=sn(y)-drag.y0;if(Math.abs(dx)>=Math.abs(dy)){o.x1=Math.min(drag.x0,sn(x));o.x2=Math.max(drag.x0,sn(x));o.y1=drag.y0-40;o.y2=drag.y0+40}else{o.y1=Math.min(drag.y0,sn(y));o.y2=Math.max(drag.y0,sn(y));o.x1=drag.x0-40;o.x2=drag.x0+40}}}
+  else if(drag.k==='Rh'){const h=drag.h;
+    if(isR){if(h.includes('n'))o.y1=sn(y);if(h.includes('s'))o.y2=sn(y);if(h.includes('w'))o.x1=sn(x);if(h.includes('e'))o.x2=sn(x)}
+    else if(mHor(o)){if(h==='a')o.x1=sn(x);else o.x2=sn(x)}else{if(h==='a')o.y1=sn(y);else o.y2=sn(y)}}
+  else{const dx=sn(x-drag.x0),dy=sn(y-drag.y0),p=drag.p0;o.x1=p.x1+dx;o.x2=p.x2+dx;o.y1=p.y1+dy;o.y2=p.y2+dy}
+  drag.moved=true;svg.innerHTML=draw(false)}
+function rmUp(){const d=drag;drag=null;svg.classList.remove('panning');if(!d)return;
+  if(d.k==='Rn'){rDraw=false;svg.classList.remove('drawing');const o=d.o,isR=rmTab==='rooms',list=isR?P.rooms:P.mirrors;
+    const bad=isR?(o.x2-o.x1<500||o.y2-o.y1<500):rmLen(o)<500;
+    if(bad){list.splice(list.indexOf(o),1);selR=null;status(isR?'Помещение слишком маленькое — протяните побольше':'Зеркало слишком короткое — протяните линию подлиннее');render();return}
+    undo.push(d.s);touch();if(isR)setTimeout(()=>{const i=$('rlabel');if(i){i.focus();i.select()}},50);return}
+  if(d.moved){const o=d.o;let t;if(o.x1>o.x2){t=o.x1;o.x1=o.x2;o.x2=t}if(o.y1>o.y2){t=o.y1;o.y1=o.y2;o.y2=t}
+    if(d.k==='Rh'&&((rmTab==='rooms'&&(o.x2-o.x1<500||o.y2-o.y1<500))||(rmTab==='mirrors'&&rmLen(o)<500))){P=JSON.parse(d.s);normAreas();status('Слишком маленький размер — изменение отменено');render();return}
+    undo.push(d.s);touch()}}
 function draw(exp){
   if(!P)return'';const B=bounds(),{st}=check();let s='';
   const R=(r,a)=>`<rect x="${r.x1}" y="${r.y1}" width="${r.x2-r.x1}" height="${r.y2-r.y1}" ${a}/>`;
@@ -330,16 +457,16 @@ function draw(exp){
   for(let x=Math.ceil(B.x1/1000)*1000;x<=B.x2;x+=1000)s+=`<line x1="${x}" y1="${B.y1}" x2="${x}" y2="${B.y2}" stroke="${C.gr}" stroke-width="10"/>`;
   for(let y=Math.ceil(B.y1/1000)*1000;y<=B.y2;y+=1000)s+=`<line x1="${B.x1}" y1="${y}" x2="${B.x2}" y2="${y}" stroke="${C.gr}" stroke-width="10"/>`;
   if(P.underlay&&showUL){const u=P.underlay,src=ulCache[u.src]||u.src;s+=`<image href="${esc(src)}" x="${u.x1}" y="${u.y1}" width="${u.x2-u.x1}" height="${u.y2-u.y1}" opacity="${u.opacity??.55}" preserveAspectRatio="none"/>`}
-  for(const r of P.rooms||[])s+=R(r,`fill="${C.room}"`)+R(r,`fill="url(#h)" stroke="${C.mu}" stroke-width="30"`)+`<text x="${(r.x1+r.x2)/2}" y="${(r.y1+r.y2)/2}" font-size="230" text-anchor="middle" fill="${C.tx}" font-weight="600">${esc(r.label)}</text><text x="${(r.x1+r.x2)/2}" y="${(r.y1+r.y2)/2+260}" font-size="160" text-anchor="middle" fill="${C.mu}">${((r.x2-r.x1)/1000).toFixed(2)} × ${((r.y2-r.y1)/1000).toFixed(2)} м</text>`;
-  for(const a of P.areas||[]){const p=apts(a),c=zcol(a),on=!exp&&zoneMode&&selA===a.id;
-    s+=`<g ${!exp&&zoneMode?`data-area="${esc(a.id)}" style="cursor:move"`:''}><polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${c}" fill-opacity="${on?.16:.09}" stroke="${c}" stroke-width="${on?60:30}" stroke-dasharray="${on?'':'160 100'}"/>`;
+  for(const r of P.rooms||[])s+=roomSVG(r,C,exp);
+  for(const a of P.areas||[]){const p=apts(a),c=zcol(a),on=!exp&&zoneMode&&rmTab==='zones'&&selA===a.id;
+    s+=`<g ${!exp&&zoneMode?(rmTab==='zones'?`data-area="${esc(a.id)}" style="cursor:move"`:'pointer-events="none"'):''}><polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${c}" fill-opacity="${on?.16:.09}" stroke="${c}" stroke-width="${on?60:30}" stroke-dasharray="${on?'':'160 100'}"/>`;
     s+=`<text x="${a.x1+150}" y="${a.y1+300}" font-size="200" fill="${c}" font-weight="700" stroke="#fff" stroke-width="40" paint-order="stroke">${esc(a.label||'Зона')}</text><text x="${a.x1+150}" y="${a.y1+530}" font-size="160" fill="${C.mu}">${aarea(a).toFixed(1)} м²</text></g>`}
   for(const k of P.keepClear||[])s+=R(k,`fill="#d98a00" fill-opacity=".07" stroke="#d98a00" stroke-width="20" stroke-dasharray="80 80"`);
   if(showCL)for(const it of P.items){const c=clr(it),col=G[(T[it.type]||{g:'stack'}).g][1],at=`fill="${col}" fill-opacity=".07" stroke="${col}" stroke-opacity=".7" stroke-width="20" stroke-dasharray="90 70"`;s+=c.poly?`<polygon points="${c.poly.map(q=>q.map(v=>Math.round(v)).join(',')).join(' ')}" ${at}/>`:R(c,at)}
   for(const r of P.walls)s+=R(r,`fill="${C.wa}" ${P.underlay&&showUL?'fill-opacity=".55"':''}`);
   for(const p of P.wallPolys||[])s+=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${C.wa}" ${P.underlay&&showUL?'fill-opacity=".55"':''}/>`;
   for(const r of P.columns)s+=R(r,`fill="${r.label==='?'?'#9aa3ae':C.wa}"`);
-  for(const m of P.mirrors||[])s+=R(m,`fill="#19a7c9"`);
+  for(const m of P.mirrors||[])s+=mirrorSVG(m,exp);
   for(const o of P.openings){if(o.kind==='passage'){s+=R(o,`fill="${C.fl}"`);continue}s+=R(o,`fill="${C.fl}"`);const v=(o.x2-o.x1)<(o.y2-o.y1);
     if(o.kind==='window'){s+=v?`<line x1="${(o.x1+o.x2)/2-60}" y1="${o.y1}" x2="${(o.x1+o.x2)/2-60}" y2="${o.y2}" stroke="#2f6fd6" stroke-width="25"/><line x1="${(o.x1+o.x2)/2+60}" y1="${o.y1}" x2="${(o.x1+o.x2)/2+60}" y2="${o.y2}" stroke="#2f6fd6" stroke-width="25"/>`:`<line x1="${o.x1}" y1="${(o.y1+o.y2)/2-60}" x2="${o.x2}" y2="${(o.y1+o.y2)/2-60}" stroke="#2f6fd6" stroke-width="25"/><line x1="${o.x1}" y1="${(o.y1+o.y2)/2+60}" x2="${o.x2}" y2="${(o.y1+o.y2)/2+60}" stroke="#2f6fd6" stroke-width="25"/>`}
     else{s+=R(o,`fill="none" stroke="#c2413a" stroke-width="30"`)+`<text x="${(o.x1+o.x2)/2}" y="${o.y2+330}" font-size="240" text-anchor="middle" fill="#c2413a" font-weight="800">▲ ${esc(o.label)}</text>`}}
@@ -359,7 +486,8 @@ function draw(exp){
     if(!exp&&!zoneMode&&isS){const th=it.rot*Math.PI/180,dd=it.d/2+420,hx=it.x+Math.sin(th)*dd,hy=it.y-Math.cos(th)*dd,sx=it.x+Math.sin(th)*(it.d/2+40),sy=it.y-Math.cos(th)*(it.d/2+40),hr=Math.max(85,(vb?vb.w:20000)/190);
       s+=`<g class="rh"><line x1="${sx.toFixed(0)}" y1="${sy.toFixed(0)}" x2="${hx.toFixed(0)}" y2="${hy.toFixed(0)}" stroke="#ffb800" stroke-width="${hr*.22}"/><circle data-rot="${esc(it.id)}" cx="${hx.toFixed(0)}" cy="${hy.toFixed(0)}" r="${hr}" fill="#fff" stroke="#ffb800" stroke-width="${hr*.3}" style="cursor:grab"><title>Потяните, чтобы повернуть. Shift — шаг 15°, рядом с 0/45/90° — прилипание</title></circle><text x="${hx.toFixed(0)}" y="${(hy+hr*.38).toFixed(0)}" font-size="${hr*1.1}" text-anchor="middle" fill="#b57f00" font-weight="800" pointer-events="none">↻</text><text x="${hx.toFixed(0)}" y="${(hy-hr*1.35).toFixed(0)}" font-size="${hr*1.05}" text-anchor="middle" fill="#16181d" font-weight="800" stroke="#fff" stroke-width="${hr*.3}" paint-order="stroke" pointer-events="none">${it.rot}°</text></g>`}}
   if(!exp&&calib)calib.pts.forEach((q,i)=>{const r=Math.max(60,(vb?vb.w:20000)/150);s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#d7262e" stroke="#fff" stroke-width="${r*.3}"/>`;if(i)s+=`<line x1="${calib.pts[0][0]}" y1="${calib.pts[0][1]}" x2="${q[0]}" y2="${q[1]}" stroke="#d7262e" stroke-width="${r*.4}"/>`});
-  if(!exp&&zoneMode&&selA){const a=(P.areas||[]).find(z=>z.id===selA);if(a){const p=apts(a),r=Math.max(60,(vb?vb.w:20000)/180),c=zcol(a);
+  if(!exp)s+=rmHandles();
+  if(!exp&&zoneMode&&rmTab==='zones'&&selA){const a=(P.areas||[]).find(z=>z.id===selA);if(a){const p=apts(a),r=Math.max(60,(vb?vb.w:20000)/180),c=zcol(a);
     p.forEach((q,i)=>{const n=p[(i+1)%p.length];s+=`<circle data-e="${i}" cx="${(q[0]+n[0])/2}" cy="${(q[1]+n[1])/2}" r="${r*.7}" fill="#fff" stroke="${c}" stroke-width="${r*.25}" style="cursor:copy"><title>Потяните, чтобы добавить угол</title></circle>`});
     p.forEach((q,i)=>{s+=`<rect data-v="${i}" x="${q[0]-r}" y="${q[1]-r}" width="${2*r}" height="${2*r}" fill="${c}" stroke="#fff" stroke-width="${r*.3}" style="cursor:move"><title>Тянуть — двигать угол, двойной клик — удалить угол</title></rect>`})}}
   if(exp){const y=B.y2+500;s+=`<text x="${B.x1}" y="${y+250}" font-size="320" font-weight="800" fill="#16181d">${esc(P.name)}</text><text x="${B.x1}" y="${y+620}" font-size="200" fill="#5d6470">Схема расстановки по типам оборудования. Пятна — резерв под крупную модель; штрих — зоны безопасности. Сетка 1 м. ${new Date().toLocaleDateString('ru-RU')} · SportPro</text>`}
@@ -377,8 +505,8 @@ function render(){
   $('notes').innerHTML=(P.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('');
   if(document.activeElement!==$('pname'))$('pname').value=P.name||'';
   props()}
-function zprops(el){const A=(P.areas||[]).find(z=>z.id===selA);
-  el.innerHTML=`<h2>Зоны зала</h2><p class="hint">Режим правки зон: тренажёры временно неактивны. Esc — выйти.</p>
+function zprops(el){if(rmTab!=='zones'){rprops(el);return}const A=(P.areas||[]).find(z=>z.id===selA);
+  el.innerHTML=rmTabsHTML()+`<h2>Зоны зала</h2><p class="hint">Режим правки зон: тренажёры временно неактивны. Esc — выйти.</p>
   <button id="znew" class="pri" style="width:100%">+ Новая зона</button><p class="hint" id="zdrawhint" ${aDraw?'':'hidden'}>Протяните прямоугольник на плане</p>
   <div class="zlist" style="margin-top:8px">${(P.areas||[]).map(a=>`<button data-z="${esc(a.id)}" class="${a.id===selA?'on':''}"><span class="sw" style="background:${zcol(a)}"></span><span style="flex:1">${esc(a.label||'Зона')}</span><span style="color:var(--mut)">${aarea(a).toFixed(1)} м²</span></button>`).join('')||'<p class="hint">Зон пока нет</p>'}</div>
   ${A?`<h2>Выбранная зона</h2><label>Название</label><input type="text" id="zlabel" value="${esc(A.label||'')}" style="width:100%">
@@ -386,12 +514,13 @@ function zprops(el){const A=(P.areas||[]).find(z=>z.id===selA);
   <p class="hint">${aarea(A).toFixed(1)} м² · ${apts(A).length} угл. · ${((A.x2-A.x1)/1000).toFixed(2)} × ${((A.y2-A.y1)/1000).toFixed(2)} м по габариту</p>
   <p class="hint">Тянуть зону — переместить. Квадратики — углы (двойной клик удаляет угол). Белые кружки на сторонах — потянуть, чтобы добавить угол и сделать Г- или П-образную форму.</p>
   <div class="row"><button id="zrect">Сделать прямоугольником</button><button id="zdel">Удалить зону</button></div>`:'<p class="hint">Щёлкните по зоне на плане или в списке, чтобы изменить её.</p>'}`;
+  rmTabsBind(el);
   $('znew').onclick=()=>{aDraw=true;svg.classList.add('drawing');$('zdrawhint').hidden=false;status('Протяните прямоугольник новой зоны на плане')};
   el.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{selA=b.dataset.z;render()});
   if(A){$('zlabel').onchange=e=>{snap();A.label=e.target.value.trim()||'Зона';touch()};$('zkind').onchange=e=>{snap();A.kind=e.target.value;touch()};
     $('zrect').onclick=()=>{snap();A.pts=[[A.x1,A.y1],[A.x2,A.y1],[A.x2,A.y2],[A.x1,A.y2]];touch()};
     $('zdel').onclick=()=>{snap();P.areas=P.areas.filter(z=>z!==A);selA=null;touch()}}}
-function setZoneMode(on){zoneMode=on;aDraw=false;selA=null;sel=null;svg.classList.toggle('zm',on);svg.classList.remove('drawing');$('bzone').classList.toggle('pri',on);$('bzone').textContent=on?'✓ Готово — выйти из правки зон':'✎ Редактировать зоны';render()}
+function setZoneMode(on){zoneMode=on;aDraw=false;rDraw=false;selR=null;selA=null;sel=null;svg.classList.toggle('zm',on);svg.classList.remove('drawing');$('bzone').classList.toggle('pri',on);$('bzone').textContent=on?'✓ Готово — выйти из правки':'✎ Зоны, помещения, зеркала';render()}
 function props(){const el=$('prop');if(P&&zoneMode){zprops(el);return}const it=P&&P.items.find(i=>i.id===sel);
   if(!it){el.innerHTML='<h2>Свойства</h2><p style="color:var(--mut);font-size:13px">Выберите тренажёр на плане, чтобы увидеть обоснование и поменять размер.</p>';return}
   const t=T[it.type]||{n:it.type};
@@ -464,6 +593,7 @@ const pt=e=>{const m=svg.getScreenCTM().inverse();const p=new DOMPoint(e.clientX
 let drag=null;
 svg.addEventListener('pointerdown',e=>{if(!P)return;if(ghost){if(e.button===0){const [gx,gy]=pt(e);ghostCommit(Math.round(gx/50)*50,Math.round(gy/50)*50)}return}const g=e.target.closest('[data-id]');const [x,y]=pt(e);svg.setPointerCapture(e.pointerId);
   if(calib){calPointer(x,y);return}
+  if(zoneMode&&rmTab!=='zones'){rmDown(e,x,y);return}
   if(zoneMode){const sn=v=>Math.round(v/50)*50;const A=(P.areas||[]).find(z=>z.id===selA);
     const hv=e.target.closest('[data-v]'),he=e.target.closest('[data-e]'),ga=e.target.closest('[data-area]');
     if(A&&hv){drag={k:'av',a:A,i:+hv.dataset.v,s:JSON.stringify(P),moved:false};return}
@@ -475,6 +605,7 @@ svg.addEventListener('pointerdown',e=>{if(!P)return;if(ghost){if(e.button===0){c
   if(g){const it=P.items.find(i=>i.id===g.dataset.id);sel=it.id;drag={k:'m',it,dx:x-it.x,dy:y-it.y,s:JSON.stringify(P),moved:false};render()}
   else{drag={k:'p',sx:e.clientX,sy:e.clientY,v:{...vb}};svg.classList.add('panning');if(sel){sel=null;render()}}});
 svg.addEventListener('pointermove',e=>{if(ghost){ghostMove(e);return}if(!drag)return;const sn=v=>Math.round(v/50)*50;
+  if(drag.k[0]==='R'){rmMove(e);return}
   if(drag.k==='r'){const [x,y]=pt(e),it=drag.it;let a=Math.atan2(y-it.y,x-it.x)*180/Math.PI+90;a=((a%360)+360)%360;
     if(e.shiftKey)a=Math.round(a/15)*15;else{const n=Math.round(a/45)*45;if(Math.abs(a-n)<3)a=n;else a=Math.round(a*2)/2}
     if(a!==it.rot){setRot(it,a);drag.moved=true;svg.innerHTML=draw(false)}return}
@@ -484,7 +615,7 @@ svg.addEventListener('pointermove',e=>{if(ghost){ghostMove(e);return}if(!drag)re
     else{const x1=Math.min(drag.x0,sn(x)),x2=Math.max(drag.x0,sn(x)),y1=Math.min(drag.y0,sn(y)),y2=Math.max(drag.y0,sn(y));a.pts=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]]}
     abox(a);drag.moved=true;svg.innerHTML=draw(false);return}if(drag.k==='m'){const [x,y]=pt(e);const nx=Math.round((x-drag.dx)/50)*50,ny=Math.round((y-drag.dy)/50)*50;if(nx!==drag.it.x||ny!==drag.it.y){drag.it.x=nx;drag.it.y=ny;drag.moved=true;svg.innerHTML=draw(false)}}
   else{const r=svg.getBoundingClientRect(),k=Math.max(vb.w/r.width,vb.h/r.height);vb.x=drag.v.x-(e.clientX-drag.sx)*k;vb.y=drag.v.y-(e.clientY-drag.sy)*k;apply()}});
-const up=()=>{if(drag&&drag.k==='ad'){const a=drag.a;abox(a);aDraw=false;svg.classList.remove('drawing');if(a.x2-a.x1<500||a.y2-a.y1<500){P.areas=P.areas.filter(z=>z!==a);selA=null;status('Зона слишком маленькая — протяните прямоугольник побольше');render()}else{undo.push(drag.s);touch();setTimeout(()=>{const i=$('zlabel');if(i){i.focus();i.select()}},50)}drag=null;return}
+const up=()=>{if(drag&&drag.k[0]==='R'){rmUp();return}if(drag&&drag.k==='ad'){const a=drag.a;abox(a);aDraw=false;svg.classList.remove('drawing');if(a.x2-a.x1<500||a.y2-a.y1<500){P.areas=P.areas.filter(z=>z!==a);selA=null;status('Зона слишком маленькая — протяните прямоугольник побольше');render()}else{undo.push(drag.s);touch();setTimeout(()=>{const i=$('zlabel');if(i){i.focus();i.select()}},50)}drag=null;return}
   if(drag&&(drag.k==='av'||drag.k==='am')&&drag.moved){abox(drag.a);undo.push(drag.s);touch()}
   if(drag&&(drag.k==='m'||drag.k==='r')&&drag.moved){undo.push(drag.s);touch()}drag=null;svg.style.cursor='';svg.classList.remove('panning')};
 svg.addEventListener('dblclick',e=>{if(!zoneMode)return;const hv=e.target.closest('[data-v]');const A=(P.areas||[]).find(z=>z.id===selA);if(!hv||!A)return;if(apts(A).length<=3){status('У зоны должно быть минимум 3 угла');return}snap();A.pts.splice(+hv.dataset.v,1);abox(A);touch()});
@@ -494,6 +625,9 @@ svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pt(e);zoom(e.del
 $('zul').onclick=()=>{showUL=!showUL;render()};$('zlbl').onclick=()=>{showLbl=!showLbl;render()};$('zcl').onclick=()=>{showCL=!showCL;$('zcl').setAttribute('aria-pressed',showCL);$('zcl').classList.toggle('pri',showCL);render()};$('zin').onclick=()=>zoom(1/1.3);$('zout').onclick=()=>zoom(1.3);$('zfit').onclick=fit;
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(calib&&e.key==='Escape'){calib=null;svg.classList.remove('drawing');render();status('Масштаб не изменён');return}
+  if(zoneMode&&rmTab!=='zones'){if(e.key==='Escape'){if(rDraw){rDraw=false;svg.classList.remove('drawing');render()}else setZoneMode(false);return}
+    if((e.key==='Delete'||e.key==='Backspace')&&selR){e.preventDefault();snap();if(rmTab==='rooms')P.rooms=P.rooms.filter(r=>r.id!==selR);else P.mirrors=P.mirrors.filter(m=>m.id!==selR);selR=null;touch();return}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}return}
   if(zoneMode){if(e.key==='Escape'){if(aDraw){aDraw=false;svg.classList.remove('drawing');render()}else setZoneMode(false);return}
     if((e.key==='Delete'||e.key==='Backspace')&&selA){e.preventDefault();snap();P.areas=P.areas.filter(z=>z.id!==selA);selA=null;touch();return}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}return}
@@ -501,7 +635,7 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document
   const it=P&&P.items.find(i=>i.id===sel);if(!it)return;const st=e.shiftKey?10:50;
   if(e.code==='BracketLeft'){e.preventDefault();rot(e.shiftKey?-15:-1)}else if(e.code==='BracketRight'){e.preventDefault();rot(e.shiftKey?15:1)}else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К'){rot(90)}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}
   else if(e.key.startsWith('Arrow')){e.preventDefault();snap();if(e.key==='ArrowLeft')it.x-=st;if(e.key==='ArrowRight')it.x+=st;if(e.key==='ArrowUp')it.y-=st;if(e.key==='ArrowDown')it.y+=st;touch()}});
-function doUndo(){const s=undo.pop();if(s){P=JSON.parse(s);normAreas();if(selA&&!P.areas.find(z=>z.id===selA))selA=null;touch()}}
+function doUndo(){const s=undo.pop();if(s){P=JSON.parse(s);normAreas();if(selA&&!P.areas.find(z=>z.id===selA))selA=null;if(selR&&!(P.rooms.some(z=>z.id===selR)||P.mirrors.some(z=>z.id===selR)))selR=null;touch()}}
 $('bundo').onclick=doUndo;
 $('bzone').onclick=()=>{if(P)setZoneMode(!zoneMode)};
 $('pname').oninput=e=>{if(!P)return;P.name=e.target.value;touch(true)};
