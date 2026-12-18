@@ -2569,6 +2569,649 @@
       line-height: 1.4;
     }
 
+    /* КП: позиции, каталог тренажёров, импорт из плана зала */
+    .proposal-table {
+      min-width: 1420px;
+    }
+
+    .proposal-table textarea[data-proposal-field="description"] {
+      min-height: 68px;
+    }
+
+    .proposal-table tbody tr.kp-row-flash td {
+      animation: kpRowFlash 1.4s ease-out;
+    }
+
+    @keyframes kpRowFlash {
+      0% { background: var(--accent-soft); }
+      100% { background: transparent; }
+    }
+
+    .kp-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kp-discount {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kp-discount input {
+      width: 76px;
+      padding: 9px 8px;
+    }
+
+    .kp-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kp-status:not(:empty) {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .kp-status.is-ok { color: var(--accent-strong); }
+    .kp-status.is-warn { color: #b45309; }
+    .kp-status.is-error { color: var(--danger); }
+
+    .kp-status .btn {
+      min-height: 30px;
+      padding: 0 10px;
+    }
+
+    .kp-photo-cell {
+      width: 112px;
+    }
+
+    .kp-photo {
+      position: relative;
+      display: grid;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .kp-photo-btn {
+      display: grid;
+      place-items: center;
+      width: 96px;
+      height: 76px;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+    }
+
+    .kp-photo-btn.is-empty {
+      border-style: dashed;
+      background: var(--surface-2);
+    }
+
+    .kp-photo-btn:hover,
+    .kp-photo-btn:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .kp-photo-btn img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .kp-photo-btn.is-broken img {
+      display: none;
+    }
+
+    .kp-photo-btn.is-broken::after {
+      content: "нет фото";
+    }
+
+    .proposal-table .kp-photo input.kp-photo-url {
+      width: 96px;
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .kp-photo-clear {
+      position: absolute;
+      top: 2px;
+      left: 88px;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .kp-photo-clear:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .kp-row-actions-cell {
+      width: 66px;
+    }
+
+    .kp-row-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 26px);
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .kp-row-actions button {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .kp-row-actions button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .kp-row-actions button.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .kp-row-actions button:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    .proposal-table td.kp-empty-cell {
+      padding: 26px 18px;
+      text-align: center;
+    }
+
+    .kp-empty {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-family: inherit;
+    }
+
+    .kp-empty strong {
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .kp-empty .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .kp-addbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .kp-picker-card {
+      display: flex;
+      flex-direction: column;
+      width: min(1240px, 100%);
+      height: min(880px, calc(100vh - 48px));
+      max-height: none;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    .kp-picker-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kp-picker-head h3 {
+      margin: 0;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .kp-picker-head input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .kp-cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 10px 18px 0;
+    }
+
+    .kp-cat-tabs button,
+    .kp-chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .kp-cat-tabs button {
+      border-radius: 8px;
+      min-height: 36px;
+      font-weight: 700;
+    }
+
+    .kp-cat-tabs button.active,
+    .kp-chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .kp-chip i {
+      margin-left: 5px;
+      font-style: normal;
+      opacity: .7;
+    }
+
+    .kp-sub-chips,
+    .kp-brand-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kp-sub-chips {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kp-sub-chips:empty {
+      display: none;
+    }
+
+    .kp-picker-body {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .kp-type-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px;
+      border-right: 1px solid var(--line);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface-2);
+    }
+
+    .kp-type-list h4 {
+      margin: 2px 6px 6px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .kp-type-list button {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .kp-type-list button i {
+      color: var(--muted);
+      font-style: normal;
+    }
+
+    .kp-type-list button:hover {
+      background: var(--accent-soft);
+    }
+
+    .kp-type-list button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .kp-type-list button.active i {
+      color: rgba(255, 255, 255, .8);
+    }
+
+    .kp-picker-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .kp-picker-bar {
+      display: grid;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kp-crumbs {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kp-crumbs strong {
+      color: var(--ink);
+    }
+
+    .kp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      align-content: start;
+      gap: 10px;
+      flex: 1 1 auto;
+      padding: 14px 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .kp-card {
+      position: relative;
+      display: grid;
+      align-content: start;
+      gap: 4px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .kp-card:hover,
+    .kp-card:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .kp-card.in-kp {
+      border-color: var(--accent);
+    }
+
+    .kp-card.kp-added {
+      animation: kpCardAdded .7s ease-out;
+    }
+
+    @keyframes kpCardAdded {
+      0% { transform: scale(.96); box-shadow: 0 0 0 6px var(--accent-soft); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+
+    .kp-card-img {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      background: #fff;
+      color: #94a3b8;
+      overflow: hidden;
+    }
+
+    .kp-card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .kp-card-img.no-photo img {
+      display: none;
+    }
+
+    .kp-card-img.no-photo::after {
+      content: "нет фото";
+    }
+
+    .kp-card b {
+      font-size: 13px;
+    }
+
+    .kp-card span.kp-card-name {
+      line-height: 1.3;
+    }
+
+    .kp-card em {
+      color: var(--muted);
+      font-style: normal;
+    }
+
+    .kp-in-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .kp-in-badge:empty {
+      display: none;
+    }
+
+    .kp-grid-note {
+      grid-column: 1 / -1;
+      margin: 18px 0;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .kp-picker-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .kp-picker-hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kp-picker-hint strong {
+      color: var(--ink);
+    }
+
+    .kp-dialog-card {
+      width: min(860px, 100%);
+      font-family: Arial, sans-serif;
+    }
+
+    .kp-dialog-card.kp-narrow {
+      width: min(620px, 100%);
+    }
+
+    .kp-dialog-body {
+      display: grid;
+      gap: 14px;
+      padding: 18px 24px 22px;
+    }
+
+    .kp-dialog-body p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .kp-dialog-body code {
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .kp-dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kp-plan-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .kp-plan-item {
+      display: grid;
+      gap: 3px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .kp-plan-item:hover:not(:disabled),
+    .kp-plan-item.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .kp-plan-item:disabled,
+    #kpPlanApplyBtn:disabled {
+      opacity: .55;
+      cursor: default;
+    }
+
+    .kp-plan-item small {
+      color: var(--muted);
+    }
+
+    .kp-plan-table {
+      min-width: 0;
+      font-size: 13px;
+    }
+
+    .kp-plan-table th,
+    .kp-plan-table td {
+      padding: 6px 8px;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    .kp-plan-table input[type="checkbox"] {
+      width: auto;
+    }
+
+    .kp-plan-table img {
+      display: block;
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 4px;
+    }
+
+    .kp-plan-table .kp-muted {
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .kp-picker-head {
+        flex-wrap: wrap;
+      }
+
+      .kp-picker-head input {
+        order: 3;
+        flex-basis: 100%;
+      }
+
+      .kp-picker-body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .kp-type-list {
+        flex-direction: row;
+        gap: 6px;
+        padding: 8px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+
+      .kp-type-list h4 {
+        display: none;
+      }
+
+      .kp-type-list button {
+        flex: 0 0 auto;
+        width: auto;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .kp-grid {
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      }
+    }
+
     .money-overpay strong,
     .money-overpay small,
     .money-overpay span {
@@ -5342,7 +5985,7 @@
           <div class="toolbar">
             <div>
               <h3>Архив коммерческих предложений</h3>
-              <p class="sales-goal">Стартовый экран раздела: здесь хранятся все сохраненные КП. Откройте существующее или создайте новое.</p>
+              <p class="sales-goal">Стартовый экран раздела: здесь хранятся все КП. Изменения сохраняются автоматически, когда вы возвращаетесь к списку. Откройте существующее КП или создайте новое.</p>
             </div>
           </div>
           <div class="proposal-archive-list" id="proposalArchiveList"></div>
@@ -5355,7 +5998,7 @@
             <div class="toolbar">
               <div>
                 <h3>Шапка КП</h3>
-                <p class="sales-goal">Выберите компанию, менеджера, валюту и количество строк. Номер КП присваивается автоматически.</p>
+                <p class="sales-goal">Выберите компанию, менеджера и валюту. Номер КП присваивается автоматически.</p>
               </div>
               <div class="proposal-number" id="proposalNumberPreview">КП № 001S</div>
             </div>
@@ -5390,9 +6033,6 @@
                   <option value="KZT">Тенге</option>
                 </select>
               </label>
-              <label>Количество строк
-                <input id="proposalLineCount" type="number" min="1" max="80" step="1" value="5">
-              </label>
               <label>Регистрационный номер
                 <input id="proposalNumber" type="text" readonly>
               </label>
@@ -5412,15 +6052,27 @@
           <div class="toolbar">
             <div>
               <h3>Позиции</h3>
-              <p class="sales-goal">Фото можно указать ссылкой. Суммы считаются автоматически: количество × цена.</p>
+              <p class="sales-goal">Добавляйте тренажёры из каталога плана зала: фото, артикул, название и описание заполнятся сами. Суммы считаются автоматически: количество × цена.</p>
+            </div>
+            <div class="kp-toolbar-actions">
+              <button class="btn primary" type="button" data-kp-action="open-picker">＋ Из каталога</button>
+              <button class="btn" type="button" data-kp-action="add-row">＋ Пустая строка</button>
+              <button class="btn" type="button" data-kp-action="from-plan">Из плана зала</button>
+              <button class="btn" type="button" data-kp-action="prices" title="Подтянуть цены по артикулам из источника цен">Обновить цены</button>
+              <button class="btn icon" type="button" data-kp-action="price-settings" title="Источник цен" aria-label="Источник цен">⚙</button>
+              <span class="kp-discount">Скидка
+                <input id="proposalDiscountPercent" type="text" inputmode="decimal" autocomplete="off" placeholder="%" aria-label="Скидка, %">
+                <button class="btn" type="button" data-kp-action="apply-discount">Применить</button>
+              </span>
             </div>
           </div>
+          <div class="kp-status" id="proposalStatus" role="status" aria-live="polite"></div>
           <div class="table-wrap">
             <table class="proposal-table">
               <thead>
                 <tr>
                   <th>№</th>
-                  <th>Фото URL</th>
+                  <th>Фото</th>
                   <th>Артикул</th>
                   <th>Наименование</th>
                   <th>Описание</th>
@@ -5430,6 +6082,7 @@
                   <th>Цена со скидкой</th>
                   <th>Сумма РЦ</th>
                   <th>Сумма со скидкой</th>
+                  <th aria-label="Действия"></th>
                 </tr>
               </thead>
               <tbody id="proposalRows"></tbody>
@@ -5438,10 +6091,16 @@
                   <th colspan="9">Итого</th>
                   <th class="numeric" id="proposalTotalRetail">0</th>
                   <th class="numeric" id="proposalTotalDiscount">0</th>
+                  <th></th>
                 </tr>
               </tfoot>
             </table>
           </div>
+          <div class="kp-addbar">
+            <button class="btn primary" type="button" data-kp-action="open-picker">＋ Из каталога</button>
+            <button class="btn" type="button" data-kp-action="add-row">＋ Пустая строка</button>
+          </div>
+          <datalist id="proposalArticleOptions"></datalist>
         </section>
 
         <section class="panel proposal-print-preview">
@@ -6828,6 +7487,77 @@
     </div>
   </div>
 
+  <div class="auth-modal hidden" id="kpPicker" role="dialog" aria-modal="true" aria-labelledby="kpPickerTitle">
+    <div class="auth-modal-card kp-picker-card">
+      <div class="kp-picker-head">
+        <h3 id="kpPickerTitle">Каталог тренажёров</h3>
+        <input id="kpPickerSearch" type="search" placeholder="Поиск: артикул или название" autocomplete="off" aria-label="Поиск по каталогу">
+        <button class="btn icon" type="button" data-kp-picker-close title="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="kp-cat-tabs" id="kpPickerCats" role="tablist" aria-label="Категории каталога"></div>
+      <div class="kp-sub-chips" id="kpPickerSubs" aria-label="Подкатегории"></div>
+      <div class="kp-picker-body">
+        <aside class="kp-type-list" id="kpPickerTypes" aria-label="Тип тренажёра"></aside>
+        <section class="kp-picker-main">
+          <div class="kp-picker-bar">
+            <div class="kp-crumbs" id="kpPickerCrumbs"></div>
+            <div class="kp-brand-chips" id="kpPickerBrands" aria-label="Бренд"></div>
+          </div>
+          <div class="kp-grid" id="kpPickerGrid"></div>
+        </section>
+      </div>
+      <div class="kp-picker-foot">
+        <span class="kp-picker-hint" id="kpPickerHint"></span>
+        <button class="btn primary" type="button" data-kp-picker-close>Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-modal hidden" id="kpPlanModal" role="dialog" aria-modal="true" aria-labelledby="kpPlanTitle">
+    <div class="auth-modal-card kp-dialog-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="kpPlanTitle">Позиции из плана зала</h3>
+          <p>Выберите план: тренажёры с него добавятся в КП с количеством. Уже добавленные артикулы не дублируются — к ним прибавится количество.</p>
+        </div>
+        <button class="btn icon" type="button" data-kp-plan-close title="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="kp-dialog-body">
+        <div class="kp-plan-list" id="kpPlanList"></div>
+        <div id="kpPlanPreview"></div>
+        <div class="kp-dialog-actions">
+          <button class="btn primary" type="button" id="kpPlanApplyBtn" disabled>Добавить в КП</button>
+          <button class="btn" type="button" data-kp-plan-close>Отмена</button>
+        </div>
+        <div class="auth-status-line" id="kpPlanStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-modal hidden" id="kpPriceModal" role="dialog" aria-modal="true" aria-labelledby="kpPriceTitle">
+    <div class="auth-modal-card kp-dialog-card kp-narrow">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="kpPriceTitle">Источник цен</h3>
+          <p>Откуда кнопка «Обновить цены» берёт цены по артикулам.</p>
+        </div>
+        <button class="btn icon" type="button" data-kp-price-close title="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="kp-dialog-body">
+        <p>Цены хранятся на сайте sportpro.kz (1С-Битрикс) и закрыты для гостей, поэтому браузер не может забрать их напрямую. Нужен небольшой серверный помощник: он получает список артикулов и возвращает цены. Как его подключить — в README, раздел «Цены для КП».</p>
+        <label>Адрес источника цен
+          <input id="kpPriceUrl" type="url" placeholder="https://…/functions/v1/kp-prices" autocomplete="off">
+        </label>
+        <p>Запрос: <code>GET адрес?articles=E7007,A7000&amp;currency=USD</code><br>Ответ: <code>{"prices":{"E7007":{"retail":1500,"discount":1350,"currency":"USD"}}}</code></p>
+        <div class="kp-dialog-actions">
+          <button class="btn primary" type="button" id="kpPriceSaveBtn">Сохранить и обновить цены</button>
+          <button class="btn" type="button" data-kp-price-close>Отмена</button>
+        </div>
+        <div class="auth-status-line" id="kpPriceStatus"></div>
+      </div>
+    </div>
+  </div>
+
   <button class="scroll-top-btn" id="scrollTopBtn" type="button" aria-label="Наверх" title="Наверх">↑</button>
 
   <script src="assets/kp-logo-data.js"></script>
@@ -6859,6 +7589,27 @@
     const proposalStorageKey = "workspace-tables.proposal.current";
     const proposalArchiveStorageKey = "workspace-tables.proposal.archive";
     const proposalCounterStorageKey = "workspace-tables.proposal.counter";
+    const proposalPriceSourceKey = "workspace-tables.proposal.priceSource";
+    // Адрес серверного помощника с ценами (см. README, «Цены для КП»). Пусто — адрес задаётся в окне «Источник цен».
+    const defaultProposalPriceSourceUrl = "";
+    const proposalMaxRows = 200;
+    const kpCatalogPhotoPrefix = "catalog:";
+    const kpBrands = [["HYGGE", "HYGGE"], ["DHZ", "DHZ"], ["SHUA", "SHUA"], ["RENEGADE", "ReNeGaDe"], ["HOUSEFIT", "HouseFit"], ["OMA", "OMA"], ["PHOENIX", "Phoenix"], ["УРАЛ", "Урал"]];
+    const kpOtherBrand = "Другие";
+    // Кириллические буквы, похожие на латинские: «Е6239» и «E6239» — один и тот же артикул.
+    const kpLatinLookalikes = { А: "A", В: "B", Е: "E", Ё: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", У: "Y", Х: "X" };
+    const kpSearchLookalikes = { а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x" };
+    const kpKindSynonyms = {
+      "глют машина": "глют-машина",
+      "машина смитта": "машина смита",
+      "рама для приседания": "рама для приседаний",
+      "стойка для приседания": "стойка для приседаний",
+      "беговая дорожка электронная": "беговая дорожка",
+      "скамья для жима горизонтального": "скамья для жима горизонтальная",
+      "бицепс и трицепс машина": "бицепс и трицепс",
+      "лестничный степпер": "степпер",
+    };
+    const kpKindStopWords = new Set(["на", "с", "со", "для", "и", "в", "во", "под", "от", "из", "к"]);
     const memoryStoragePrefix = "workspace-tables.memory.profile.";
     const adsSettingsStorageKey = "workspace-tables.ads.settings";
     const userProfilesStorageKey = "workspace-tables.userProfiles";
@@ -7072,7 +7823,6 @@
     const proposalDate = document.querySelector("#proposalDate");
     const proposalManager = document.querySelector("#proposalManager");
     const proposalCurrency = document.querySelector("#proposalCurrency");
-    const proposalLineCount = document.querySelector("#proposalLineCount");
     const proposalNumber = document.querySelector("#proposalNumber");
     const proposalNumberPreview = document.querySelector("#proposalNumberPreview");
     const proposalEditor = document.querySelector("#proposalEditor");
@@ -7087,6 +7837,27 @@
     const proposalTotalDiscount = document.querySelector("#proposalTotalDiscount");
     const proposalPreparedBy = document.querySelector("#proposalPreparedBy");
     const proposalSignatureCompany = document.querySelector("#proposalSignatureCompany");
+    const proposalArchivePanel = document.querySelector(".proposal-archive-panel");
+    const proposalStatus = document.querySelector("#proposalStatus");
+    const proposalDiscountPercent = document.querySelector("#proposalDiscountPercent");
+    const proposalArticleOptions = document.querySelector("#proposalArticleOptions");
+    const kpPickerModal = document.querySelector("#kpPicker");
+    const kpPickerSearch = document.querySelector("#kpPickerSearch");
+    const kpPickerCats = document.querySelector("#kpPickerCats");
+    const kpPickerSubs = document.querySelector("#kpPickerSubs");
+    const kpPickerTypes = document.querySelector("#kpPickerTypes");
+    const kpPickerCrumbs = document.querySelector("#kpPickerCrumbs");
+    const kpPickerBrands = document.querySelector("#kpPickerBrands");
+    const kpPickerGrid = document.querySelector("#kpPickerGrid");
+    const kpPickerHint = document.querySelector("#kpPickerHint");
+    const kpPlanModal = document.querySelector("#kpPlanModal");
+    const kpPlanList = document.querySelector("#kpPlanList");
+    const kpPlanPreview = document.querySelector("#kpPlanPreview");
+    const kpPlanApplyBtn = document.querySelector("#kpPlanApplyBtn");
+    const kpPlanStatus = document.querySelector("#kpPlanStatus");
+    const kpPriceModal = document.querySelector("#kpPriceModal");
+    const kpPriceUrl = document.querySelector("#kpPriceUrl");
+    const kpPriceStatus = document.querySelector("#kpPriceStatus");
     const funnelCancelEditBtn = document.querySelector("#funnelCancelEditBtn");
     const formTitle = document.querySelector("#formTitle");
     const contentFormTitle = document.querySelector("#contentFormTitle");
@@ -7471,6 +8242,16 @@
     let proposalData = loadProposalData();
     let proposalArchive = loadProposalArchive();
     let proposalEditorOpen = false;
+    let kpCatalog = null;
+    let kpCatalogPromise = null;
+    let kpPicker = { cat: 0, sub: -1, type: "", brand: "", query: "", mode: "add", rowIndex: -1, added: 0, lastIndex: -1, trigger: null };
+    let kpPickerSearchTimer = null;
+    let kpPlanState = { plans: [], selected: -1, groups: [], trigger: null };
+    let kpStatusTimer = null;
+    let kpLastDeletedRow = null;
+    let kpPickerVisible = [];
+    let kpPriceTrigger = null;
+    let kpSaveButtonTimer = null;
     let activeGymRecordId = "";
     let adsSettings = loadAdsSettings();
     let workspaceMembers = [];
@@ -7547,6 +8328,8 @@
     renderWholesale();
     renderInstallation();
     renderGymCalculator();
+    // КП, которое в прошлый раз не закрыли кнопкой «К списку» (закрыли вкладку), попадает в архив со всеми правками.
+    kpSaveIfDirty();
     renderProposal();
     renderMemory();
     tryDailyWholesaleExcelBackup();
@@ -7641,12 +8424,20 @@
     document.querySelector("#gymExportPdfBtn").addEventListener("click", () => exportRowsToPdf("GYM-калькулятор", gymExportRows()));
     gymHistoryRows.addEventListener("click", handleGymHistoryAction);
 
-    [proposalFrom, proposalTo, proposalCompany, proposalDate, proposalManager, proposalCurrency, proposalLineCount].forEach((field) => {
+    [proposalFrom, proposalTo, proposalCompany, proposalDate, proposalManager, proposalCurrency].forEach((field) => {
       field.addEventListener("input", handleProposalHeaderInput);
       field.addEventListener("change", handleProposalHeaderInput);
     });
     proposalRows.addEventListener("input", handleProposalRowsInput);
     proposalRows.addEventListener("change", handleProposalRowsInput);
+    proposalRows.addEventListener("error", handleProposalRowsImageError, true);
+    proposalEditor.addEventListener("click", handleProposalEditorClick);
+    proposalDiscountPercent.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      kpApplyDiscount();
+    });
+    setupProposalCatalogUi();
     document.querySelector("#proposalNewBtn").addEventListener("click", createNewProposal);
     proposalBackToListBtn.addEventListener("click", closeProposalEditor);
     document.querySelector("#proposalSaveBtn").addEventListener("click", saveCurrentProposalToArchive);
@@ -8593,16 +9384,17 @@
       return new Date().toISOString().slice(0, 10);
     }
 
-    function defaultProposalRow(row = {}) {
+    function defaultProposalRow(row) {
+      const source = row && typeof row === "object" ? row : {};
       return {
-        photo: row.photo || "",
-        article: row.article || "",
-        name: row.name || "",
-        description: row.description || "",
-        qty: proposalNumberValue(row.qty, 0),
-        unit: row.unit || "шт.",
-        retailPrice: proposalNumberValue(row.retailPrice, 0),
-        discountPrice: proposalNumberValue(row.discountPrice, 0),
+        photo: String(source.photo ?? ""),
+        article: String(source.article ?? ""),
+        name: String(source.name ?? ""),
+        description: String(source.description ?? ""),
+        qty: proposalNumberValue(source.qty, 0),
+        unit: String(source.unit ?? "") || "шт.",
+        retailPrice: proposalNumberValue(source.retailPrice, 0),
+        discountPrice: proposalNumberValue(source.discountPrice, 0),
       };
     }
 
@@ -8615,38 +9407,59 @@
         date: todayIsoDate(),
         manager: "Прилуцкая Ю.",
         currency: "USD",
-        lineCount: 5,
+        lineCount: 0,
         counter,
-        rows: Array.from({ length: 5 }, () => defaultProposalRow()),
+        rows: [],
         updatedAt: new Date().toISOString(),
       };
     }
 
     function loadProposalData() {
-      return normalizeProposalData(readStorage(proposalStorageKey) || defaultProposalData());
+      return proposalWithoutTrailingEmptyRows(normalizeProposalData(readStorage(proposalStorageKey) || defaultProposalData()));
     }
 
     function loadProposalArchive() {
       const saved = readStorage(proposalArchiveStorageKey);
-      return Array.isArray(saved) ? saved.map(normalizeProposalData) : [];
+      return Array.isArray(saved)
+        ? saved.filter((item) => item && typeof item === "object").map((item) => proposalWithoutTrailingEmptyRows(normalizeProposalData(item)))
+        : [];
+    }
+
+    // Раньше КП создавалось с пятью пустыми строками-заготовками. Пустые строки в конце убираем при загрузке.
+    function proposalWithoutTrailingEmptyRows(data) {
+      const rows = [...data.rows];
+      while (rows.length && !proposalRowHasContent(rows[rows.length - 1])) rows.pop();
+      return { ...data, rows, lineCount: rows.length };
+    }
+
+    // Одно количество без артикула, названия, фото и цен строку не заполняет.
+    function proposalRowHasContent(row) {
+      if (!row) return false;
+      return Boolean(
+        String(row.article || "").trim()
+        || String(row.name || "").trim()
+        || String(row.description || "").trim()
+        || String(row.photo || "").trim()
+        || proposalNumberValue(row.retailPrice)
+        || proposalNumberValue(row.discountPrice)
+      );
     }
 
     function normalizeProposalData(data = {}) {
-      const lineCount = Math.min(80, Math.max(1, Number(data.lineCount) || 5));
-      const rows = Array.isArray(data.rows) ? data.rows.map(defaultProposalRow) : [];
-      while (rows.length < lineCount) rows.push(defaultProposalRow());
+      const source = data && typeof data === "object" ? data : {};
+      const rows = (Array.isArray(source.rows) ? source.rows : []).slice(0, proposalMaxRows).map((row) => defaultProposalRow(row));
       return {
-        id: data.id || "",
-        from: data.from || "",
-        to: data.to || "",
-        company: proposalCompanies[data.company] ? data.company : "sportpro",
-        date: data.date || todayIsoDate(),
-        manager: data.manager || "Прилуцкая Ю.",
-        currency: ["USD", "KZT"].includes(data.currency) ? data.currency : "USD",
-        lineCount,
-        counter: Math.max(1, Number(data.counter) || proposalCurrentCounter()),
-        rows: rows.slice(0, lineCount),
-        updatedAt: data.updatedAt || new Date().toISOString(),
+        id: source.id || "",
+        from: source.from || "",
+        to: source.to || "",
+        company: Object.prototype.hasOwnProperty.call(proposalCompanies, source.company || "") ? source.company : "sportpro",
+        date: source.date || todayIsoDate(),
+        manager: source.manager || "Прилуцкая Ю.",
+        currency: ["USD", "KZT"].includes(source.currency) ? source.currency : "USD",
+        lineCount: rows.length,
+        counter: Math.max(1, Number(source.counter) || proposalCurrentCounter()),
+        rows,
+        updatedAt: source.updatedAt || new Date().toISOString(),
       };
     }
 
@@ -8704,25 +9517,31 @@
         date: proposalDate.value || todayIsoDate(),
         manager: proposalManager.value,
         currency: proposalCurrency.value,
-        lineCount: Number(proposalLineCount.value) || 1,
       });
     }
 
+    // Строки в форме и в proposalData совпадают по data-proposal-index; поле, которого нет в строке, не теряется.
     function readProposalRowsFromForm() {
-      const rows = [...proposalRows.querySelectorAll("tr")].map((row) => {
-        const pick = (field) => row.querySelector(`[data-proposal-field="${field}"]`)?.value || "";
-        return defaultProposalRow({
-          photo: pick("photo").trim(),
-          article: pick("article").trim(),
-          name: pick("name").trim(),
-          description: pick("description").trim(),
-          qty: pick("qty"),
-          unit: pick("unit").trim() || "шт.",
-          retailPrice: pick("retailPrice"),
-          discountPrice: pick("discountPrice"),
+      proposalRows.querySelectorAll("tr[data-proposal-index]").forEach((tr) => {
+        const index = Number(tr.dataset.proposalIndex);
+        const current = proposalData.rows[index];
+        if (!current) return;
+        const pick = (field, fallback) => {
+          const element = tr.querySelector(`[data-proposal-field="${field}"]`);
+          return element ? element.value : fallback;
+        };
+        proposalData.rows[index] = defaultProposalRow({
+          ...current,
+          photo: String(pick("photo", current.photo)).trim(),
+          article: String(pick("article", current.article)).trim(),
+          name: String(pick("name", current.name)).trim(),
+          description: String(pick("description", current.description)).trim(),
+          qty: pick("qty", current.qty),
+          unit: String(pick("unit", current.unit)).trim() || "шт.",
+          retailPrice: pick("retailPrice", current.retailPrice),
+          discountPrice: pick("discountPrice", current.discountPrice),
         });
       });
-      proposalData.rows = rows.slice(0, proposalData.lineCount);
       saveProposalData();
     }
 
@@ -8746,19 +9565,33 @@
     function handleProposalHeaderInput() {
       readProposalHeaderFromForm();
       saveProposalData();
-      renderProposal();
+      renderProposalHeader();
+      renderProposalTotals();
     }
 
-    function handleProposalRowsInput() {
+    function handleProposalRowsInput(event) {
+      const target = event.target;
+      const field = target?.dataset?.proposalField;
+      const tr = target?.closest?.("tr[data-proposal-index]");
+      if (!field || !tr) return;
+      const index = Number(tr.dataset.proposalIndex);
       readProposalRowsFromForm();
+      if (field === "article") {
+        // Выбор из подсказки (datalist) приходит как input без набора с клавиатуры; обычный ввод ждёт change.
+        const picked = event.type === "input" && (typeof InputEvent === "undefined" || !(event instanceof InputEvent) || event.inputType === "insertReplacementText");
+        if (event.type === "change" || picked) kpAutofillRowFromArticle(index);
+      }
+      if (field === "photo" && event.type === "change") kpRenderPhotoCell(index, { force: true });
       renderProposalTotals();
     }
 
     function createNewProposal() {
+      kpSaveIfDirty();
       const nextCounter = proposalCurrentCounter();
       proposalData = defaultProposalData(nextCounter);
       localStorage.setItem(proposalCounterStorageKey, String(nextCounter + 1));
       proposalEditorOpen = true;
+      kpResetEditorTransient();
       saveProposalData();
       renderProposal();
       scrollProposalEditorIntoView();
@@ -8771,39 +9604,81 @@
         alert("Заполните шапку или добавьте хотя бы одну позицию перед сохранением КП.");
         return;
       }
-      const existingId = proposalData.id || createId();
-      proposalData = normalizeProposalData({
-        ...proposalData,
-        id: existingId,
-        updatedAt: new Date().toISOString(),
-      });
-      const index = proposalArchive.findIndex((item) => item.id === existingId);
-      if (index >= 0) {
-        proposalArchive[index] = proposalData;
-      } else {
-        proposalArchive.unshift(proposalData);
-      }
-      saveProposalData();
-      saveProposalArchive();
-      renderProposal();
-      alert("Коммерческое предложение сохранено в архив.");
+      kpStoreProposalInArchive();
+      kpSetStatus(`${proposalDocumentNumber(proposalData)} сохранено в архив.`, "ok");
+      kpFlashSaveButton();
     }
 
     function proposalHasContent(data) {
-      return Boolean(data.from || data.to || data.rows.some((row) => row.article || row.name || row.description || row.photo || proposalNumberValue(row.qty) || proposalNumberValue(row.retailPrice) || proposalNumberValue(row.discountPrice)));
+      return Boolean(String(data.from || "").trim() || String(data.to || "").trim() || data.rows.some(proposalRowHasContent));
+    }
+
+    // Есть что сохранять: КП не пустое и отличается от своей копии в архиве (или копии ещё нет).
+    function kpProposalIsDirty() {
+      if (!proposalHasContent(proposalData)) return false;
+      const saved = proposalData.id ? proposalArchive.find((item) => item.id === proposalData.id) : null;
+      if (!saved) return true;
+      const comparable = (data) => JSON.stringify({ ...proposalWithoutTrailingEmptyRows(normalizeProposalData(data)), updatedAt: "" });
+      return comparable(saved) !== comparable(proposalData);
+    }
+
+    function kpStoreProposalInArchive() {
+      const id = proposalData.id || createId();
+      proposalData = normalizeProposalData({ ...proposalData, id, updatedAt: new Date().toISOString() });
+      const archived = proposalWithoutTrailingEmptyRows(proposalData);
+      const index = proposalArchive.findIndex((item) => item.id === id);
+      if (index >= 0) {
+        proposalArchive[index] = archived;
+      } else {
+        proposalArchive.unshift(archived);
+      }
+      saveProposalData();
+      saveProposalArchive();
+    }
+
+    // Автосохранение: при выходе из редактора, создании, открытии или копировании другого КП.
+    function kpSaveIfDirty() {
+      if (!kpProposalIsDirty()) return false;
+      kpStoreProposalInArchive();
+      return true;
+    }
+
+    function kpFlashSaveButton() {
+      const button = document.querySelector("#proposalSaveBtn");
+      if (!button) return;
+      if (!button.dataset.label) button.dataset.label = button.textContent;
+      button.textContent = "Сохранено ✓";
+      clearTimeout(kpSaveButtonTimer);
+      kpSaveButtonTimer = setTimeout(() => {
+        button.textContent = button.dataset.label;
+      }, 1800);
+    }
+
+    function kpResetEditorTransient() {
+      kpLastDeletedRow = null;
+      clearTimeout(kpStatusTimer);
+      proposalStatus.className = "kp-status";
+      proposalStatus.innerHTML = "";
+      proposalDiscountPercent.value = "";
     }
 
     function openProposalFromArchive(id) {
       const saved = proposalArchive.find((item) => item.id === id);
       if (!saved) return;
-      proposalData = normalizeProposalData(saved);
+      // То же КП уже открыто в черновике: оставляем черновик, в нём могут быть свежие правки.
+      if (proposalData.id !== id) {
+        kpSaveIfDirty();
+        proposalData = normalizeProposalData(saved);
+      }
       proposalEditorOpen = true;
+      kpResetEditorTransient();
       saveProposalData();
       renderProposal();
       scrollProposalEditorIntoView();
     }
 
     function copyProposalFromArchive(id) {
+      kpSaveIfDirty();
       const saved = proposalArchive.find((item) => item.id === id);
       if (!saved) return;
       const nextCounter = proposalCurrentCounter();
@@ -8816,9 +9691,11 @@
       });
       localStorage.setItem(proposalCounterStorageKey, String(nextCounter + 1));
       proposalEditorOpen = true;
+      kpResetEditorTransient();
       saveProposalData();
       renderProposal();
       scrollProposalEditorIntoView();
+      kpSetStatus(`Копия ${proposalDocumentNumber(saved)} создана под новым номером ${proposalDocumentNumber(proposalData)}.`, "ok");
     }
 
     function deleteProposalFromArchive(id) {
@@ -8829,14 +9706,22 @@
       proposalArchive = proposalArchive.filter((item) => item.id !== id);
       saveProposalArchive();
       if (proposalData.id === id) {
-        proposalData = normalizeProposalData({ ...proposalData, id: "", updatedAt: new Date().toISOString() });
+        // Черновик удалённого КП очищаем, иначе автосохранение вернуло бы его в архив.
+        proposalData = defaultProposalData(proposalData.counter);
         saveProposalData();
         renderProposal();
       }
     }
 
     function closeProposalEditor() {
+      kpClosePicker({ restoreFocus: false });
+      kpClosePlanImport({ restoreFocus: false });
+      kpClosePriceDialog({ restoreFocus: false });
+      readProposalHeaderFromForm();
+      readProposalRowsFromForm();
+      kpSaveIfDirty();
       proposalEditorOpen = false;
+      kpResetEditorTransient();
       renderProposal();
       document.querySelector("#proposalView").scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -8856,32 +9741,117 @@
 
     function renderProposal() {
       proposalData = normalizeProposalData(proposalData);
-      const company = proposalCompanies[proposalData.company] || proposalCompanies.sportpro;
       proposalEditor.classList.toggle("hidden", !proposalEditorOpen);
+      proposalArchivePanel?.classList.toggle("hidden", proposalEditorOpen);
       document.querySelectorAll(".proposal-editor-action").forEach((button) => button.classList.toggle("hidden", !proposalEditorOpen));
-      proposalFrom.value = proposalData.from;
-      proposalTo.value = proposalData.to;
-      proposalCompany.value = proposalData.company;
-      proposalDate.value = proposalData.date;
-      proposalManager.value = proposalData.manager;
-      proposalCurrency.value = proposalData.currency;
-      proposalLineCount.value = proposalData.lineCount;
-      proposalNumber.value = proposalDocumentNumber(proposalData);
-      proposalNumberPreview.textContent = proposalDocumentNumber(proposalData);
-      proposalLogo.src = company.logo;
-      proposalLogo.classList.remove("is-hidden");
-      proposalLogoFallback.classList.add("is-hidden");
+      renderProposalHeader();
+      renderProposalRows();
+      renderProposalArchive();
+      if (proposalEditorOpen) kpCatalogLoad().catch(() => {});
+    }
+
+    function kpSetValue(element, value) {
+      const next = String(value ?? "");
+      if (element && element.value !== next) element.value = next;
+    }
+
+    function renderProposalHeader() {
+      const company = proposalCompanies[proposalData.company] || proposalCompanies.sportpro;
+      kpSetValue(proposalFrom, proposalData.from);
+      kpSetValue(proposalTo, proposalData.to);
+      kpSetValue(proposalCompany, proposalData.company);
+      kpSetValue(proposalDate, proposalData.date);
+      kpSetValue(proposalManager, proposalData.manager);
+      kpSetValue(proposalCurrency, proposalData.currency);
+      const number = proposalDocumentNumber(proposalData);
+      kpSetValue(proposalNumber, number);
+      proposalNumberPreview.textContent = number;
       proposalLogoFallback.textContent = company.label.toUpperCase();
-      proposalLogo.onerror = () => {
-        proposalLogo.classList.add("is-hidden");
-        proposalLogoFallback.classList.remove("is-hidden");
-      };
+      // Логотип перезагружаем только при смене компании, чтобы он не мигал при каждом вводе.
+      if (proposalLogo.getAttribute("src") !== company.logo) {
+        proposalLogo.onerror = () => {
+          proposalLogo.classList.add("is-hidden");
+          proposalLogoFallback.classList.remove("is-hidden");
+        };
+        proposalLogo.classList.remove("is-hidden");
+        proposalLogoFallback.classList.add("is-hidden");
+        proposalLogo.src = company.logo;
+      }
       proposalCompanyContacts.textContent = `${company.label}. Тел. ${company.phone}`;
       proposalPreparedBy.textContent = proposalData.manager;
       proposalSignatureCompany.textContent = company.label;
-      proposalRows.innerHTML = proposalData.rows.map((row, index) => proposalRowHtml(row, index)).join("");
+    }
+
+    function renderProposalRows({ skipFocus = false } = {}) {
+      const focus = skipFocus ? null : kpCaptureRowFocus();
+      const rows = proposalData.rows;
+      if (rows.length) {
+        proposalRows.innerHTML = rows.map((row, index) => proposalRowHtml(row, index, rows.length)).join("");
+      } else {
+        proposalRows.innerHTML = `
+          <tr class="kp-empty-row">
+            <td class="kp-empty-cell" colspan="12">
+              <div class="kp-empty">
+                <strong>В КП пока нет позиций</strong>
+                <span>Добавьте тренажёры из каталога плана зала — фото, артикул, название и описание заполнятся сами.</span>
+                <div class="actions">
+                  <button class="btn primary" type="button" data-kp-action="open-picker">＋ Из каталога</button>
+                  <button class="btn" type="button" data-kp-action="from-plan">Из плана зала</button>
+                  <button class="btn" type="button" data-kp-action="add-row">＋ Пустая строка</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+      document.querySelector(".kp-addbar")?.classList.toggle("hidden", !rows.length);
       renderProposalTotals();
-      renderProposalArchive();
+      if (focus) kpRestoreRowFocus(focus);
+      if (proposalEditorOpen) kpHydrateThumbs(proposalRows);
+    }
+
+    // Перерисовка таблицы (например, после синхронизации) не должна сбивать курсор в поле, где человек печатает.
+    function kpCaptureRowFocus() {
+      const active = document.activeElement;
+      if (!active || !proposalRows.contains(active)) return null;
+      const tr = active.closest("tr[data-proposal-index]");
+      if (!tr) return null;
+      const focus = { index: Number(tr.dataset.proposalIndex) };
+      if (active.dataset.proposalField) {
+        focus.field = active.dataset.proposalField;
+      } else if (active.dataset.kpAction) {
+        focus.action = active.dataset.kpAction;
+      } else {
+        return null;
+      }
+      try {
+        if (typeof active.selectionStart === "number") focus.selection = [active.selectionStart, active.selectionEnd];
+      } catch (error) {
+        // Поля-числа не дают читать выделение.
+      }
+      return focus;
+    }
+
+    function kpRestoreRowFocus(focus) {
+      const tr = kpRowElement(focus.index);
+      if (!tr) return;
+      const selector = focus.field
+        ? `[data-proposal-field="${focus.field}"]:not([type="hidden"])`
+        : `[data-kp-action="${focus.action}"]`;
+      const element = tr.querySelector(selector);
+      if (!element || element.disabled) return;
+      element.focus({ preventScroll: true });
+      if (focus.selection) {
+        try {
+          element.setSelectionRange(focus.selection[0], focus.selection[1]);
+        } catch (error) {
+          // Не у всех полей есть выделение.
+        }
+      }
+    }
+
+    function kpRowElement(index) {
+      return proposalRows.querySelector(`tr[data-proposal-index="${index}"]`);
     }
 
     function renderProposalArchive() {
@@ -8891,11 +9861,12 @@
         const totals = proposalTotalsFor(item);
         const client = item.to || "Без клиента";
         const isCurrent = item.id && item.id === proposalData.id;
+        const positions = item.rows.filter(proposalRowHasContent).length;
         return `
           <article class="proposal-archive-card ${isCurrent ? "active" : ""}">
             <div>
               <strong>${escapeHtml(proposalDocumentNumber(item))} · ${escapeHtml(client)}</strong>
-              <p>${escapeHtml(company.label)} · ${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.manager)} · итог со скидкой: ${escapeHtml(proposalMoney(totals.discount, item))}</p>
+              <p>${escapeHtml(company.label)} · ${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.manager)} · позиций: ${positions} · итог со скидкой: ${escapeHtml(proposalMoney(totals.discount, item))}</p>
             </div>
             <div class="actions">
               <button class="btn" type="button" data-proposal-action="open" data-proposal-id="${escapeHtml(item.id)}">Открыть</button>
@@ -8912,7 +9883,7 @@
       proposalTotalRetail.textContent = proposalMoney(totals.retail);
       proposalTotalDiscount.textContent = proposalMoney(totals.discount);
       proposalData.rows.forEach((row, index) => {
-        const tr = proposalRows.querySelector(`tr[data-proposal-index="${index}"]`);
+        const tr = kpRowElement(index);
         if (!tr) return;
         const rowTotals = proposalRowTotals(row);
         tr.querySelector('[data-proposal-sum="retail"]').textContent = proposalMoney(rowTotals.retail);
@@ -8929,27 +9900,68 @@
       }, { retail: 0, discount: 0 });
     }
 
-    function proposalRowHtml(row, index) {
+    function proposalRowHtml(row, index, total = proposalData.rows.length) {
       const totals = proposalRowTotals(row);
+      const number = index + 1;
       return `
-        <tr data-proposal-index="${index}">
-          <td class="proposal-row-number">${index + 1}</td>
-          <td><input data-proposal-field="photo" type="text" value="${escapeHtml(row.photo)}" placeholder="https://..."></td>
-          <td><input data-proposal-field="article" type="text" value="${escapeHtml(row.article)}"></td>
-          <td><textarea data-proposal-field="name">${escapeHtml(row.name)}</textarea></td>
-          <td><textarea data-proposal-field="description">${escapeHtml(row.description)}</textarea></td>
-          <td><input data-proposal-field="qty" type="number" min="0" step="1" value="${escapeHtml(row.qty)}"></td>
-          <td><input data-proposal-field="unit" type="text" value="${escapeHtml(row.unit || "шт.")}"></td>
-          <td><input data-proposal-field="retailPrice" type="number" min="0" step="1" value="${escapeHtml(row.retailPrice)}"></td>
-          <td><input data-proposal-field="discountPrice" type="number" min="0" step="1" value="${escapeHtml(row.discountPrice)}"></td>
+        <tr data-proposal-index="${index}" data-article="${escapeHtml(row.article)}">
+          <td class="proposal-row-number">${number}</td>
+          <td class="kp-photo-cell">${kpPhotoCellInner(row, index)}</td>
+          <td><input data-proposal-field="article" type="text" value="${escapeHtml(row.article)}" list="proposalArticleOptions" autocomplete="off" aria-label="Строка ${number}: артикул"></td>
+          <td><textarea data-proposal-field="name" aria-label="Строка ${number}: наименование">${escapeHtml(row.name)}</textarea></td>
+          <td><textarea data-proposal-field="description" aria-label="Строка ${number}: описание">${escapeHtml(row.description)}</textarea></td>
+          <td><input data-proposal-field="qty" type="number" min="0" step="1" value="${escapeHtml(row.qty)}" aria-label="Строка ${number}: количество"></td>
+          <td><input data-proposal-field="unit" type="text" value="${escapeHtml(row.unit || "шт.")}" aria-label="Строка ${number}: единица"></td>
+          <td><input data-proposal-field="retailPrice" type="number" min="0" step="1" value="${escapeHtml(row.retailPrice)}" aria-label="Строка ${number}: цена РЦ"></td>
+          <td><input data-proposal-field="discountPrice" type="number" min="0" step="1" value="${escapeHtml(row.discountPrice)}" aria-label="Строка ${number}: цена со скидкой"></td>
           <td class="numeric" data-proposal-sum="retail">${proposalMoney(totals.retail)}</td>
           <td class="numeric" data-proposal-sum="discount">${proposalMoney(totals.discount)}</td>
+          <td class="kp-row-actions-cell">
+            <div class="kp-row-actions">
+              <button type="button" data-kp-action="row-up" title="Выше" aria-label="Строка ${number}: переместить выше"${index === 0 ? " disabled" : ""}>↑</button>
+              <button type="button" data-kp-action="row-down" title="Ниже" aria-label="Строка ${number}: переместить ниже"${index >= total - 1 ? " disabled" : ""}>↓</button>
+              <button type="button" data-kp-action="row-copy" title="Дублировать строку" aria-label="Строка ${number}: дублировать">⧉</button>
+              <button type="button" class="danger" data-kp-action="row-delete" title="Удалить строку" aria-label="Строка ${number}: удалить">×</button>
+            </div>
+          </td>
         </tr>
       `;
     }
 
+    // Фото из каталога хранится ссылкой «catalog:АРТИКУЛ», картинка подставляется из миниатюр плана зала.
+    function kpPhotoCellInner(row, index) {
+      const photo = String(row.photo || "");
+      const number = index + 1;
+      const pickLabel = `Строка ${number}: выбрать тренажёр из каталога`;
+      if (photo.startsWith(kpCatalogPhotoPrefix)) {
+        const article = photo.slice(kpCatalogPhotoPrefix.length);
+        return `
+          <div class="kp-photo">
+            <button class="kp-photo-btn" type="button" data-kp-action="pick-row" title="Заменить тренажёр" aria-label="${escapeHtml(pickLabel)}"><img data-kp-thumb="${escapeHtml(article)}" alt=""></button>
+            <input type="hidden" data-proposal-field="photo" value="${escapeHtml(photo)}">
+            <button class="kp-photo-clear" type="button" data-kp-action="clear-photo" title="Убрать фото" aria-label="Строка ${number}: убрать фото">×</button>
+          </div>
+        `;
+      }
+      const preview = photo
+        ? `<button class="kp-photo-btn" type="button" data-kp-action="pick-row" title="Выбрать тренажёр из каталога" aria-label="${escapeHtml(pickLabel)}"><img src="${escapeHtml(photo)}" alt="" referrerpolicy="no-referrer"></button>`
+        : `<button class="kp-photo-btn is-empty" type="button" data-kp-action="pick-row" title="Выбрать тренажёр из каталога" aria-label="${escapeHtml(pickLabel)}">Каталог</button>`;
+      return `
+        <div class="kp-photo">
+          ${preview}
+          <input class="kp-photo-url" data-proposal-field="photo" type="text" value="${escapeHtml(photo)}" placeholder="или ссылка" aria-label="Строка ${number}: ссылка на фото">
+        </div>
+      `;
+    }
+
+    function handleProposalRowsImageError(event) {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      image.closest(".kp-photo-btn")?.classList.add("is-broken");
+    }
+
     function proposalActiveRows() {
-      return proposalData.rows.filter((row) => row.article || row.name || row.description || row.photo || proposalNumberValue(row.qty) || proposalNumberValue(row.retailPrice) || proposalNumberValue(row.discountPrice));
+      return proposalData.rows.filter(proposalRowHasContent);
     }
 
     function proposalExportRows() {
@@ -8994,8 +10006,28 @@
     }
 
     async function exportProposalExcel() {
-      proposalData = normalizeProposalData(proposalData);
-      downloadBlob(await proposalExcelBlob(), "kommercheskoe-predlozhenie.xlsx");
+      readProposalHeaderFromForm();
+      readProposalRowsFromForm();
+      const button = document.querySelector("#proposalExportExcelBtn");
+      const label = button?.textContent || "Excel";
+      const hadFocus = document.activeElement === button;
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Готовлю Excel…";
+      }
+      try {
+        const company = proposalCompanies[proposalData.company] || proposalCompanies.sportpro;
+        const blob = await proposalExcelBlob();
+        downloadBlob(blob, `kommercheskoe-predlozhenie-${String(proposalData.counter).padStart(3, "0")}${company.code}.xlsx`);
+      } catch (error) {
+        alert(`Не удалось подготовить Excel: ${error?.message || error}`);
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = label;
+          if (hadFocus) button.focus({ preventScroll: true });
+        }
+      }
     }
 
     async function proposalExcelBlob() {
@@ -9008,6 +10040,17 @@
       const preparedRow = footerPriceRow + 2;
       const signRow = preparedRow + 3;
       const cells = [];
+      const rowHeights = {
+        5: 18,
+        7: 6.75,
+        8: 14.25,
+        9: 9,
+        [tableStart]: 30,
+        [totalRow]: 15,
+        [footerPriceRow]: 14.25,
+        [preparedRow]: 14.25,
+      };
+      const images = [];
 
       const addCell = (ref, value, style = 0) => cells.push({ ref, value, style });
       addCell("B4", "Дата", 0);
@@ -9037,12 +10080,16 @@
       ["№", "Фото", "Артикул", "Наименование", "Описание", "Кол-во", "Ед.", "Цена РЦ", "Цена со скидкой", "Сумма РЦ", "Сумма со скидкой"]
         .forEach((title, index) => addCell(`${excelColumnName(index + 1)}${tableStart}`, title, 6));
 
+      const photos = await kpExcelPhotos(rows);
       rows.forEach((row, index) => {
         const rowIndex = tableStart + index + 1;
         const rowTotals = proposalRowTotals(row);
+        const photo = photos[index];
+        // Встроенное фото заменяет ссылку; ссылку оставляем текстом, только если картинку встроить не удалось.
+        const photoText = (photo || String(row.photo).startsWith(kpCatalogPhotoPrefix)) ? "" : row.photo;
         [
           { value: index + 1, style: 7 },
-          { value: row.photo, style: 7 },
+          { value: photoText, style: 7 },
           { value: row.article, style: 7 },
           { value: row.name, style: 7 },
           { value: row.description, style: 7 },
@@ -9053,6 +10100,9 @@
           { value: proposalMoney(rowTotals.retail), style: 9 },
           { value: proposalMoney(rowTotals.discount), style: 9 },
         ].forEach((cell, cellIndex) => addCell(`${excelColumnName(cellIndex + 1)}${rowIndex}`, cell.value, cell.style));
+        const height = kpExcelRowHeight(row, Boolean(photo));
+        rowHeights[rowIndex] = height;
+        if (photo) images.push({ ...photo, row: rowIndex - 1, rowHeightPt: height });
       });
 
       addCell(`I${totalRow}`, "Итого", 6);
@@ -9072,21 +10122,22 @@
         maxRow: signRow,
         merges: ["E6:K6", `B${footerPriceRow}:K${footerPriceRow}`, "E5:K5", "C4:D4", "C5:D5", "C6:D6", "C8:E8", "C10:E10"],
         cols: [3.75, 19.375, 11.25, 15.125, 31.875, 7.125, 4.5, 9.875, 9.875, 9.875, 9.875],
-        rowHeights: {
-          5: 18,
-          7: 6.75,
-          8: 14.25,
-          9: 9,
-          [tableStart]: 30,
-          [totalRow]: 15,
-          [footerPriceRow]: 14.25,
-          [preparedRow]: 14.25,
-        },
+        rowHeights,
         bodyStart: tableStart + 1,
         bodyEnd: totalRow - 1,
-        hasDrawing: Boolean(logoBytes),
+        hasDrawing: Boolean(logoBytes) || images.length > 0,
       });
-      return singleSheetXlsxBlob("Данные", worksheet, proposalExcelStylesXml(), { logoBytes });
+      return singleSheetXlsxBlob("Данные", worksheet, proposalExcelStylesXml(), { logoBytes, images });
+    }
+
+    // Высота строки по длине текста в узких колонках (Excel сам не подгоняет высоту под перенос).
+    function kpExcelRowHeight(row, hasPhoto) {
+      const lines = (text, perLine) => String(text || "").split("\n")
+        .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / perLine)), 0);
+      const count = Math.max(1, lines(row.name, 13), lines(row.description, 28), lines(row.article, 10));
+      const height = count * 14.25 + 4;
+      const minimum = hasPhoto ? 58 : 42.75;
+      return Math.round(Math.min(409, Math.max(minimum, height)) * 4) / 4;
     }
 
     function formatProposalLongDate(value) {
@@ -9096,16 +10147,22 @@
 
     function singleSheetXlsxBlob(sheetName, worksheetXmlText, stylesXmlText = excelStylesXml(), options = {}) {
       const hasLogo = Boolean(options.logoBytes);
+      const images = (options.images || []).filter((image) => image && image.bytes && image.bytes.length);
+      const hasDrawing = hasLogo || images.length > 0;
+      const hasPng = hasLogo || images.some((image) => image.ext === "png");
+      const hasJpeg = images.some((image) => image.ext === "jpeg");
+      const imageRelationType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
       const files = {
         "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
           <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
             <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
             <Default Extension="xml" ContentType="application/xml"/>
-            ${hasLogo ? '<Default Extension="png" ContentType="image/png"/>' : ""}
+            ${hasPng ? '<Default Extension="png" ContentType="image/png"/>' : ""}
+            ${hasJpeg ? '<Default Extension="jpeg" ContentType="image/jpeg"/>' : ""}
             <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
             <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
             <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-            ${hasLogo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : ""}
+            ${hasDrawing ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : ""}
           </Types>`,
         "_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
           <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -9123,17 +10180,25 @@
         "xl/styles.xml": stylesXmlText,
         "xl/worksheets/sheet1.xml": worksheetXmlText,
       };
-      if (hasLogo) {
+      if (hasDrawing) {
         files["xl/worksheets/_rels/sheet1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
           <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
             <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>
           </Relationships>`;
-        files["xl/drawings/drawing1.xml"] = proposalDrawingXml();
+        files["xl/drawings/drawing1.xml"] = proposalDrawingXml({ hasLogo, images });
+        const relations = [];
+        if (hasLogo) relations.push(`<Relationship Id="rIdLogo" Type="${imageRelationType}" Target="../media/image1.png"/>`);
+        images.forEach((image, index) => {
+          relations.push(`<Relationship Id="rIdImg${index + 1}" Type="${imageRelationType}" Target="../media/photo${index + 1}.${image.ext}"/>`);
+        });
         files["xl/drawings/_rels/drawing1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
           <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-            <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>
+            ${relations.join("")}
           </Relationships>`;
-        files["xl/media/image1.png"] = options.logoBytes;
+        if (hasLogo) files["xl/media/image1.png"] = options.logoBytes;
+        images.forEach((image, index) => {
+          files[`xl/media/photo${index + 1}.${image.ext}`] = image.bytes;
+        });
       }
       return zipBlob(files, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }
@@ -9233,19 +10298,43 @@
       });
     }
 
-    function proposalDrawingXml() {
-      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-        <xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+    function proposalDrawingXml({ hasLogo = true, images = [] } = {}) {
+      const emuPerPixel = 9525;
+      const logo = hasLogo ? `
           <xdr:twoCellAnchor editAs="oneCell">
             <xdr:from><xdr:col>8</xdr:col><xdr:colOff>561975</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>28575</xdr:rowOff></xdr:from>
             <xdr:to><xdr:col>10</xdr:col><xdr:colOff>702948</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>15240</xdr:rowOff></xdr:to>
             <xdr:pic>
               <xdr:nvPicPr><xdr:cNvPr id="3" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>
-              <xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1" cstate="print"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>
+              <xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdLogo" cstate="print"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>
               <xdr:spPr><a:xfrm><a:off x="8401050" y="209550"/><a:ext cx="1645923" cy="167640"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>
             </xdr:pic>
             <xdr:clientData/>
-          </xdr:twoCellAnchor>
+          </xdr:twoCellAnchor>` : "";
+      // Фото позиций: по центру колонки «Фото» (≈150 px) и строки, вписаны в 110 × 70 px.
+      const photos = images.map((image, index) => {
+        const scale = Math.min(110 / image.width, 70 / image.height, 2);
+        const width = Math.max(1, Math.round(image.width * scale));
+        const height = Math.max(1, Math.round(image.height * scale));
+        const rowHeightPx = (Number(image.rowHeightPt) || 42.75) * 4 / 3;
+        const colOff = Math.max(0, Math.round((150 - width) / 2)) * emuPerPixel;
+        const rowOff = Math.max(0, Math.round((rowHeightPx - height) / 2)) * emuPerPixel;
+        const cx = width * emuPerPixel;
+        const cy = height * emuPerPixel;
+        return `
+          <xdr:oneCellAnchor>
+            <xdr:from><xdr:col>1</xdr:col><xdr:colOff>${colOff}</xdr:colOff><xdr:row>${image.row}</xdr:row><xdr:rowOff>${rowOff}</xdr:rowOff></xdr:from>
+            <xdr:ext cx="${cx}" cy="${cy}"/>
+            <xdr:pic>
+              <xdr:nvPicPr><xdr:cNvPr id="${10 + index}" name="Photo ${index + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>
+              <xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdImg${index + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>
+              <xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>
+            </xdr:pic>
+            <xdr:clientData/>
+          </xdr:oneCellAnchor>`;
+      }).join("");
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${logo}${photos}
         </xdr:wsDr>`;
     }
 
@@ -9290,21 +10379,38 @@
         </styleSheet>`;
     }
 
-    function exportProposalPdf() {
-      proposalData = normalizeProposalData(proposalData);
+    async function exportProposalPdf() {
+      readProposalHeaderFromForm();
+      readProposalRowsFromForm();
       const rows = proposalActiveRows();
       if (!rows.length) {
         alert("Добавьте хотя бы одну позицию в КП.");
         return;
       }
+      // Окно открываем сразу по клику (иначе браузер его заблокирует), а фото подставляем, когда загрузятся.
       const printWindow = window.open("", "_blank");
       if (!printWindow) {
         alert("Браузер заблокировал открытие окна. Разрешите всплывающие окна и повторите экспорт PDF.");
         return;
       }
+      try {
+        printWindow.document.title = proposalDocumentNumber(proposalData);
+        printWindow.document.body.innerHTML = '<p style="font-family:Arial,sans-serif;margin:24px;color:#4b5563">Готовлю PDF…</p>';
+      } catch (error) {
+        // Пустое окно без надписи тоже подойдёт.
+      }
+      if (rows.some((row) => String(row.photo).startsWith(kpCatalogPhotoPrefix))) {
+        try {
+          await kpCatalogLoad();
+        } catch (error) {
+          // Без каталога фото из него просто не попадут в PDF.
+        }
+      }
+      const photos = await Promise.all(rows.map((row) => kpWithTimeout(kpPhotoSource(row.photo), 10000).catch(() => "")));
+      if (printWindow.closed) return;
       const company = proposalCompanies[proposalData.company] || proposalCompanies.sportpro;
       const totals = proposalTotals();
-      printWindow.document.write(`<!doctype html>
+      const html = `<!doctype html>
         <html>
           <head>
             <meta charset="utf-8">
@@ -9321,9 +10427,11 @@
               table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
               th, td { border: 1px solid #1f2937; padding: 6px; vertical-align: top; }
               th { background: #eef3f8; font-weight: 700; text-align: center; }
+              tr { break-inside: avoid; page-break-inside: avoid; }
               td.num { text-align: right; white-space: nowrap; }
-              td.center { text-align: center; }
-              .item-photo { max-width: 70px; max-height: 54px; object-fit: contain; }
+              td.center { text-align: center; vertical-align: middle; }
+              td.multiline { white-space: pre-line; }
+              .item-photo { max-width: 90px; max-height: 80px; object-fit: contain; }
               .footer { margin-top: 18px; font-size: 13px; line-height: 1.5; }
               .signature { margin-top: 42px; }
               @page { size: A4 landscape; margin: 10mm; }
@@ -9356,13 +10464,14 @@
               <tbody>
                 ${rows.map((row, index) => {
                   const rowTotals = proposalRowTotals(row);
-                  const photo = row.photo ? `<img class="item-photo" src="${escapeHtml(row.photo)}" onerror="this.style.display='none';">` : "";
+                  const photoSrc = photos[index];
+                  const photo = photoSrc ? `<img class="item-photo" src="${escapeHtml(photoSrc)}" referrerpolicy="no-referrer" onerror="this.style.display='none';">` : "";
                   return `<tr>
                     <td class="center">${index + 1}</td>
                     <td class="center">${photo}</td>
                     <td>${escapeHtml(row.article)}</td>
-                    <td>${escapeHtml(row.name)}</td>
-                    <td>${escapeHtml(row.description)}</td>
+                    <td class="multiline">${escapeHtml(row.name)}</td>
+                    <td class="multiline">${escapeHtml(row.description)}</td>
                     <td class="num">${escapeHtml(row.qty)}</td>
                     <td class="center">${escapeHtml(row.unit)}</td>
                     <td class="num">${escapeHtml(proposalMoney(row.retailPrice))}</td>
@@ -9385,8 +10494,1690 @@
             </div>
             <script>window.onload = () => { window.print(); };<\/script>
           </body>
-        </html>`);
+        </html>`;
+      printWindow.document.open();
+      printWindow.document.write(html);
       printWindow.document.close();
+      printWindow.focus();
+    }
+
+    // ===== КП: каталог тренажёров из плана зала, операции со строками, импорт плана, цены =====
+
+    async function kpFetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`.trim());
+      return response.json();
+    }
+
+    // Каталог берём из тех же файлов, что и план зала: planner/catalog.json (дерево) и planner/icons.json (названия, габариты).
+    function kpCatalogLoad() {
+      if (kpCatalog) return Promise.resolve(kpCatalog);
+      if (!kpCatalogPromise) {
+        kpCatalogPromise = Promise.all([kpFetchJson("planner/catalog.json"), kpFetchJson("planner/icons.json")])
+          .then(([catalog, icons]) => {
+            kpCatalog = kpBuildCatalog(catalog, icons);
+            kpFillArticleOptions();
+            return kpCatalog;
+          })
+          .catch((error) => {
+            kpCatalogPromise = null;
+            throw error;
+          });
+      }
+      return kpCatalogPromise;
+    }
+
+    function kpBuildCatalog(catalog, icons) {
+      const source = icons && typeof icons === "object" ? icons : {};
+      const typeNames = {};
+      Object.entries(source).forEach(([key, value]) => {
+        if (key.startsWith("type:") && value && value.name) typeNames[key.slice(5)] = String(value.name);
+      });
+      const items = new Map();
+      const tree = (Array.isArray(catalog?.tree) ? catalog.tree : []).map((category, catIndex) => {
+        const subs = (Array.isArray(category?.s) ? category.s : []).map((sub, subIndex) => {
+          const keys = [];
+          (Array.isArray(sub?.a) ? sub.a : []).forEach((value) => {
+            const article = String(value ?? "").trim();
+            const key = kpArticleKey(article);
+            if (!key) return;
+            let item = items.get(key);
+            if (!item) {
+              const icon = source[article] && typeof source[article] === "object" ? source[article] : {};
+              const rawName = String(icon.name || article).trim();
+              const name = rawName.replace(/\s*\(габарит[^)]*\)/gi, "").replace(/\s+/g, " ").trim() || article;
+              item = {
+                key,
+                article,
+                name,
+                rawName,
+                provisional: /габарит\s+предварительн/i.test(rawName),
+                w: Number(icon.W) || 0,
+                d: Number(icon.D) || 0,
+                type: String(icon.type || ""),
+                brand: kpBrandOf(rawName),
+                kind: kpKindOf(rawName),
+                places: [],
+                thumbFile: catIndex,
+                search: kpSearchKey(`${article} ${name}`),
+                compact: key,
+              };
+              items.set(key, item);
+            }
+            if (!item.places.some((place) => place.cat === catIndex && place.sub === subIndex)) item.places.push({ cat: catIndex, sub: subIndex });
+            if (!keys.includes(key)) keys.push(key);
+          });
+          return { name: String(sub?.n || `Раздел ${subIndex + 1}`), keys };
+        });
+        return {
+          name: String(category?.n || `Категория ${catIndex + 1}`),
+          subs,
+          keys: [...new Set(subs.flatMap((sub) => sub.keys))],
+        };
+      });
+      return { tree, items, typeNames, thumbs: new Map(), thumbFiles: new Map() };
+    }
+
+    // Бренд определяем так же, как в плане зала.
+    function kpBrandOf(name) {
+      const normalized = String(name || "").toUpperCase().replace(/ /g, "").replace(/Е/g, "E").replace(/А/g, "A");
+      for (const [key, label] of kpBrands) {
+        if (normalized.includes(key.replace(/Е/g, "E").replace(/А/g, "A"))) return label;
+      }
+      return kpOtherBrand;
+    }
+
+    // Тип тренажёра — русские слова в начале названия до бренда или артикула: «Баттерфляй», «Жим ногами», «Стойка для гантелей».
+    function kpKindOf(name) {
+      const words = String(name || "").replace(/\([^)]*\)/g, " ").replace(/\s*-\s*/g, "-").split(/\s+/).filter(Boolean);
+      const lead = [];
+      for (const word of words) {
+        if (/[A-Za-z0-9]/.test(word) || /^урал/i.test(word)) break;
+        lead.push(word);
+      }
+      while (lead.length && kpKindStopWords.has(lead[lead.length - 1].toLowerCase())) lead.pop();
+      if (lead.length > 1 && /^тренаж[её]р$/i.test(lead[0]) && lead[1].toLowerCase() !== "для") lead.shift();
+      let kind = lead.join(" ").replace(/^[\s\-–—,.]+|[\s\-–—,.]+$/g, "").toLowerCase();
+      kind = kpKindSynonyms[kind] || kind;
+      return kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : "Другое";
+    }
+
+    // Ключ артикула: без пробелов и дефисов, кириллические «Е», «А», «С»… приравнены к латинским.
+    function kpArticleKey(value) {
+      return String(value || "").toUpperCase()
+        .replace(/[АВЕЁКМНОРСТУХ]/g, (char) => kpLatinLookalikes[char])
+        .replace(/[\s\-_./]/g, "");
+    }
+
+    function kpSearchKey(value) {
+      return String(value || "").toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/[авекмнорстух]/g, (char) => kpSearchLookalikes[char]);
+    }
+
+    function kpSearchItems(query) {
+      if (!kpCatalog) return [];
+      const text = kpSearchKey(String(query || "").trim());
+      if (text.length < 2) return [];
+      const tokens = text.split(/\s+/).filter(Boolean);
+      const compact = kpArticleKey(query);
+      const results = [];
+      kpCatalog.items.forEach((item) => {
+        const byWords = tokens.every((token) => item.search.includes(token));
+        const byArticle = compact.length >= 2 && item.compact.includes(compact);
+        if (byWords || byArticle) results.push(item);
+      });
+      const rank = (item) => (item.compact === compact ? 0 : item.compact.startsWith(compact) ? 1 : 2);
+      return results.sort((a, b) => rank(a) - rank(b) || a.article.localeCompare(b.article, "ru", { numeric: true }));
+    }
+
+    function kpFillArticleOptions() {
+      if (!kpCatalog || !proposalArticleOptions) return;
+      const items = [...kpCatalog.items.values()].sort((a, b) => a.article.localeCompare(b.article, "ru", { numeric: true }));
+      proposalArticleOptions.innerHTML = items
+        .map((item) => `<option value="${escapeHtml(item.article)}">${escapeHtml(item.name)}</option>`)
+        .join("");
+    }
+
+    // ---- Миниатюры: planner/th/<номер категории>.json, грузятся по требованию ----
+    function kpLoadThumbFile(index) {
+      const catalog = kpCatalog;
+      if (!catalog) return Promise.resolve();
+      if (!catalog.thumbFiles.has(index)) {
+        const promise = kpFetchJson(`planner/th/${index}.json`)
+          .then((data) => {
+            Object.entries(data && typeof data === "object" ? data : {}).forEach(([article, src]) => {
+              if (typeof src === "string" && src.startsWith("data:image/")) catalog.thumbs.set(kpArticleKey(article), src);
+            });
+          })
+          .catch(() => {
+            catalog.thumbFiles.delete(index);
+          });
+        catalog.thumbFiles.set(index, promise);
+      }
+      return catalog.thumbFiles.get(index);
+    }
+
+    function kpCachedThumb(article) {
+      return kpCatalog?.thumbs.get(kpArticleKey(article)) || "";
+    }
+
+    async function kpThumb(article) {
+      const catalog = kpCatalog;
+      if (!catalog) return "";
+      const key = kpArticleKey(article);
+      if (catalog.thumbs.has(key)) return catalog.thumbs.get(key);
+      const item = catalog.items.get(key);
+      if (!item) return "";
+      await kpLoadThumbFile(item.thumbFile);
+      if (catalog.thumbs.has(key)) return catalog.thumbs.get(key);
+      // Миниатюра может лежать в файле другой категории — догружаем остальные один раз.
+      await Promise.all(catalog.tree.map((_, index) => kpLoadThumbFile(index)));
+      return catalog.thumbs.get(key) || "";
+    }
+
+    function kpHydrateThumbs(root) {
+      if (!root) return;
+      const images = [...root.querySelectorAll("img[data-kp-thumb]:not([src])")];
+      if (!images.length) return;
+      kpCatalogLoad()
+        .then(() => {
+          images.forEach((image) => {
+            if (!image.isConnected) return;
+            kpThumb(image.dataset.kpThumb).then((src) => {
+              if (!image.isConnected) return;
+              if (src) {
+                image.src = src;
+              } else {
+                kpMarkNoPhoto(image);
+              }
+            });
+          });
+        })
+        .catch(() => images.forEach(kpMarkNoPhoto));
+    }
+
+    function kpMarkNoPhoto(image) {
+      image.closest(".kp-photo-btn")?.classList.add("is-broken");
+      image.closest(".kp-card-img")?.classList.add("no-photo");
+      if (image.closest(".kp-plan-table")) image.style.visibility = "hidden";
+    }
+
+    // ---- Данные позиции из каталога ----
+    function kpCatalogItem(article) {
+      return kpCatalog?.items.get(kpArticleKey(article)) || null;
+    }
+
+    // Раздел для описания: первый, кроме кроссфит-подборок (там тренажёры повторяются).
+    function kpPrimaryPlace(item) {
+      if (!kpCatalog || !item?.places.length) return null;
+      return item.places.find((place) => !/кросс/i.test(kpCatalog.tree[place.cat]?.subs[place.sub]?.name || "")) || item.places[0];
+    }
+
+    function kpItemSize(item) {
+      if (!item.w || !item.d) return "";
+      return `${Math.round(item.w / 10)} × ${Math.round(item.d / 10)} см`;
+    }
+
+    function kpItemDescription(item) {
+      const lines = [];
+      const place = kpPrimaryPlace(item);
+      const category = place ? kpCatalog.tree[place.cat] : null;
+      const sub = category ? category.subs[place.sub] : null;
+      if (category && sub) lines.push(`${category.name} › ${sub.name}`);
+      if (item.brand !== kpOtherBrand) lines.push(`Бренд: ${item.brand}`);
+      if (item.w && item.d) {
+        const length = Math.round(Math.max(item.w, item.d) / 10);
+        const width = Math.round(Math.min(item.w, item.d) / 10);
+        lines.push(`Габариты (Д × Ш): ${length} × ${width} см${item.provisional ? " — предварительно" : ""}`);
+      }
+      return lines.join("\n");
+    }
+
+    function kpRowFromItem(item) {
+      return {
+        photo: `${kpCatalogPhotoPrefix}${item.article}`,
+        article: item.article,
+        name: item.name,
+        description: kpItemDescription(item),
+      };
+    }
+
+    function kpArticleQuantities() {
+      const counts = new Map();
+      proposalData.rows.forEach((row) => {
+        const key = kpArticleKey(row.article);
+        if (!key) return;
+        counts.set(key, (counts.get(key) || 0) + proposalNumberValue(row.qty));
+      });
+      return counts;
+    }
+
+    function kpCatalogErrorText(error) {
+      if (location.protocol === "file:") {
+        return "Каталог тренажёров не открывается из файла на диске. Откройте приложение через сайт (GitHub Pages) или локальный сервер.";
+      }
+      return `Не удалось загрузить каталог тренажёров: ${error?.message || error}`;
+    }
+
+    function kpPlural(count, one, few, many) {
+      const value = Math.abs(Math.trunc(Number(count) || 0)) % 100;
+      const last = value % 10;
+      if (value > 10 && value < 20) return many;
+      if (last > 1 && last < 5) return few;
+      if (last === 1) return one;
+      return many;
+    }
+
+    function kpFocusTrigger(trigger, fallbackSelector) {
+      const target = trigger && trigger.isConnected && !trigger.disabled && trigger.offsetParent !== null
+        ? trigger
+        : document.querySelector(fallbackSelector);
+      target?.focus({ preventScroll: true });
+    }
+
+    // ---- Строки КП ----
+    // Артикул введён вручную или выбран из подсказки: подставляем фото, название и описание из каталога.
+    function kpAutofillRowFromArticle(index) {
+      const row = proposalData.rows[index];
+      const tr = kpRowElement(index);
+      if (!row || !tr) return;
+      const article = String(row.article || "").trim();
+      const previous = tr.dataset.article || "";
+      if (kpArticleKey(article) === kpArticleKey(previous)) return;
+      if (!article) {
+        tr.dataset.article = "";
+        return;
+      }
+      kpCatalogLoad()
+        .then(() => {
+          // Ждём, пока браузер переведёт фокус (Tab), чтобы не менять поле прямо под курсором.
+          setTimeout(() => kpApplyArticleAutofill(index, article, previous), 0);
+        })
+        .catch(() => {});
+    }
+
+    function kpApplyArticleAutofill(index, article, previous) {
+      const row = proposalData.rows[index];
+      const tr = kpRowElement(index);
+      if (!row || !tr) return;
+      if (kpArticleKey(row.article) !== kpArticleKey(article) || kpArticleKey(tr.dataset.article) === kpArticleKey(article)) return;
+      tr.dataset.article = row.article;
+      const item = kpCatalogItem(article);
+      if (!item) return;
+      // Пустые поля и поля, пришедшие из каталога для прежнего артикула, заменяем; свой текст менеджера не трогаем.
+      const previousItem = previous ? kpCatalogItem(previous) : null;
+      const previousData = previousItem ? kpRowFromItem(previousItem) : {};
+      const data = kpRowFromItem(item);
+      const next = { ...row, article: item.article };
+      const kept = [];
+      [["photo", "фото"], ["name", "наименование"], ["description", "описание"]].forEach(([field, label]) => {
+        const value = String(row[field] || "");
+        const fromCatalog = field === "photo" ? value.startsWith(kpCatalogPhotoPrefix) : value === previousData[field];
+        if (!value.trim() || fromCatalog) {
+          next[field] = data[field];
+        } else if (value !== data[field]) {
+          kept.push(label);
+        }
+      });
+      // Цены прежнего тренажёра к новому не подходят.
+      const pricesReset = Boolean(previousItem) && previousItem.key !== item.key
+        && Boolean(proposalNumberValue(row.retailPrice) || proposalNumberValue(row.discountPrice));
+      if (pricesReset) {
+        next.retailPrice = 0;
+        next.discountPrice = 0;
+      }
+      proposalData.rows[index] = defaultProposalRow(next);
+      saveProposalData();
+      kpSyncRowElement(index);
+      kpFlashRow(index);
+      const keptNote = kept.length > 1 ? ` Ваши ${kept.join(" и ")} оставлены как были.` : kept.length ? ` Ваше ${kept[0]} оставлено как было.` : "";
+      if (pricesReset) {
+        kpSetStatus(`Строка ${index + 1}: ${item.article} — ${item.name}. Цены от прежнего тренажёра сброшены, укажите новые.${keptNote}`, "warn", kpPriceActionHtml());
+      } else {
+        kpSetStatus(`Строка ${index + 1}: данные ${item.article} подставлены из каталога.${keptNote}`, "ok");
+      }
+    }
+
+    // Обновляет поля одной строки на месте, не пересоздавая её: курсор и фокус остаются, где были.
+    function kpSyncRowElement(index) {
+      const tr = kpRowElement(index);
+      const row = proposalData.rows[index];
+      if (!tr || !row) return;
+      tr.dataset.article = row.article;
+      ["article", "name", "description", "qty", "unit", "retailPrice", "discountPrice"].forEach((field) => {
+        const element = tr.querySelector(`[data-proposal-field="${field}"]`);
+        if (element) kpSetValue(element, row[field]);
+      });
+      kpRenderPhotoCell(index);
+      renderProposalTotals();
+    }
+
+    function kpRenderPhotoCell(index, { force = false } = {}) {
+      const tr = kpRowElement(index);
+      const row = proposalData.rows[index];
+      if (!tr || !row) return;
+      const cell = tr.querySelector(".kp-photo-cell");
+      if (!cell) return;
+      const photo = String(row.photo || "");
+      const current = cell.querySelector('[data-proposal-field="photo"]');
+      if (!force && current && current.value === photo) return;
+      const active = document.activeElement;
+      const urlFocused = Boolean(active && cell.contains(active) && active.matches("input.kp-photo-url"));
+      let selection = null;
+      if (urlFocused) {
+        try {
+          selection = [active.selectionStart, active.selectionEnd];
+        } catch (error) {
+          selection = null;
+        }
+      }
+      cell.innerHTML = kpPhotoCellInner(row, index);
+      if (urlFocused) {
+        const input = cell.querySelector("input.kp-photo-url");
+        if (input) {
+          input.focus({ preventScroll: true });
+          if (selection) {
+            try {
+              input.setSelectionRange(selection[0], selection[1]);
+            } catch (error) {
+              // Выделение не обязательно.
+            }
+          }
+        }
+      }
+      kpHydrateThumbs(cell);
+    }
+
+    function handleProposalEditorClick(event) {
+      const button = event.target.closest("[data-kp-action]");
+      if (!button || !proposalEditor.contains(button) || button.disabled) return;
+      const tr = button.closest("tr[data-proposal-index]");
+      const index = tr ? Number(tr.dataset.proposalIndex) : -1;
+      switch (button.dataset.kpAction) {
+        case "open-picker":
+          kpOpenPicker({ mode: "add", trigger: button });
+          break;
+        case "pick-row":
+          kpOpenPicker({ mode: "replace", rowIndex: index, trigger: button });
+          break;
+        case "clear-photo":
+          kpClearPhoto(index);
+          break;
+        case "add-row":
+          kpAddEmptyRow();
+          break;
+        case "from-plan":
+          kpOpenPlanImport(button);
+          break;
+        case "prices":
+          kpUpdatePrices(button);
+          break;
+        case "price-settings":
+          kpOpenPriceDialog(button);
+          break;
+        case "apply-discount":
+          kpApplyDiscount();
+          break;
+        case "row-up":
+          kpMoveRow(index, -1);
+          break;
+        case "row-down":
+          kpMoveRow(index, 1);
+          break;
+        case "row-copy":
+          kpDuplicateRow(index);
+          break;
+        case "row-delete":
+          kpDeleteRow(index);
+          break;
+        case "undo-delete":
+          kpUndoDelete();
+          break;
+        default:
+          break;
+      }
+    }
+
+    function kpRowLimitReached() {
+      if (proposalData.rows.length < proposalMaxRows) return false;
+      kpSetStatus(`В одном КП не больше ${proposalMaxRows} строк.`, "warn");
+      return true;
+    }
+
+    function kpAddEmptyRow() {
+      readProposalRowsFromForm();
+      if (kpRowLimitReached()) return;
+      proposalData.rows.push(defaultProposalRow({ qty: 1 }));
+      saveProposalData();
+      renderProposalRows({ skipFocus: true });
+      const index = proposalData.rows.length - 1;
+      kpRowElement(index)?.querySelector('[data-proposal-field="article"]')?.focus();
+      kpFlashRow(index);
+    }
+
+    function kpMoveRow(index, delta) {
+      readProposalRowsFromForm();
+      const rows = proposalData.rows;
+      const target = index + delta;
+      if (index < 0 || index >= rows.length || target < 0 || target >= rows.length) return;
+      [rows[index], rows[target]] = [rows[target], rows[index]];
+      saveProposalData();
+      renderProposalRows({ skipFocus: true });
+      const tr = kpRowElement(target);
+      const same = tr?.querySelector(`[data-kp-action="${delta < 0 ? "row-up" : "row-down"}"]`);
+      const other = tr?.querySelector(`[data-kp-action="${delta < 0 ? "row-down" : "row-up"}"]`);
+      (same && !same.disabled ? same : other)?.focus({ preventScroll: true });
+      kpFlashRow(target);
+    }
+
+    function kpDuplicateRow(index) {
+      readProposalRowsFromForm();
+      const row = proposalData.rows[index];
+      if (!row || kpRowLimitReached()) return;
+      proposalData.rows.splice(index + 1, 0, defaultProposalRow({ ...row }));
+      saveProposalData();
+      renderProposalRows({ skipFocus: true });
+      kpRowElement(index + 1)?.querySelector('[data-kp-action="row-copy"]')?.focus({ preventScroll: true });
+      kpFlashRow(index + 1);
+    }
+
+    function kpDeleteRow(index) {
+      readProposalRowsFromForm();
+      const row = proposalData.rows[index];
+      if (!row) return;
+      proposalData.rows.splice(index, 1);
+      saveProposalData();
+      renderProposalRows({ skipFocus: true });
+      if (proposalRowHasContent(row)) {
+        kpLastDeletedRow = { row, index };
+        const label = row.article || row.name || `строка ${index + 1}`;
+        kpSetStatus(`Удалено: ${label}.`, "", '<button class="btn" type="button" data-kp-action="undo-delete">Вернуть</button>', 15000);
+      }
+      const next = proposalData.rows.length ? kpRowElement(Math.min(index, proposalData.rows.length - 1)) : null;
+      const focusTarget = next?.querySelector('[data-kp-action="row-delete"]')
+        || proposalEditor.querySelector('.kp-toolbar-actions [data-kp-action="open-picker"]');
+      focusTarget?.focus({ preventScroll: true });
+    }
+
+    function kpUndoDelete() {
+      const deleted = kpLastDeletedRow;
+      if (!deleted) return;
+      readProposalRowsFromForm();
+      if (kpRowLimitReached()) return;
+      kpLastDeletedRow = null;
+      const index = Math.min(Math.max(0, deleted.index), proposalData.rows.length);
+      proposalData.rows.splice(index, 0, defaultProposalRow(deleted.row));
+      saveProposalData();
+      renderProposalRows({ skipFocus: true });
+      kpSetStatus("Строка возвращена.", "ok");
+      kpRowElement(index)?.querySelector('[data-kp-action="row-delete"]')?.focus({ preventScroll: true });
+      kpFlashRow(index);
+    }
+
+    function kpClearPhoto(index) {
+      readProposalRowsFromForm();
+      const row = proposalData.rows[index];
+      if (!row) return;
+      proposalData.rows[index] = defaultProposalRow({ ...row, photo: "" });
+      saveProposalData();
+      kpRenderPhotoCell(index, { force: true });
+      kpRowElement(index)?.querySelector("input.kp-photo-url")?.focus({ preventScroll: true });
+    }
+
+    // Добавляет позицию. Тот же артикул (или та же позиция без артикула) — прибавляет количество;
+    // иначе занимает первую пустую строку или добавляется в конец.
+    function kpInsertRow(data) {
+      const rows = proposalData.rows;
+      const qty = Math.max(0, proposalNumberValue(data.qty, 1)) || 1;
+      const key = kpArticleKey(data.article);
+      const name = String(data.name || "").trim().toLowerCase();
+      const existing = rows.findIndex((row) => (key
+        ? kpArticleKey(row.article) === key
+        : !kpArticleKey(row.article) && name && String(row.name || "").trim().toLowerCase() === name));
+      if (existing >= 0) {
+        rows[existing] = defaultProposalRow({ ...rows[existing], qty: proposalNumberValue(rows[existing].qty) + qty });
+        return { index: existing, merged: true };
+      }
+      const empty = rows.findIndex((row) => !proposalRowHasContent(row));
+      if (empty >= 0) {
+        // В пустой строке менеджер мог заранее указать количество — оставляем его.
+        const keepQty = qty === 1 && proposalNumberValue(rows[empty].qty) > 0 ? rows[empty].qty : qty;
+        rows[empty] = defaultProposalRow({ ...rows[empty], ...data, qty: keepQty });
+        return { index: empty, merged: false };
+      }
+      if (rows.length >= proposalMaxRows) return null;
+      rows.push(defaultProposalRow({ ...data, qty }));
+      return { index: rows.length - 1, merged: false };
+    }
+
+    function kpFlashRow(index) {
+      const tr = kpRowElement(index);
+      if (!tr) return;
+      tr.classList.remove("kp-row-flash");
+      void tr.offsetWidth;
+      tr.classList.add("kp-row-flash");
+      setTimeout(() => tr.classList.remove("kp-row-flash"), 1500);
+    }
+
+    // Строка состояния над таблицей: короткие итоги действий, иногда с кнопкой («Вернуть», «Источник цен»).
+    function kpSetStatus(text, tone = "", actionHtml = "", timeout = 0) {
+      clearTimeout(kpStatusTimer);
+      proposalStatus.className = `kp-status${tone ? ` is-${tone}` : ""}`;
+      proposalStatus.innerHTML = `<span>${escapeHtml(text)}</span>${actionHtml || ""}`;
+      const delay = timeout || (tone === "error" ? 0 : actionHtml ? 15000 : 7000);
+      if (!delay) return;
+      const hide = () => {
+        // Не убираем кнопку, на которой сейчас фокус клавиатуры.
+        if (proposalStatus.contains(document.activeElement)) {
+          kpStatusTimer = setTimeout(hide, 3000);
+          return;
+        }
+        proposalStatus.className = "kp-status";
+        proposalStatus.innerHTML = "";
+      };
+      kpStatusTimer = setTimeout(hide, delay);
+    }
+
+    function kpApplyDiscount() {
+      const raw = String(proposalDiscountPercent.value || "").trim();
+      const percent = raw ? proposalNumberValue(raw, NaN) : NaN;
+      if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+        kpSetStatus("Укажите скидку от 0 до 100 %.", "warn");
+        proposalDiscountPercent.focus();
+        return;
+      }
+      readProposalRowsFromForm();
+      let changed = 0;
+      let withoutPrice = 0;
+      proposalData.rows.forEach((row, index) => {
+        const retail = proposalNumberValue(row.retailPrice);
+        if (!retail) {
+          if (proposalRowHasContent(row)) withoutPrice += 1;
+          return;
+        }
+        proposalData.rows[index] = defaultProposalRow({ ...row, discountPrice: Math.round(retail * (100 - percent) / 100) });
+        changed += 1;
+      });
+      if (!changed) {
+        kpSetStatus("Скидку не к чему применить: укажите цены РЦ.", "warn");
+        return;
+      }
+      saveProposalData();
+      renderProposalRows();
+      const note = withoutPrice ? ` Без цены РЦ: ${withoutPrice}.` : "";
+      kpSetStatus(`Скидка ${String(percent).replace(".", ",")} % применена к ${changed} ${kpPlural(changed, "позиции", "позициям", "позициям")}.${note}`, withoutPrice ? "warn" : "ok");
+    }
+
+    // ---- Окно выбора тренажёра ----
+    function kpOpenPicker({ mode = "add", rowIndex = -1, trigger = null } = {}) {
+      readProposalRowsFromForm();
+      const replace = mode === "replace" && Boolean(proposalData.rows[rowIndex]);
+      kpPicker.mode = replace ? "replace" : "add";
+      kpPicker.rowIndex = replace ? rowIndex : -1;
+      kpPicker.added = 0;
+      kpPicker.lastIndex = -1;
+      kpPicker.trigger = trigger || document.activeElement;
+      kpPicker.query = "";
+      kpPicker.brand = "";
+      // Раздел запоминаем между открытиями, фильтр по типу — нет.
+      if (!replace) kpPicker.type = "";
+      clearTimeout(kpPickerSearchTimer);
+      kpPickerSearch.value = "";
+      const title = document.querySelector("#kpPickerTitle");
+      if (title) title.textContent = replace ? `Заменить позицию ${rowIndex + 1}` : "Каталог тренажёров";
+      kpPickerHint.innerHTML = replace
+        ? `Выберите тренажёр — он заменит позицию ${rowIndex + 1}. Количество сохранится.`
+        : "Нажмите на карточку — тренажёр добавится в КП с фото, артикулом, названием и описанием. Повторное нажатие прибавит количество.";
+      kpPickerModal.classList.remove("hidden");
+      kpPickerSearch.focus();
+      kpPickerLoadAndRender(() => {
+        const current = replace ? proposalData.rows[rowIndex] : null;
+        const item = current ? kpCatalogItem(current.article) : null;
+        if (!item) return;
+        // Замена: открываем раздел и тип текущего тренажёра, чтобы сразу видеть похожие.
+        const place = kpPrimaryPlace(item);
+        if (place) {
+          kpPicker.cat = place.cat;
+          kpPicker.sub = place.sub;
+        }
+        kpPicker.type = item.kind;
+      });
+    }
+
+    function kpPickerLoadAndRender(beforeRender) {
+      if (!kpCatalog) {
+        kpPickerCats.innerHTML = "";
+        kpPickerSubs.innerHTML = "";
+        kpPickerTypes.innerHTML = "";
+        kpPickerCrumbs.textContent = "";
+        kpPickerBrands.innerHTML = "";
+        kpPickerGrid.innerHTML = '<p class="kp-grid-note">Загружаю каталог…</p>';
+      }
+      kpCatalogLoad()
+        .then(() => {
+          if (kpPickerModal.classList.contains("hidden")) return;
+          if (beforeRender) beforeRender();
+          kpPickerRender({ resetScroll: true });
+        })
+        .catch((error) => {
+          if (kpPickerModal.classList.contains("hidden")) return;
+          kpPickerGrid.innerHTML = `<p class="kp-grid-note">${escapeHtml(kpCatalogErrorText(error))}<br><button class="btn" type="button" data-kp-picker-retry>Повторить</button></p>`;
+        });
+    }
+
+    function kpPickerRender({ focus = "", resetScroll = false } = {}) {
+      const catalog = kpCatalog;
+      if (!catalog) return;
+      if (!catalog.tree.length) {
+        kpPickerGrid.innerHTML = '<p class="kp-grid-note">Каталог пуст.</p>';
+        return;
+      }
+      const query = String(kpPicker.query || "").trim();
+      const searching = kpSearchKey(query).length >= 2;
+      if (!(kpPicker.cat >= 0 && kpPicker.cat < catalog.tree.length)) kpPicker.cat = 0;
+      const category = catalog.tree[kpPicker.cat];
+      if (!(kpPicker.sub >= -1 && kpPicker.sub < category.subs.length)) kpPicker.sub = -1;
+      const sub = kpPicker.sub >= 0 ? category.subs[kpPicker.sub] : null;
+
+      kpPickerCats.innerHTML = catalog.tree.map((cat, index) => {
+        const active = !searching && index === kpPicker.cat;
+        return `<button type="button" role="tab" class="${active ? "active" : ""}" aria-selected="${active}" data-kp-cat="${index}">${escapeHtml(cat.name)}</button>`;
+      }).join("");
+      kpPickerSubs.innerHTML = searching ? "" : [
+        `<button type="button" class="kp-chip${sub ? "" : " active"}" aria-pressed="${!sub}" data-kp-sub="-1">Все<i>${category.keys.length}</i></button>`,
+        ...category.subs.map((item, index) => {
+          const active = index === kpPicker.sub;
+          return `<button type="button" class="kp-chip${active ? " active" : ""}" aria-pressed="${active}" data-kp-sub="${index}">${escapeHtml(item.name)}<i>${item.keys.length}</i></button>`;
+        }),
+      ].join("");
+
+      const base = searching
+        ? kpSearchItems(query)
+        : (sub ? sub.keys : category.keys).map((key) => catalog.items.get(key)).filter(Boolean);
+      const countBy = (items, field) => items.reduce((map, item) => map.set(item[field], (map.get(item[field]) || 0) + 1), new Map());
+      let byBrand = kpPicker.brand ? base.filter((item) => item.brand === kpPicker.brand) : base;
+      let kinds = countBy(byBrand, "kind");
+      if (kpPicker.type && !kinds.has(kpPicker.type)) kpPicker.type = "";
+      const byKind = kpPicker.type ? base.filter((item) => item.kind === kpPicker.type) : base;
+      const brands = countBy(byKind, "brand");
+      if (kpPicker.brand && !brands.has(kpPicker.brand)) {
+        kpPicker.brand = "";
+        byBrand = base;
+        kinds = countBy(byBrand, "kind");
+      }
+      const visible = byKind.filter((item) => !kpPicker.brand || item.brand === kpPicker.brand);
+      kpPickerVisible = visible;
+
+      const typeScroll = kpPickerTypes.scrollTop;
+      const kindNames = [...kinds.keys()].sort((a, b) => (a === "Другое") - (b === "Другое") || a.localeCompare(b, "ru"));
+      kpPickerTypes.innerHTML = [
+        "<h4>Тип тренажёра</h4>",
+        `<button type="button" class="${kpPicker.type ? "" : "active"}" aria-pressed="${!kpPicker.type}" data-kp-type=""><span>Все типы</span><i>${byBrand.length}</i></button>`,
+        ...kindNames.map((kind) => {
+          const active = kind === kpPicker.type;
+          return `<button type="button" class="${active ? "active" : ""}" aria-pressed="${active}" data-kp-type="${escapeHtml(kind)}"><span>${escapeHtml(kind)}</span><i>${kinds.get(kind)}</i></button>`;
+        }),
+      ].join("");
+      kpPickerTypes.scrollTop = typeScroll;
+
+      const brandOrder = [...kpBrands.map(([, label]) => label), kpOtherBrand];
+      const brandNames = [...brands.keys()].sort((a, b) => brandOrder.indexOf(a) - brandOrder.indexOf(b));
+      kpPickerBrands.innerHTML = brandNames.length > 1 ? [
+        `<button type="button" class="kp-chip${kpPicker.brand ? "" : " active"}" aria-pressed="${!kpPicker.brand}" data-kp-brand="">Все<i>${byKind.length}</i></button>`,
+        ...brandNames.map((brand) => {
+          const active = brand === kpPicker.brand;
+          return `<button type="button" class="kp-chip${active ? " active" : ""}" aria-pressed="${active}" data-kp-brand="${escapeHtml(brand)}">${escapeHtml(brand)}<i>${brands.get(brand)}</i></button>`;
+        }),
+      ].join("") : "";
+
+      const typeCrumb = kpPicker.type ? ` › <strong>${escapeHtml(kpPicker.type)}</strong>` : "";
+      const brandCrumb = kpPicker.brand ? ` · ${escapeHtml(kpPicker.brand)}` : "";
+      const total = `${visible.length} ${kpPlural(visible.length, "тренажёр", "тренажёра", "тренажёров")}`;
+      kpPickerCrumbs.innerHTML = searching
+        ? `Поиск «<strong>${escapeHtml(query)}</strong>»${typeCrumb}${brandCrumb} — ${total}`
+        : `${escapeHtml(category.name)} › <strong>${escapeHtml(sub ? sub.name : "Все разделы")}</strong>${typeCrumb}${brandCrumb} — ${total}`;
+
+      const counts = kpArticleQuantities();
+      kpPickerGrid.innerHTML = visible.length
+        ? visible.map((item) => kpCardHtml(item, counts)).join("")
+        : `<p class="kp-grid-note">${searching ? "Ничего не нашлось. Проверьте артикул или напишите название иначе." : "В этом разделе нет тренажёров с такими фильтрами."}</p>`;
+      if (resetScroll) kpPickerGrid.scrollTop = 0;
+      kpHydrateThumbs(kpPickerGrid);
+      if (focus) kpPickerModal.querySelector(focus)?.focus({ preventScroll: true });
+    }
+
+    function kpBadgeText(qty) {
+      return qty > 0 ? `в КП: ${qty}` : "в КП";
+    }
+
+    function kpCardHtml(item, counts) {
+      const inKp = counts.has(item.key);
+      const thumb = kpCachedThumb(item.article);
+      const size = kpItemSize(item);
+      const meta = [size, item.provisional ? "габарит предварительный" : ""].filter(Boolean).join(" · ");
+      return `<button class="kp-card${inKp ? " in-kp" : ""}" type="button" data-kp-item="${escapeHtml(item.key)}" title="${escapeHtml(kpPicker.mode === "replace" ? "Выбрать для замены" : "Добавить в КП")}">`
+        + `<span class="kp-card-img"><img${thumb ? ` src="${escapeHtml(thumb)}"` : ""} data-kp-thumb="${escapeHtml(item.article)}" loading="lazy" alt=""></span>`
+        + `<b>${escapeHtml(item.article)}</b>`
+        + `<span class="kp-card-name">${escapeHtml(item.name)}</span>`
+        + `<em>${escapeHtml(meta)}</em>`
+        + `<i class="kp-in-badge">${inKp ? escapeHtml(kpBadgeText(counts.get(item.key))) : ""}</i>`
+        + "</button>";
+    }
+
+    function kpRefreshPickerBadges() {
+      const counts = kpArticleQuantities();
+      kpPickerGrid.querySelectorAll("[data-kp-item]").forEach((card) => {
+        const key = card.dataset.kpItem;
+        const inKp = counts.has(key);
+        card.classList.toggle("in-kp", inKp);
+        const badge = card.querySelector(".kp-in-badge");
+        if (badge) badge.textContent = inKp ? kpBadgeText(counts.get(key)) : "";
+      });
+    }
+
+    function kpPickItem(key, card = null) {
+      const item = kpCatalog?.items.get(key);
+      if (!item) return;
+      readProposalRowsFromForm();
+      const data = kpRowFromItem(item);
+      if (kpPicker.mode === "replace") {
+        const index = kpPicker.rowIndex;
+        const current = proposalData.rows[index];
+        if (!current) {
+          kpClosePicker();
+          return;
+        }
+        const changed = kpArticleKey(current.article) !== item.key;
+        const hadPrices = Boolean(proposalNumberValue(current.retailPrice) || proposalNumberValue(current.discountPrice));
+        proposalData.rows[index] = defaultProposalRow({
+          ...current,
+          ...data,
+          retailPrice: changed ? 0 : current.retailPrice,
+          discountPrice: changed ? 0 : current.discountPrice,
+        });
+        saveProposalData();
+        renderProposalRows({ skipFocus: true });
+        kpClosePicker({ restoreFocus: false });
+        kpRowElement(index)?.querySelector('[data-kp-action="pick-row"]')?.focus({ preventScroll: true });
+        kpFlashRow(index);
+        if (changed && hadPrices) {
+          kpSetStatus(`Позиция ${index + 1} заменена на ${item.article}. Цены от прежнего тренажёра сброшены, укажите новые.`, "warn", kpPriceActionHtml());
+        } else {
+          kpSetStatus(`Позиция ${index + 1}: ${item.article} — ${item.name}.`, "ok");
+        }
+        return;
+      }
+      const result = kpInsertRow({ ...data, qty: 1 });
+      if (!result) {
+        kpPickerHint.textContent = `В одном КП не больше ${proposalMaxRows} строк.`;
+        return;
+      }
+      saveProposalData();
+      renderProposalRows({ skipFocus: true });
+      kpPicker.added += 1;
+      kpPicker.lastIndex = result.index;
+      kpRefreshPickerBadges();
+      if (card) {
+        card.classList.remove("kp-added");
+        void card.offsetWidth;
+        card.classList.add("kp-added");
+      }
+      const qty = proposalData.rows[result.index].qty;
+      kpPickerHint.innerHTML = result.merged
+        ? `<strong>${escapeHtml(item.article)}</strong>: в КП уже ${escapeHtml(qty)} шт. (строка ${result.index + 1}).`
+        : `Добавлено: <strong>${escapeHtml(item.article)}</strong> — ${escapeHtml(item.name)} (строка ${result.index + 1}).`;
+    }
+
+    function kpClosePicker({ restoreFocus = true } = {}) {
+      if (kpPickerModal.classList.contains("hidden")) return;
+      clearTimeout(kpPickerSearchTimer);
+      kpPickerModal.classList.add("hidden");
+      const trigger = kpPicker.trigger;
+      const mode = kpPicker.mode;
+      const rowIndex = kpPicker.rowIndex;
+      kpPicker.trigger = null;
+      if (mode === "add" && kpPicker.added > 0) {
+        kpSetStatus(`Добавлено из каталога: ${kpPicker.added}.`, "ok");
+        kpRowElement(kpPicker.lastIndex)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        kpFlashRow(kpPicker.lastIndex);
+      }
+      kpPicker.added = 0;
+      if (!restoreFocus) return;
+      if (trigger && trigger.isConnected) {
+        kpFocusTrigger(trigger, '.kp-toolbar-actions [data-kp-action="open-picker"]');
+      } else if (mode === "replace" && kpRowElement(rowIndex)) {
+        kpRowElement(rowIndex).querySelector('[data-kp-action="pick-row"]')?.focus({ preventScroll: true });
+      } else {
+        kpFocusTrigger(null, '.kp-toolbar-actions [data-kp-action="open-picker"]');
+      }
+    }
+
+    function handleKpPickerClick(event) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("[data-kp-picker-close]")) {
+        kpClosePicker();
+        return;
+      }
+      if (target.closest("[data-kp-picker-retry]")) {
+        kpPickerLoadAndRender();
+        return;
+      }
+      const cat = target.closest("[data-kp-cat]");
+      if (cat) {
+        kpPicker.cat = Number(cat.dataset.kpCat);
+        kpPicker.sub = -1;
+        kpPicker.type = "";
+        kpPicker.brand = "";
+        kpPicker.query = "";
+        clearTimeout(kpPickerSearchTimer);
+        kpPickerSearch.value = "";
+        kpPickerRender({ focus: `[data-kp-cat="${kpPicker.cat}"]`, resetScroll: true });
+        return;
+      }
+      const sub = target.closest("[data-kp-sub]");
+      if (sub) {
+        kpPicker.sub = Number(sub.dataset.kpSub);
+        kpPicker.type = "";
+        kpPicker.brand = "";
+        kpPickerRender({ focus: `[data-kp-sub="${kpPicker.sub}"]`, resetScroll: true });
+        return;
+      }
+      const type = target.closest("[data-kp-type]");
+      if (type) {
+        kpPicker.type = type.dataset.kpType || "";
+        kpPickerRender({ focus: `[data-kp-type="${CSS.escape(kpPicker.type)}"]`, resetScroll: true });
+        return;
+      }
+      const brand = target.closest("[data-kp-brand]");
+      if (brand) {
+        kpPicker.brand = brand.dataset.kpBrand || "";
+        kpPickerRender({ focus: `[data-kp-brand="${CSS.escape(kpPicker.brand)}"]`, resetScroll: true });
+        return;
+      }
+      const card = target.closest("[data-kp-item]");
+      if (card) kpPickItem(card.dataset.kpItem, card);
+    }
+
+    function handleKpPickerSearchKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        clearTimeout(kpPickerSearchTimer);
+        kpPicker.query = kpPickerSearch.value;
+        kpPickerRender({ resetScroll: true });
+        const query = kpPickerSearch.value.trim();
+        if (kpSearchKey(query).length < 2) return;
+        // Enter по точному артикулу (или единственной находке) сразу берёт тренажёр — удобно набирать КП с клавиатуры.
+        const compact = kpArticleKey(query);
+        const match = kpPickerVisible.find((item) => item.compact === compact) || (kpPickerVisible.length === 1 ? kpPickerVisible[0] : null);
+        if (!match) return;
+        const card = kpPickerGrid.querySelector(`[data-kp-item="${CSS.escape(match.key)}"]`);
+        kpPickItem(match.key, card);
+        if (!kpPickerModal.classList.contains("hidden")) kpPickerSearch.select();
+        return;
+      }
+      if (event.key === "Escape" && kpPickerSearch.value) {
+        // Первый Escape очищает поиск, второй закрывает окно.
+        event.preventDefault();
+        event.stopPropagation();
+        clearTimeout(kpPickerSearchTimer);
+        kpPickerSearch.value = "";
+        kpPicker.query = "";
+        kpPickerRender({ resetScroll: true });
+        return;
+      }
+      if (event.key === "ArrowDown") {
+        const first = kpPickerGrid.querySelector("[data-kp-item]");
+        if (first) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    // Стрелки по карточкам: влево/вправо — соседняя, вверх/вниз — через ряд.
+    function handleKpPickerGridKeydown(event) {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      const card = event.target instanceof Element ? event.target.closest("[data-kp-item]") : null;
+      if (!card) return;
+      const cards = [...kpPickerGrid.querySelectorAll("[data-kp-item]")];
+      const index = cards.indexOf(card);
+      const columns = Math.max(1, getComputedStyle(kpPickerGrid).gridTemplateColumns.split(" ").filter(Boolean).length);
+      let next = index;
+      if (event.key === "ArrowRight") next = index + 1;
+      if (event.key === "ArrowLeft") next = index - 1;
+      if (event.key === "ArrowDown") next = index + columns;
+      if (event.key === "ArrowUp") next = index - columns;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = cards.length - 1;
+      event.preventDefault();
+      if (next < 0 && event.key === "ArrowUp") {
+        kpPickerSearch.focus();
+        return;
+      }
+      cards[Math.min(cards.length - 1, Math.max(0, next))]?.focus();
+    }
+
+    // Общее поведение окон КП: клик по фону и Escape закрывают, Tab не уходит за пределы окна.
+    function kpSetupModal(modal, close) {
+      let pressedOnOverlay = false;
+      modal.addEventListener("pointerdown", (event) => {
+        pressedOnOverlay = event.target === modal;
+      });
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal && pressedOnOverlay) close();
+        pressedOnOverlay = false;
+      });
+      modal.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+          return;
+        }
+        if (event.key !== "Tab") return;
+        const focusable = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+          .filter((element) => !element.disabled && element.type !== "hidden" && element.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const inside = modal.contains(document.activeElement);
+        if (event.shiftKey && (!inside || document.activeElement === first)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+    }
+
+    // ---- Импорт позиций из плана зала ----
+    async function kpOpenPlanImport(trigger) {
+      readProposalRowsFromForm();
+      const state = { plans: [], selected: -1, groups: [], trigger: trigger || document.activeElement };
+      kpPlanState = state;
+      kpPlanList.innerHTML = "<p>Загружаю планы…</p>";
+      kpPlanPreview.innerHTML = "";
+      kpPlanStatus.textContent = "";
+      kpUpdatePlanApply();
+      kpPlanModal.classList.remove("hidden");
+      kpPlanModal.querySelector("[data-kp-plan-close]")?.focus();
+      const drafts = kpReadPlanDrafts();
+      const catalogReady = kpCatalogLoad().catch(() => null);
+      let cloudPlans = [];
+      let note = "";
+      if (isCloudReady()) {
+        try {
+          const url = `${cloudConfig.url}/rest/v1/sportpro_floor_plans?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}&deleted_at=is.null&select=id,name,updated_at,items:plan->items&order=updated_at.desc&limit=200`;
+          const rows = await cloudRequest(url);
+          cloudPlans = (Array.isArray(rows) ? rows : []).map((row) => ({
+            id: String(row.id ?? ""),
+            name: String(row.name || "Без названия"),
+            updatedAt: row.updated_at || "",
+            items: Array.isArray(row.items) ? row.items : [],
+            source: "cloud",
+          }));
+        } catch (error) {
+          note = `Облачные планы не загрузились: ${error?.message || error}`;
+        }
+      } else {
+        note = "Войдите в облако, чтобы видеть сохранённые планы зала. Сейчас видны только несохранённые черновики этого браузера.";
+      }
+      await catalogReady;
+      if (kpPlanState !== state || kpPlanModal.classList.contains("hidden")) return;
+      // Черновик, который совпадает с облачной версией, не показываем дважды.
+      const sameItems = (a, b) => JSON.stringify(kpCanonical(a || [])) === JSON.stringify(kpCanonical(b || []));
+      const freshDrafts = drafts.filter((draft) => {
+        const cloud = cloudPlans.find((plan) => plan.id === draft.id);
+        return !cloud || !sameItems(cloud.items, draft.items);
+      });
+      state.plans = [...freshDrafts, ...cloudPlans];
+      kpRenderPlanList(note);
+    }
+
+    function kpReadPlanDrafts() {
+      const drafts = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key || !key.startsWith("sp-draft-")) continue;
+        try {
+          const plan = JSON.parse(localStorage.getItem(key));
+          if (!plan || !Array.isArray(plan.items)) continue;
+          const id = key.slice("sp-draft-".length);
+          drafts.push({
+            id: id === "null" ? "" : id,
+            name: String(plan.name || "Без названия"),
+            updatedAt: "",
+            items: plan.items,
+            source: "draft",
+          });
+        } catch (error) {
+          // Повреждённый черновик пропускаем.
+        }
+      }
+      return drafts;
+    }
+
+    // jsonb в базе меняет порядок ключей, поэтому сравниваем с отсортированными ключами.
+    function kpCanonical(value) {
+      if (Array.isArray(value)) return value.map(kpCanonical);
+      if (value && typeof value === "object") {
+        return Object.keys(value).sort().reduce((result, key) => {
+          result[key] = kpCanonical(value[key]);
+          return result;
+        }, {});
+      }
+      return value;
+    }
+
+    function kpFormatDateTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function kpRenderPlanList(note = "") {
+      const plans = kpPlanState.plans;
+      const noteHtml = note ? `<p>${escapeHtml(note)}</p>` : "";
+      if (!plans.length) {
+        kpPlanList.innerHTML = `<p>Планов зала пока нет: создайте план в разделе «План зала».</p>${noteHtml}`;
+        return;
+      }
+      kpPlanList.innerHTML = plans.map((plan, index) => {
+        const count = kpPlanGroups(plan).reduce((sum, group) => sum + group.qty, 0);
+        const when = plan.source === "draft"
+          ? "несохранённые изменения в этом браузере"
+          : (kpFormatDateTime(plan.updatedAt) ? `изменён ${kpFormatDateTime(plan.updatedAt)}` : "облако");
+        const meta = `${when} · ${count ? `${count} ${kpPlural(count, "тренажёр", "тренажёра", "тренажёров")}` : "нет тренажёров"}`;
+        return `<button class="kp-plan-item${index === kpPlanState.selected ? " active" : ""}" type="button" data-kp-plan="${index}"${count ? "" : " disabled"}>`
+          + `<strong>${escapeHtml(plan.name)}</strong><small>${escapeHtml(meta)}</small></button>`;
+      }).join("") + noteHtml;
+    }
+
+    function kpPlanTypeName(type) {
+      const key = { ell_center: "elliptical" }[type] || type;
+      return kpCatalog?.typeNames[key] || "";
+    }
+
+    // Позиции плана: тренажёры с артикулом группируются по артикулу, без артикула — по типу.
+    function kpPlanGroups(plan) {
+      const groups = new Map();
+      (Array.isArray(plan?.items) ? plan.items : []).forEach((entry) => {
+        if (!entry || typeof entry !== "object") return;
+        const article = String(entry.article || "").trim();
+        const type = String(entry.type || "").trim();
+        if (!article && !type) return;
+        const item = article ? kpCatalogItem(article) : null;
+        const key = article ? `a:${item ? item.key : kpArticleKey(article)}` : `t:${type}`;
+        let group = groups.get(key);
+        if (!group) {
+          group = {
+            key,
+            qty: 0,
+            item,
+            article: item ? item.article : article,
+            name: item ? item.name : kpPlanTypeName(type) || article || type,
+            checked: true,
+          };
+          groups.set(key, group);
+        }
+        group.qty += 1;
+      });
+      return [...groups.values()];
+    }
+
+    function kpSelectPlan(index) {
+      const plan = kpPlanState.plans[index];
+      if (!plan) return;
+      kpPlanState.selected = index;
+      kpPlanState.groups = kpPlanGroups(plan);
+      kpPlanList.querySelectorAll("[data-kp-plan]").forEach((button) => {
+        button.classList.toggle("active", Number(button.dataset.kpPlan) === index);
+      });
+      kpRenderPlanPreview();
+    }
+
+    function kpRenderPlanPreview() {
+      const groups = kpPlanState.groups;
+      if (kpPlanState.selected < 0) {
+        kpPlanPreview.innerHTML = "";
+      } else if (!groups.length) {
+        kpPlanPreview.innerHTML = "<p>На этом плане нет тренажёров.</p>";
+      } else {
+        const counts = kpArticleQuantities();
+        kpPlanPreview.innerHTML = `
+          <table class="kp-plan-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" data-kp-plan-all aria-label="Выбрать все позиции"></th>
+                <th>Фото</th>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th>Кол-во</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${groups.map((group, index) => {
+                const inKp = group.article && counts.has(kpArticleKey(group.article));
+                return `
+                <tr>
+                  <td><input type="checkbox" data-kp-plan-group="${index}"${group.checked ? " checked" : ""} aria-label="${escapeHtml(`Добавить: ${group.article || group.name}`)}"></td>
+                  <td>${group.item ? `<img data-kp-thumb="${escapeHtml(group.item.article)}" alt="">` : ""}</td>
+                  <td>${group.article ? escapeHtml(group.article) : '<span class="kp-muted">без артикула</span>'}</td>
+                  <td>${escapeHtml(group.name)}${inKp ? ' <span class="kp-muted">· уже в КП, прибавится количество</span>' : ""}${group.article && !group.item ? ' <span class="kp-muted">· нет в каталоге</span>' : ""}</td>
+                  <td>${group.qty}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        `;
+        kpSyncPlanAllCheckbox();
+        kpHydrateThumbs(kpPlanPreview);
+      }
+      kpUpdatePlanApply();
+    }
+
+    function handleKpPlanChange(event) {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (target.matches("[data-kp-plan-all]")) {
+        kpPlanState.groups.forEach((group) => {
+          group.checked = target.checked;
+        });
+        kpPlanPreview.querySelectorAll("[data-kp-plan-group]").forEach((box) => {
+          box.checked = target.checked;
+        });
+      } else if (target.matches("[data-kp-plan-group]")) {
+        const group = kpPlanState.groups[Number(target.dataset.kpPlanGroup)];
+        if (group) group.checked = target.checked;
+      }
+      kpSyncPlanAllCheckbox();
+      kpUpdatePlanApply();
+    }
+
+    function kpSyncPlanAllCheckbox() {
+      const all = kpPlanPreview.querySelector("[data-kp-plan-all]");
+      if (!all) return;
+      const checked = kpPlanState.groups.filter((group) => group.checked).length;
+      all.checked = checked > 0 && checked === kpPlanState.groups.length;
+      all.indeterminate = checked > 0 && checked < kpPlanState.groups.length;
+    }
+
+    function kpUpdatePlanApply() {
+      const selected = kpPlanState.groups.filter((group) => group.checked).length;
+      kpPlanApplyBtn.disabled = !selected;
+      kpPlanApplyBtn.textContent = selected ? `Добавить в КП (${selected})` : "Добавить в КП";
+    }
+
+    function kpApplyPlanImport() {
+      const plan = kpPlanState.plans[kpPlanState.selected];
+      const groups = kpPlanState.groups.filter((group) => group.checked);
+      if (!plan || !groups.length) return;
+      readProposalRowsFromForm();
+      let added = 0;
+      let merged = 0;
+      let skipped = 0;
+      const touched = [];
+      groups.forEach((group) => {
+        const data = group.item
+          ? kpRowFromItem(group.item)
+          : { article: group.article, name: group.name, description: "" };
+        const result = kpInsertRow({ ...data, qty: group.qty });
+        if (!result) {
+          skipped += 1;
+          return;
+        }
+        touched.push(result.index);
+        if (result.merged) {
+          merged += 1;
+        } else {
+          added += 1;
+        }
+      });
+      saveProposalData();
+      renderProposalRows({ skipFocus: true });
+      kpClosePlanImport();
+      const parts = [];
+      if (added) parts.push(`добавлено ${added} ${kpPlural(added, "позиция", "позиции", "позиций")}`);
+      if (merged) parts.push(`у ${merged} ${kpPlural(merged, "позиции", "позиций", "позиций")} увеличено количество`);
+      if (skipped) parts.push(`не поместилось ${skipped} (в КП не больше ${proposalMaxRows} строк)`);
+      kpSetStatus(`Из плана «${plan.name}»: ${parts.join(", ") || "ничего не добавлено"}.`, skipped ? "warn" : "ok");
+      if (touched.length) {
+        kpRowElement(Math.min(...touched))?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        touched.forEach(kpFlashRow);
+      }
+    }
+
+    function kpClosePlanImport({ restoreFocus = true } = {}) {
+      if (kpPlanModal.classList.contains("hidden")) return;
+      kpPlanModal.classList.add("hidden");
+      const trigger = kpPlanState.trigger;
+      kpPlanState = { plans: [], selected: -1, groups: [], trigger: null };
+      kpPlanList.innerHTML = "";
+      kpPlanPreview.innerHTML = "";
+      kpPlanStatus.textContent = "";
+      kpUpdatePlanApply();
+      if (restoreFocus) kpFocusTrigger(trigger, '.kp-toolbar-actions [data-kp-action="from-plan"]');
+    }
+
+    // ---- Цены: серверный помощник отдаёт цены по артикулам (см. README, «Цены для КП») ----
+    function kpPriceSourceUrl() {
+      return String(localStorage.getItem(proposalPriceSourceKey) || defaultProposalPriceSourceUrl || "").trim();
+    }
+
+    function kpPriceActionHtml() {
+      return kpPriceSourceUrl() ? '<button class="btn" type="button" data-kp-action="prices">Обновить цены</button>' : "";
+    }
+
+    async function kpUpdatePrices(trigger) {
+      readProposalRowsFromForm();
+      const url = kpPriceSourceUrl();
+      if (!url) {
+        kpOpenPriceDialog(trigger);
+        return;
+      }
+      const articles = [...new Set(proposalData.rows.map((row) => String(row.article || "").trim()).filter(Boolean))];
+      if (!articles.length) {
+        kpSetStatus("В КП нет артикулов: цены подтягиваются по артикулам.", "warn");
+        return;
+      }
+      const buttons = [...proposalEditor.querySelectorAll('[data-kp-action="prices"]')];
+      const hadFocus = buttons.includes(document.activeElement) || proposalStatus.contains(document.activeElement);
+      buttons.forEach((button) => {
+        button.disabled = true;
+      });
+      kpSetStatus(`Запрашиваю цены для ${articles.length} ${kpPlural(articles.length, "артикула", "артикулов", "артикулов")}…`, "", "", 60000);
+      try {
+        const currency = proposalData.currency;
+        const prices = await kpFetchPrices(url, articles, currency);
+        // Пока ждали ответ, строки могли поменяться — применяем к актуальным.
+        readProposalRowsFromForm();
+        let updated = 0;
+        const missing = [];
+        const otherCurrency = [];
+        proposalData.rows.forEach((row, index) => {
+          const key = kpArticleKey(row.article);
+          if (!key) return;
+          const price = prices.get(key);
+          if (!price) {
+            missing.push(row.article);
+            return;
+          }
+          if (price.currency && price.currency !== proposalData.currency) {
+            otherCurrency.push(`${row.article} (${price.currency})`);
+            return;
+          }
+          const next = { ...row };
+          if (Number.isFinite(price.retail)) next.retailPrice = price.retail;
+          if (Number.isFinite(price.discount)) {
+            next.discountPrice = price.discount;
+          } else if (Number.isFinite(price.retail) && !proposalNumberValue(row.discountPrice)) {
+            next.discountPrice = price.retail;
+          }
+          proposalData.rows[index] = defaultProposalRow(next);
+          updated += 1;
+        });
+        saveProposalData();
+        renderProposalRows();
+        const list = (values) => {
+          const unique = [...new Set(values)];
+          return unique.slice(0, 6).join(", ") + (unique.length > 6 ? ` и ещё ${unique.length - 6}` : "");
+        };
+        const parts = [updated ? `Цены обновлены: ${updated} ${kpPlural(updated, "позиция", "позиции", "позиций")}.` : "Источник не вернул цен для этого КП."];
+        if (missing.length) parts.push(`Нет цены: ${list(missing)}.`);
+        if (otherCurrency.length) parts.push(`В другой валюте, не ${proposalData.currency}: ${list(otherCurrency)}.`);
+        kpSetStatus(parts.join(" "), updated && !missing.length && !otherCurrency.length ? "ok" : "warn", "", missing.length || otherCurrency.length ? 15000 : 0);
+      } catch (error) {
+        kpSetStatus(`Не удалось обновить цены: ${error?.message || error}`, "error", '<button class="btn" type="button" data-kp-action="price-settings">Источник цен</button>');
+      } finally {
+        buttons.forEach((button) => {
+          button.disabled = false;
+        });
+        if (hadFocus) kpFocusTrigger(trigger, '.kp-toolbar-actions [data-kp-action="prices"]');
+      }
+    }
+
+    async function kpFetchPrices(url, articles, currency) {
+      let target;
+      try {
+        target = new URL(url, location.href);
+      } catch (error) {
+        throw new Error("неверный адрес источника цен");
+      }
+      target.searchParams.set("articles", articles.join(","));
+      target.searchParams.set("currency", currency);
+      const headers = { Accept: "application/json" };
+      // Помощник на том же Supabase, что и облако: передаём ключ проекта и вход пользователя.
+      let cloudOrigin = "";
+      try {
+        cloudOrigin = cloudConfig.url ? new URL(cloudConfig.url).origin : "";
+      } catch (error) {
+        cloudOrigin = "";
+      }
+      if (cloudOrigin && target.origin === cloudOrigin) {
+        if (cloudConfig.key) headers.apikey = cloudConfig.key;
+        if (cloudSession.accessToken) {
+          try {
+            headers.Authorization = `Bearer ${await ensureCloudSession()}`;
+          } catch (error) {
+            // Без входа помощник может ответить сам, если ему не нужна авторизация.
+          }
+        }
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      let response;
+      try {
+        response = await fetch(target.toString(), { headers, signal: controller.signal });
+      } catch (error) {
+        throw new Error(error?.name === "AbortError" ? "источник цен не ответил за 20 секунд" : `нет связи с источником цен (${error?.message || error})`);
+      } finally {
+        clearTimeout(timer);
+      }
+      const text = await response.text();
+      if (!response.ok) {
+        // Страница ошибки может прийти в HTML — показываем только её текст.
+        const detail = text.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+        throw new Error(`источник цен ответил ${response.status}${detail ? `: ${detail}` : ""}`);
+      }
+      let data;
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch (error) {
+        throw new Error("источник цен вернул ответ не в формате JSON");
+      }
+      return kpParsePrices(data, currency);
+    }
+
+    function kpNormalizeCurrency(value) {
+      const text = String(value || "").trim().toUpperCase();
+      if (!text) return "";
+      if (["KZT", "₸", "ТГ", "ТЕНГЕ", "TENGE"].includes(text)) return "KZT";
+      if (["USD", "$", "US$"].includes(text)) return "USD";
+      return text;
+    }
+
+    // Понимает {"prices":{"E7007":{"retail":1500,"discount":1350,"currency":"USD"}}}, {"prices":{"E7007":1500}}
+    // и списки [{"article":"E7007","price":1500}] (в том числе без обёртки "prices").
+    function kpParsePrices(data, fallbackCurrency) {
+      const prices = new Map();
+      const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+      const source = isObject(data) && "prices" in data ? data.prices : data;
+      const defaultCurrency = kpNormalizeCurrency(isObject(data) ? data.currency : "");
+      const toNumber = (value) => {
+        if (value === null || value === undefined || value === "") return NaN;
+        const number = proposalNumberValue(value, NaN);
+        return Number.isFinite(number) && number >= 0 ? number : NaN;
+      };
+      const add = (article, value) => {
+        const key = kpArticleKey(article);
+        if (!key) return;
+        const entry = isObject(value) ? value : { retail: value };
+        const retail = toNumber(entry.retail ?? entry.retailPrice ?? entry.price ?? entry.rrp);
+        const discount = toNumber(entry.discount ?? entry.discountPrice ?? entry.sale ?? entry.salePrice);
+        if (!Number.isFinite(retail) && !Number.isFinite(discount)) return;
+        const currency = kpNormalizeCurrency(entry.currency) || defaultCurrency || kpNormalizeCurrency(fallbackCurrency);
+        prices.set(key, { retail, discount, currency });
+      };
+      if (Array.isArray(source)) {
+        source.forEach((entry) => {
+          if (isObject(entry)) add(entry.article ?? entry.sku ?? entry.code, entry);
+        });
+      } else if (isObject(source)) {
+        Object.entries(source).forEach(([article, value]) => add(article, value));
+      }
+      return prices;
+    }
+
+    function kpOpenPriceDialog(trigger) {
+      kpPriceTrigger = trigger || document.activeElement;
+      kpPriceUrl.value = kpPriceSourceUrl();
+      kpPriceStatus.textContent = "";
+      kpPriceModal.classList.remove("hidden");
+      kpPriceUrl.focus();
+      kpPriceUrl.select();
+    }
+
+    function kpClosePriceDialog({ restoreFocus = true } = {}) {
+      if (kpPriceModal.classList.contains("hidden")) return;
+      kpPriceModal.classList.add("hidden");
+      const trigger = kpPriceTrigger;
+      kpPriceTrigger = null;
+      if (restoreFocus) kpFocusTrigger(trigger, '.kp-toolbar-actions [data-kp-action="price-settings"]');
+    }
+
+    function kpSavePriceSource() {
+      const value = kpPriceUrl.value.trim();
+      if (value) {
+        let parsed = null;
+        try {
+          parsed = new URL(value);
+        } catch (error) {
+          parsed = null;
+        }
+        if (!parsed || !/^https?:$/.test(parsed.protocol)) {
+          kpPriceStatus.textContent = "Укажите полный адрес, начиная с https://";
+          kpPriceUrl.focus();
+          return;
+        }
+        localStorage.setItem(proposalPriceSourceKey, parsed.toString());
+      } else {
+        localStorage.removeItem(proposalPriceSourceKey);
+      }
+      kpClosePriceDialog({ restoreFocus: false });
+      const pricesButton = proposalEditor.querySelector('.kp-toolbar-actions [data-kp-action="prices"]');
+      pricesButton?.focus({ preventScroll: true });
+      if (kpPriceSourceUrl()) {
+        kpUpdatePrices(pricesButton);
+      } else {
+        kpSetStatus("Адрес источника цен очищен.", "ok");
+      }
+    }
+
+    // ---- Фото для Excel и PDF ----
+    async function kpExcelPhotos(rows) {
+      if (rows.some((row) => String(row.photo).startsWith(kpCatalogPhotoPrefix))) {
+        try {
+          await kpCatalogLoad();
+        } catch (error) {
+          // Без каталога фото из него не встроятся, остальное выгрузится.
+        }
+      }
+      return Promise.all(rows.map((row) => kpWithTimeout(kpPhotoForExcel(row.photo), 10000).catch(() => null)));
+    }
+
+    async function kpPhotoForExcel(photo) {
+      const src = await kpPhotoSource(photo);
+      return src ? kpImageBytesFromSrc(src) : null;
+    }
+
+    function kpWithTimeout(promise, ms) {
+      let timer = null;
+      return Promise.race([
+        Promise.resolve(promise).finally(() => clearTimeout(timer)),
+        new Promise((resolve, reject) => {
+          timer = setTimeout(() => reject(new Error("timeout")), ms);
+        }),
+      ]);
+    }
+
+    // «catalog:АРТИКУЛ» → миниатюра из плана зала; ссылка остаётся ссылкой.
+    async function kpPhotoSource(photo) {
+      const value = String(photo || "").trim();
+      if (!value) return "";
+      if (!value.startsWith(kpCatalogPhotoPrefix)) return value;
+      try {
+        await kpCatalogLoad();
+      } catch (error) {
+        return "";
+      }
+      return kpThumb(value.slice(kpCatalogPhotoPrefix.length));
+    }
+
+    // Картинка для Excel: PNG/JPEG небольшого размера кладём как есть, остальное пережимаем в JPEG через canvas.
+    async function kpImageBytesFromSrc(src) {
+      const usable = (bytes, ext) => {
+        const size = ext ? kpImageSize(bytes, ext) : null;
+        return size && bytes.length <= 300 * 1024 && Math.max(size.width, size.height) <= 1200 ? { bytes, ext, ...size } : null;
+      };
+      if (src.startsWith("data:")) {
+        const match = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(src);
+        if (match) {
+          try {
+            const bytes = base64ToBytes(match[2]);
+            const ready = usable(bytes, /png/i.test(match[1]) ? "png" : "jpeg");
+            if (ready) return ready;
+          } catch (error) {
+            // Битый base64 — попробуем через canvas.
+          }
+        }
+        return kpCanvasJpeg(src);
+      }
+      try {
+        const response = await fetch(src, { referrerPolicy: "no-referrer" });
+        if (response.ok) {
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          const ready = usable(bytes, kpSniffImage(bytes));
+          if (ready) return ready;
+          const blobUrl = URL.createObjectURL(new Blob([bytes]));
+          try {
+            return await kpCanvasJpeg(blobUrl);
+          } finally {
+            URL.revokeObjectURL(blobUrl);
+          }
+        }
+      } catch (error) {
+        // Сайт не разрешает скачивать картинку из браузера (CORS) — пробуем через canvas.
+      }
+      return kpCanvasJpeg(src, { crossOrigin: true });
+    }
+
+    function kpCanvasJpeg(src, { crossOrigin = false } = {}) {
+      return new Promise((resolve) => {
+        const image = new Image();
+        if (crossOrigin) image.crossOrigin = "anonymous";
+        image.onload = () => {
+          try {
+            const naturalWidth = image.naturalWidth || 300;
+            const naturalHeight = image.naturalHeight || 300;
+            const scale = Math.min(1, 600 / Math.max(naturalWidth, naturalHeight));
+            const width = Math.max(1, Math.round(naturalWidth * scale));
+            const height = Math.max(1, Math.round(naturalHeight * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, width, height);
+            context.drawImage(image, 0, 0, width, height);
+            const base64 = canvas.toDataURL("image/jpeg", 0.85).split(",")[1] || "";
+            resolve(base64 ? { bytes: base64ToBytes(base64), ext: "jpeg", width, height } : null);
+          } catch (error) {
+            // Чужая картинка без разрешения CORS: canvas «заражён», выгрузить нельзя.
+            resolve(null);
+          }
+        };
+        image.onerror = () => resolve(null);
+        image.src = src;
+      });
+    }
+
+    function kpSniffImage(bytes) {
+      if (bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "png";
+      if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpeg";
+      return "";
+    }
+
+    // Размер картинки из заголовка файла: PNG — блок IHDR, JPEG — маркер SOF.
+    function kpImageSize(bytes, ext) {
+      if (ext === "png") {
+        if (bytes.length < 24) return null;
+        const width = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+        const height = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+        return width && height ? { width, height } : null;
+      }
+      if (ext === "jpeg") {
+        let offset = 2;
+        while (offset + 9 < bytes.length) {
+          if (bytes[offset] !== 0xff) {
+            offset += 1;
+            continue;
+          }
+          const marker = bytes[offset + 1];
+          if (marker === 0xff) {
+            offset += 1;
+            continue;
+          }
+          if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+            offset += 2;
+            continue;
+          }
+          const length = (bytes[offset + 2] << 8) | bytes[offset + 3];
+          if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+            const height = (bytes[offset + 5] << 8) | bytes[offset + 6];
+            const width = (bytes[offset + 7] << 8) | bytes[offset + 8];
+            return width && height ? { width, height } : null;
+          }
+          if (length < 2) return null;
+          offset += 2 + length;
+        }
+      }
+      return null;
+    }
+
+    // ---- Подключение окон и кнопок КП ----
+    function setupProposalCatalogUi() {
+      kpSetupModal(kpPickerModal, () => kpClosePicker());
+      kpSetupModal(kpPlanModal, () => kpClosePlanImport());
+      kpSetupModal(kpPriceModal, () => kpClosePriceDialog());
+
+      kpPickerModal.addEventListener("click", handleKpPickerClick);
+      kpPickerSearch.addEventListener("input", () => {
+        clearTimeout(kpPickerSearchTimer);
+        kpPickerSearchTimer = setTimeout(() => {
+          kpPicker.query = kpPickerSearch.value;
+          kpPickerRender({ resetScroll: true });
+        }, 120);
+      });
+      kpPickerSearch.addEventListener("keydown", handleKpPickerSearchKeydown);
+      kpPickerGrid.addEventListener("keydown", handleKpPickerGridKeydown);
+
+      kpPlanModal.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest("[data-kp-plan-close]")) {
+          kpClosePlanImport();
+          return;
+        }
+        const plan = target.closest("[data-kp-plan]");
+        if (plan && !plan.disabled) kpSelectPlan(Number(plan.dataset.kpPlan));
+      });
+      kpPlanPreview.addEventListener("change", handleKpPlanChange);
+      kpPlanApplyBtn.addEventListener("click", kpApplyPlanImport);
+
+      kpPriceModal.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("[data-kp-price-close]")) kpClosePriceDialog();
+      });
+      document.querySelector("#kpPriceSaveBtn")?.addEventListener("click", kpSavePriceSource);
+      kpPriceUrl.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        kpSavePriceSource();
+      });
+
+      // Escape, когда фокус ушёл из окна (например, после клика по пустому месту внутри него).
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (!kpPriceModal.classList.contains("hidden")) {
+          kpClosePriceDialog();
+        } else if (!kpPlanModal.classList.contains("hidden")) {
+          kpClosePlanImport();
+        } else if (!kpPickerModal.classList.contains("hidden")) {
+          kpClosePicker();
+        }
+      });
     }
 
     function defaultSalesScript() {
