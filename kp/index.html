@@ -17,8 +17,6 @@ button{font:inherit;cursor:pointer}
 .btn.pri:hover{background:#174f95}
 .btn:disabled{opacity:.5;cursor:default}
 .sp{flex:1}
-.status{font-size:13px;color:var(--mut)}
-.status.ok{color:var(--ok)}.status.err{color:#c0392b}
 .params{max-width:1180px;margin:14px auto 0;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:end}
 .params label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
 .params select,.params input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;color:var(--ink);min-width:110px}
@@ -78,9 +76,30 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
 .dlg input,.dlg select,.dlg textarea{padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;color:var(--ink)}
 .dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dlg .btns{display:flex;gap:8px;justify-content:flex-end}
-.list{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
-.list button{display:grid;grid-template-columns:70px 1fr 120px 130px;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1f5;background:#fff;padding:9px 12px}
-.list button:hover{background:#f0f6ff}
+.doc{display:grid;line-height:1.25;margin-left:6px;min-width:0}
+.doc b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+#docState{font-size:12px;color:var(--ok)}
+#docState.dirty{color:var(--warn)}
+.user{color:var(--mut);font-size:13px}
+body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;border-radius:9px;padding:10px 18px;max-width:86vw;box-shadow:0 8px 28px rgba(10,20,40,.35)}
+.toast.ok{background:var(--ok)}.toast.err{background:#b3261e}
+.home{max-width:1180px;margin:20px auto 40px;padding:0 12px}
+.hh{display:flex;gap:12px;margin-bottom:12px}
+.hh input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.btn.big{padding:11px 22px;border-radius:10px;font-weight:600}
+.draft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d49a;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.draft[hidden]{display:none}.draft span{flex:1}
+.list{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto}
+.list table{width:100%;border-collapse:collapse}
+.list th{font-size:12px;color:var(--mut);font-weight:500;text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.list td{padding:10px 14px;border-bottom:1px solid #eef1f5;white-space:nowrap}
+.list td.cl{white-space:normal;font-weight:600}
+.list tr[data-n]{cursor:pointer}
+.list tr[data-n]:hover,.list tr[data-n]:focus-within{background:#f0f6ff}
+.list .r{text-align:right}
+.lnk{border:0;background:transparent;color:var(--acc);padding:4px 6px}
+.lnk:hover{text-decoration:underline}
 .hint{font-size:12px;color:var(--mut)}
 
 .find{display:flex;gap:10px}
@@ -130,6 +149,7 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff}
+  body.is-home{display:none}
   .no-print,.bar,.params,.find,.del,.auto,dialog,#dCat[open]{display:none!important}
   .pm{height:8mm}
   .sheet{border:0;border-radius:0;margin:0;padding:0 10mm;max-width:none}
@@ -154,19 +174,28 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
 }
 </style>
 </head>
-<body>
+<body class="is-home">
 <div class="bar no-print">
-  <h1>Коммерческие предложения</h1>
-  <button class="btn pri" id="bNew">Новое КП</button>
-  <button class="btn" id="bArch">Архив</button>
-  <button class="btn" id="bSet">Настройки</button>
+  <button class="btn" id="bOffice" type="button" title="Вернуться в главное меню программы">← В Office</button>
+  <button class="btn ed-only" id="bList" type="button">Список КП</button>
+  <div class="doc"><b id="docName">Коммерческие предложения</b><span class="ed-only" id="docState"></span></div>
   <span class="sp"></span>
-  <span class="status" id="status"></span>
-  <button class="btn" id="bSave">Сохранить</button>
-  <button class="btn" id="bCopy" title="Сохранить как новое КП с новым номером">Копия</button>
-  <button class="btn pri" id="bPrint">PDF / печать</button>
+  <button class="btn ed-only" id="bCopy" type="button" title="Сохранить как новое КП с новым номером">Сделать копию</button>
+  <button class="btn ed-only" id="bSave" type="button" title="Ctrl+S">Сохранить</button>
+  <button class="btn pri ed-only" id="bPrint" type="button">PDF / печать</button>
+  <button class="btn" id="bSet" type="button">Настройки</button>
+  <span class="home-only user" id="userName"></span>
+  <button class="btn home-only" id="bLogout" type="button">Выйти</button>
 </div>
+<div class="toast no-print" id="status" role="status" hidden></div>
 
+<main class="home no-print home-only">
+  <div class="draft" id="draftBox" hidden><span id="draftText"></span><button class="btn pri" id="bDraft" type="button">Продолжить</button><button class="btn" id="bDraftDel" type="button">Удалить черновик</button></div>
+  <div class="hh"><button class="btn pri big" id="bNew" type="button">+ Новое КП</button><input id="aQ" type="search" placeholder="Найти КП: номер, организация или менеджер" autocomplete="off"></div>
+  <div class="list" id="aList"></div>
+</main>
+
+<div class="ed-only">
 <div class="params no-print" id="params">
   <label>Тип цен<select id="pType"><option value="opt">ОПТ</option><option value="opt1">ОПТ 1</option><option value="opt2">ОПТ 2</option><option value="opt3">ОПТ 3</option></select></label>
   <label>Валюта КП<select id="pCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
@@ -210,6 +239,7 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
   </div>
 </div>
 </td></tr></tbody></table>
+</div>
 
 <dialog id="dStart"><form method="dialog" class="dlg" id="fStart">
   <h2>Новое коммерческое предложение</h2>
@@ -232,11 +262,10 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
   <div class="cf"><span class="hint" id="cHint"></span><button class="btn pri" type="button" data-catclose>Готово</button></div>
 </dialog>
 
-<dialog id="dArch"><div class="dlg">
-  <h2>Архив КП</h2>
-  <input id="aQ" type="search" placeholder="Поиск по организации, номеру или менеджеру">
-  <div class="list" id="aList"></div>
-  <div class="btns"><button class="btn" id="aClose">Закрыть</button></div>
+<dialog id="dLeave"><div class="dlg">
+  <h2 id="lTitle"></h2>
+  <div class="hint">Если не сохранить, последние изменения пропадут.</div>
+  <div class="btns"><button class="btn" type="button" data-l="cancel">Отмена</button><button class="btn" type="button" data-l="drop">Не сохранять</button><button class="btn pri" type="button" data-l="save">Сохранить</button></div>
 </div></dialog>
 
 <dialog id="dSet"><form method="dialog" class="dlg" id="fSet">
@@ -259,7 +288,7 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
 <script>
 (()=>{
 'use strict';
-const CFG_KEY='workspace-tables.cloud.supabase',SES_KEY='workspace-tables.cloud.session',SET_KEY='kp.settings',DRAFT_KEY='kp.draft';
+const CFG_KEY='workspace-tables.cloud.supabase',SES_KEY='workspace-tables.cloud.session',SET0='kp.settings',DRAFT0='kp.draft';
 const DEF={url:'https://urzfbbtmkombzsmbmusw.supabase.co',key:'sb_publishable_B8lkp9aldgRNOl2ptdSPew_xrWCtx-n',workspace:'sportpro-main'};
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const $=s=>document.querySelector(s);
@@ -268,18 +297,20 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 /* ---------- облако: общая с Office сессия ---------- */
 let cfg=Object.assign({},DEF,rd(CFG_KEY,{}));cfg.url=String(cfg.url).replace(/\/+$/,'').replace(/\/rest\/v1$/i,'');
 let ses=Object.assign({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''},rd(SES_KEY,{}));
+// Имя, подпись и черновик у каждого пользователя свои, даже если менеджеры работают за одним компьютером.
+const own=k=>{const mine=k+':'+(ses.email||'').toLowerCase();if(ses.email&&localStorage.getItem(mine)==null&&localStorage.getItem(k)!=null){localStorage.setItem(mine,localStorage.getItem(k));localStorage.removeItem(k)}return mine};
 const saveSes=s=>{ses=s;localStorage.setItem(SES_KEY,JSON.stringify(s))};
 const fromAuth=(r,email)=>({accessToken:r.access_token||'',refreshToken:r.refresh_token||'',expiresAt:Date.now()+(Number(r.expires_in)||3600)*1000,userId:(r.user&&r.user.id)||'',email:(r.user&&r.user.email)||email||''});
 async function auth(path,body){const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t||r.status);return t?JSON.parse(t):null}
 let loginP=null;
 function loginUI(){return loginP||(loginP=new Promise(ok=>{
-  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(20,30,50,.55);display:grid;place-items:center;z-index:99999;font:14px system-ui';
-  d.innerHTML='<form style="background:#fff;padding:22px 24px;border-radius:10px;width:300px;display:grid;gap:10px"><b style="font-size:16px">Вход в SPORTPRO OFFICE</b><input name=e type=email placeholder="Email" required style="padding:8px"><input name=p type=password placeholder="Пароль" required style="padding:8px"><div class=er style="color:#c00;min-height:1em;font-size:12px"></div><button style="padding:9px;background:#1b5fb4;color:#fff;border:0;border-radius:6px;cursor:pointer">Войти</button></form>';
+  const d=document.createElement('div');d.className='no-print';d.style.cssText='position:fixed;inset:0;background:#e9edf3;display:grid;place-items:center;z-index:99999';
+  d.innerHTML='<form class="dlg" style="background:#fff;border-radius:12px;width:min(350px,92vw);box-shadow:0 10px 40px rgba(10,20,40,.18)"><img src="../assets/kp-logo.png" alt="SPORTPRO" style="width:210px;margin:4px auto"><h2 style="text-align:center">Вход</h2><label>Email<input name=e type=email autocomplete="username" required></label><label>Пароль<input name=p type=password autocomplete="current-password" required></label><div class=er style="color:#c00;min-height:1em;font-size:12px"></div><button class="btn pri">Войти</button><a href="../index.html" style="text-align:center;color:var(--acc)">← В Office</a></form>';
   document.body.appendChild(d);const f=d.querySelector('form');
   f.onsubmit=async ev=>{ev.preventDefault();try{const r=await auth('token?grant_type=password',{email:f.e.value.trim(),password:f.p.value});saveSes(fromAuth(r,f.e.value.trim()));d.remove();loginP=null;ok()}catch(e){f.querySelector('.er').textContent='Не удалось войти: проверьте email и пароль'}}}))}
 async function token(){
   if(ses.accessToken&&ses.refreshToken&&ses.expiresAt&&Date.now()>ses.expiresAt-60000){
-    try{const r=await auth('token?grant_type=refresh_token',{refresh_token:ses.refreshToken});saveSes(fromAuth(r,ses.email))}catch(e){saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''})}}
+    try{const r=await auth('token?grant_type=refresh_token',{refresh_token:ses.refreshToken});saveSes(fromAuth(r,ses.email))}catch(e){if(e instanceof TypeError)throw new Error('нет связи с сервером');saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''})}}
   if(!ses.accessToken)await loginUI();
   return ses.accessToken}
 async function sb(path,opt={}){
@@ -291,14 +322,20 @@ const WS=()=>encodeURIComponent(cfg.workspace);
 
 /* ---------- настройки и состояние ---------- */
 const defNote='Цены на товары в данном коммерческом предложении действительны в течение 5 дней.\nНаличие и сроки поставки товара необходимо уточнять у менеджера.\nЦены с НДС с учетом поставки EXW (самовывоз) Петропавловск.';
+const SET_KEY=own(SET0),DRAFT_KEY=own(DRAFT0);
 const St=Object.assign({manager:'',sign:'',stamp:'',qr1:'https://sportpro.kz',qr2:'',qr3:'https://wa.me/77057563938',note:defNote,rate:0,round:1000,type:'opt3',cur:'KZT'},rd(SET_KEY,{}));
 const IG='https://www.instagram.com/sportpro.kz/';if(!St.igSet){if(!St.qr2)St.qr2=IG;St.igSet=1}
 const saveSettings=()=>localStorage.setItem(SET_KEY,JSON.stringify(St));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fresh=()=>({num:0,date:today(),client:'',type:St.type,cur:St.cur,rate:St.rate,round:St.round,manager:St.manager,note:St.note,rows:[]});
-let K=Object.assign(fresh(),rd(DRAFT_KEY,{}));
-let dirty=false,saving=false;
-const say=(t,tone='')=>{const e=$('#status');e.textContent=t;e.className='status '+tone};
+let K=fresh(),dirty=false,saving=false,rev=0,ver='',editing=false;
+if(!St.manager){const pr=(rd('workspace-tables.userProfiles',{})||{})[(ses.email||'').toLowerCase()];if(pr&&(pr.displayName||pr.name))St.manager=pr.displayName||pr.name}
+let sayT=0;
+const say=(t,tone='')=>{const e=$('#status');clearTimeout(sayT);e.hidden=!t;e.textContent=t;e.className='toast no-print '+tone;if(t)sayT=setTimeout(()=>{e.hidden=true},tone==='err'?9000:3500)};
+const docTitle=()=>(K.num?'КП № '+K.num:'Новое КП')+(K.client?' · '+K.client:'');
+function docBar(){$('#docName').textContent=editing?docTitle():'Коммерческие предложения';
+  const st=$('#docState');st.className='ed-only'+(dirty||!K.num?' dirty':'');st.textContent=saving?'Сохраняю…':dirty||!K.num?'Не сохранено':'Все изменения сохранены';
+  document.title=(editing?(dirty?'* ':'')+docTitle():'Коммерческие предложения')+' · SPORTPRO'}
 
 /* ---------- ключ артикула (как в Office) ---------- */
 const LAT={А:'A',В:'B',Е:'E',Ё:'E',К:'K',М:'M',Н:'H',О:'O',Р:'P',С:'C',Т:'T',У:'Y',Х:'X'};
@@ -336,11 +373,12 @@ function totals(){
 const dateLong=iso=>{try{return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00')).replace(/\s*г\.?$/,'')+' г.'}catch(e){return iso}};
 
 /* ---------- отрисовка ---------- */
+const titleText=()=>'Коммерческое предложение № '+(K.num||'—')+' от '+dateLong(K.date);
 function render(){
   $('#pType').value=K.type;$('#pCur').value=K.cur;$('#pRate').value=K.rate||'';$('#pRound').value=String(K.round);
   $('#pRate').disabled=false;$('#pRound').disabled=K.cur==='USD';
   $('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0';
-  $('#title').textContent='Коммерческое предложение № '+(K.num||'—')+' от '+dateLong(K.date);
+  $('#title').textContent=titleText();
   if(document.activeElement!==$('#client'))$('#client').value=K.client||'';
   $('#curName').textContent=K.cur==='USD'?'доллары США (USD)':'тенге (KZT)';
   const tb=$('#rows');
@@ -384,32 +422,71 @@ function renderFoot(){
 
 /* ---------- черновик и сохранение ---------- */
 let draftT=0;
-function touch(){dirty=true;clearTimeout(draftT);draftT=setTimeout(()=>localStorage.setItem(DRAFT_KEY,JSON.stringify(K)),300);say('Есть несохранённые изменения')}
+const dropDraft=()=>{clearTimeout(draftT);draftT=0;localStorage.removeItem(DRAFT_KEY)};
+function keepDraft(){draftT=0;if(dirty&&K.rows.length)try{localStorage.setItem(DRAFT_KEY,JSON.stringify({K,ver}))}catch(e){}}
+function touch(){dirty=true;rev++;clearTimeout(draftT);draftT=setTimeout(keepDraft,300);docBar()}
 async function save(opts={}){
-  if(saving)return false;saving=true;
+  if(saving)return false;
+  if(!K.rows.length){say('Добавьте хотя бы один товар, потом сохраняйте','err');return false}
+  saving=true;docBar();const my=rev;
   try{
-    if(!K.rows.length){say('Добавьте хотя бы один товар','err');return false}
-    const t=totals();const body=()=>({data:K,client:K.client||'',total:Math.round(t.sum*100)/100,currency:K.cur,manager:K.manager||'',updated_at:new Date().toISOString()});
+    const now=new Date().toISOString(),t=totals();
+    const body=d=>({data:d,client:d.client||'',total:Math.round(t.sum*100)/100,currency:d.cur,manager:d.manager||'',updated_at:now});
     if(K.num&&!opts.asNew){
-      const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+K.num,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body())});
+      // Сохраняем, только если КП за это время не изменил кто-то другой.
+      const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+K.num+(ver?'&updated_at=eq.'+encodeURIComponent(ver):'')+'&select=num',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body(K))});
       if(!r.ok)throw new Error(await r.text());
+      if(!(await r.json()).length)throw new Error('это КП уже изменил другой пользователь. Нажмите «Сделать копию», чтобы не потерять свою версию');
     }else{
-      let done=false;
+      const date=opts.asNew?today():K.date;let done=0;
       for(let a=0;a<6&&!done;a++){
         const g=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num&order=num.desc&limit=1');
         if(!g.ok){const tx=await g.text();throw new Error(g.status===404?'таблица sportpro_kp не создана (выполните supabase/kp-docs.sql)':tx)}
-        const rows=await g.json();const num=(rows[0]?rows[0].num:0)+1;
-        K.date=opts.asNew?today():K.date;
-        const copy=Object.assign({},K,{num});
-        const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(),{data:copy}))});
+        const rows=await g.json(),num=(rows[0]?rows[0].num:0)+1;
+        const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(Object.assign({},K,{num,date}))))});
         if(r.status===409)continue;
         if(!r.ok)throw new Error(await r.text());
-        K=copy;done=true}
+        done=num}
       if(!done)throw new Error('не удалось получить номер, повторите');
+      K.num=done;K.date=date;
     }
-    dirty=false;localStorage.setItem(DRAFT_KEY,JSON.stringify(K));render();say('Сохранено: КП № '+K.num,'ok');return true;
-  }catch(e){say('Не сохранилось: '+String(e.message||e).slice(0,200),'err');return false}
-  finally{saving=false}}
+    ver=now;dirty=rev!==my;if(!dirty)dropDraft();
+    $('#title').textContent=titleText();say('Сохранено: КП № '+K.num,'ok');return true;
+  }catch(e){say('Не сохранилось: '+String(e.message||e).slice(0,220),'err');return false}
+  finally{saving=false;docBar()}}
+
+/* ---------- экраны: список КП и само КП ---------- */
+let skipPop=false;
+function openDoc(doc,v,isDirty=false){
+  K=Object.assign(fresh(),doc);if(!K.manager)K.manager=St.manager;ver=v||'';dirty=isDirty;rev++;
+  editing=true;document.body.classList.remove('is-home');$('#q').value='';$('#client').value=K.client||'';$('#note').blur();
+  if(!(history.state&&history.state.kp))history.pushState({kp:1},'');
+  render();docBar();window.scrollTo(0,0)}
+function goHome(){
+  editing=false;dirty=false;K=fresh();ver='';document.body.classList.add('is-home');say('');docBar();
+  if(history.state&&history.state.kp){skipPop=true;history.back()}
+  loadList();window.scrollTo(0,0)}
+// Вопрос перед закрытием: true — можно уходить.
+function askLeave(){
+  if(!editing||!dirty)return Promise.resolve(true);
+  if(!K.rows.length&&!K.num){dropDraft();return Promise.resolve(true)}
+  return new Promise(ok=>{const d=$('#dLeave');$('#lTitle').textContent='Сохранить '+(K.num?'изменения в КП № '+K.num:'новое КП')+'?';
+    let ans='cancel';d.onclick=e=>{const b=e.target.closest('[data-l]');if(b){ans=b.dataset.l;d.close()}};
+    d.onclose=async()=>{if(ans==='save')ok(await save()&&!dirty);else if(ans==='drop'){dropDraft();dirty=false;ok(true)}else ok(false)};
+    d.showModal()})}
+$('#bList').onclick=async()=>{if(await askLeave())goHome()};
+$('#bOffice').onclick=async()=>{if(await askLeave()){dirty=false;location.href='../index.html'}};
+$('#bLogout').onclick=async()=>{
+  try{await fetch(cfg.url+'/auth/v1/logout',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+ses.accessToken}})}catch(e){}
+  localStorage.removeItem(SES_KEY);location.reload()};
+// Кнопка «Назад» браузера тоже возвращает к списку, а не теряет КП.
+window.addEventListener('popstate',async()=>{
+  if(skipPop){skipPop=false;return}
+  if(!editing)return;
+  if(document.querySelector('dialog[open]')){document.querySelectorAll('dialog[open]').forEach(d=>d.close());history.pushState({kp:1},'');return}
+  if(!dirty){goHome();return}
+  history.pushState({kp:1},'');if(await askLeave())goHome()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();if(editing&&!document.querySelector('dialog[open]'))save()}});
 
 /* ---------- база цен: вся в памяти, обновляется раз в 10 минут ---------- */
 let base=null,baseAt=0,baseP=null;
@@ -569,28 +646,43 @@ const dStart=$('#dStart');
 function openStart(){
   $('#sClient').value='';$('#sType').value=St.type;$('#sCur').value=St.cur;$('#sRate').value=St.rate||'';$('#sRound').value=String(St.round);
   dStart.showModal();setTimeout(()=>$('#sClient').focus(),50)}
-$('#bNew').onclick=()=>{if(dirty&&K.rows.length&&!confirm('Текущее КП не сохранено. Начать новое?'))return;openStart()};
+// Пока есть несохранённый черновик, другое КП не открываем: иначе черновик затрётся.
+const draftBlocks=()=>{if($('#draftBox').hidden)return false;say('Сначала продолжите или удалите несохранённый черновик','err');return true};
+$('#bNew').onclick=()=>{if(!draftBlocks())openStart()};
 $('#sCancel').onclick=()=>dStart.close();
 $('#fStart').addEventListener('submit',()=>{
   St.type=$('#sType').value;St.cur=$('#sCur').value;St.rate=Number($('#sRate').value)||0;St.round=Number($('#sRound').value)||1;saveSettings();
-  K=fresh();K.client=$('#sClient').value.trim();dirty=false;localStorage.setItem(DRAFT_KEY,JSON.stringify(K));render();say('');$('#q').focus()});
+  openDoc(Object.assign(fresh(),{client:$('#sClient').value.trim()}),'');$('#q').focus()});
 
-/* ---------- архив ---------- */
-const dArch=$('#dArch');let archRows=[];
-$('#bArch').onclick=async()=>{dArch.showModal();$('#aList').innerHTML='<div class="empty">Загружаю…</div>';
-  const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at&order=num.desc&limit=300');
-  if(!r.ok){$('#aList').innerHTML='<div class="empty">Не удалось загрузить: '+r.status+(r.status===404?' (нет таблицы sportpro_kp — выполните supabase/kp-docs.sql)':'')+'</div>';return}
-  archRows=await r.json();drawArch()};
-function drawArch(){const q=$('#aQ').value.trim().toLowerCase();
-  const rows=archRows.filter(x=>!q||(String(x.num)+' '+x.client+' '+x.manager).toLowerCase().includes(q));
-  $('#aList').innerHTML=rows.length?rows.map(x=>`<button data-n="${x.num}"><b>№ ${x.num}</b><span>${esc(x.client||'без названия')}</span><span>${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</span><small>${esc(x.manager||'')} · ${new Date(x.updated_at).toLocaleDateString('ru-RU')}</small></button>`).join(''):'<div class="empty">Ничего нет</div>'}
-$('#aQ').addEventListener('input',drawArch);
-$('#aClose').onclick=()=>dArch.close();
-$('#aList').addEventListener('click',async e=>{const b=e.target.closest('button[data-n]');if(!b)return;
-  if(dirty&&K.rows.length&&!confirm('Текущее КП не сохранено. Открыть другое?'))return;
-  const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+b.dataset.n+'&select=data');
-  if(!r.ok)return;const a=await r.json();if(!a[0])return;
-  K=Object.assign(fresh(),a[0].data);dirty=false;localStorage.setItem(DRAFT_KEY,JSON.stringify(K));dArch.close();render();say('Открыто КП № '+K.num)});
+/* ---------- список КП ---------- */
+let archRows=[];
+async function loadList(){
+  const dr=rd(DRAFT_KEY,null),dk=dr&&(dr.K||dr),has=!!(dk&&dk.rows&&dk.rows.length&&(dr.K||!dk.num));
+  $('#draftBox').hidden=!has;if(has)$('#draftText').textContent='Осталось несохранённое '+(dk.num?'КП № '+dk.num:'новое КП')+(dk.client?' для «'+dk.client+'»':'')+', позиций: '+dk.rows.length;
+  if(!archRows.length)$('#aList').innerHTML='<div class="empty">Загружаю…</div>';
+  try{
+    const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at,date:data->>date&order=num.desc&limit=500');
+    if(!r.ok)throw new Error(r.status===404?'нет таблицы sportpro_kp, выполните supabase/kp-docs.sql':'ответ '+r.status);
+    archRows=await r.json();drawList()
+  }catch(e){$('#aList').innerHTML='<div class="empty">Не удалось загрузить список: '+esc(e.message)+'<br><button class="btn" type="button" data-again style="margin-top:10px">Повторить</button></div>'}}
+function drawList(){const q=$('#aQ').value.trim().toLowerCase();
+  const rows=archRows.filter(x=>!q||(x.num+' '+x.client+' '+x.manager).toLowerCase().includes(q));
+  const d=v=>v?new Date(v.length===10?v+'T00:00:00':v).toLocaleDateString('ru-RU'):'';
+  $('#aList').innerHTML=rows.length?'<table><thead><tr><th>№</th><th>Дата</th><th>Для кого</th><th class="r">Сумма</th><th>Менеджер</th><th>Изменено</th><th></th></tr></thead><tbody>'+rows.map(x=>`<tr data-n="${x.num}"><td>${x.num}</td><td>${d(x.date)}</td><td class="cl">${esc(x.client||'без названия')}</td><td class="r">${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</td><td>${esc(x.manager)}</td><td>${d(x.updated_at)}</td><td class="r"><button class="lnk" type="button" data-act="open">Открыть</button><button class="lnk" type="button" data-act="copy">Копия</button></td></tr>`).join('')+'</tbody></table>'
+    :`<div class="empty">${archRows.length?'Ничего не найдено':'Пока нет ни одного КП. Нажмите «+ Новое КП»'}</div>`}
+$('#aQ').addEventListener('input',drawList);
+let opening=false;
+$('#aList').addEventListener('click',async e=>{
+  if(e.target.closest('[data-again]')){loadList();return}
+  const tr=e.target.closest('tr[data-n]');if(!tr||opening||draftBlocks())return;opening=true;
+  try{const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+tr.dataset.n+'&select=data,updated_at');
+    if(!r.ok)throw new Error('ответ '+r.status);const a=(await r.json())[0];if(!a)throw new Error('КП не найдено');
+    const btn=e.target.closest('[data-act]');
+    if(btn&&btn.dataset.act==='copy'){openDoc(Object.assign({},a.data,{num:0,date:today(),manager:St.manager||a.data.manager}),'',true);keepDraft();say('Это копия КП № '+tr.dataset.n+'. Новый номер появится после сохранения')}
+    else openDoc(a.data,a.updated_at)
+  }catch(err){say('Не удалось открыть: '+(err.message||err),'err')}finally{opening=false}});
+$('#bDraft').onclick=()=>{const dr=rd(DRAFT_KEY,null);if(dr)openDoc(dr.K||dr,dr.ver||'',true)};
+$('#bDraftDel').onclick=()=>{if(confirm('Удалить несохранённый черновик? Вернуть его будет нельзя.')){dropDraft();$('#draftBox').hidden=true}};
 
 /* ---------- настройки ---------- */
 const dSet=$('#dSet');
@@ -602,11 +694,12 @@ $('#fSet').addEventListener('submit',async()=>{
   St.manager=$('#tManager').value.trim();St.qr1=$('#tQr1').value.trim();St.qr2=$('#tQr2').value.trim();St.qr3=$('#tQr3').value.trim();St.note=$('#tNote').value;
   const s=$('#tSign').files[0],t=$('#tStamp').files[0];
   try{if(s)St.sign=await readImg(s);if(t)St.stamp=await readImg(t)}catch(e){}
-  saveSettings();K.manager=St.manager||K.manager;if(!K.note)K.note=St.note;touch();render()});
+  saveSettings();$('#fSet').reset();
+  if(editing){K.manager=St.manager||K.manager;if(!K.note)K.note=St.note;touch();render()}else say('Настройки сохранены','ok')});
 
 /* ---------- кнопки панели ---------- */
 $('#bSave').onclick=()=>save();
-$('#bCopy').onclick=async()=>{if(await save({asNew:true}))say('Создана копия: КП № '+K.num,'ok')};
+$('#bCopy').onclick=async()=>{if(await save({asNew:true}))say('Создана копия: КП № '+K.num+'. Дальше вы работаете в ней','ok')};
 $('#bPrint').onclick=async()=>{
   if(!K.rows.length){say('Добавьте хотя бы один товар','err');return}
   if(!(Number(K.rate)>0)&&K.cur==='KZT'){say('Укажите курс','err');$('#pRate').focus();return}
@@ -614,12 +707,14 @@ $('#bPrint').onclick=async()=>{
   if(no.length){say('Нет цены: '+no.join(', ')+'. Впишите её или уберите строку','err');return}
   if(!(K.manager||St.manager)){$('#bSet').click();$('#tManager').focus();say('Укажите имя менеджера, оно печатается в КП','err');return}
   if(dirty||!K.num){if(!await save())return}
-  document.title='КП № '+K.num+(K.client?' '+K.client:'');setTimeout(()=>window.print(),100)};
-window.addEventListener('beforeunload',e=>{if(dirty&&K.rows.length){e.preventDefault();e.returnValue=''}});
+  document.title='КП № '+K.num+(K.client?' '+K.client:'');setTimeout(()=>{window.print();docBar()},100)};
+window.addEventListener('beforeunload',e=>{if(editing&&dirty&&K.rows.length){keepDraft();e.preventDefault();e.returnValue=''}});
 
-if(!K.manager)K.manager=St.manager;
-render();loadThumbs();
-if(!K.rows.length&&!K.num&&!St.rate)setTimeout(openStart,300);
+(async()=>{
+  if(!ses.accessToken){await loginUI();location.reload();return}
+  if(history.state&&history.state.kp)history.replaceState(null,'');
+  $('#userName').textContent=St.manager||ses.email||'';
+  render();docBar();loadThumbs();loadList()})();
 })();
 </script>
 </body>
