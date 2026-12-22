@@ -3102,6 +3102,13 @@
       word-break: break-all;
     }
 
+    .kp-dialog-body { grid-template-columns: minmax(0, 1fr); }
+    #kpBaseFile { max-width: 100%; box-sizing: border-box; }
+    .kp-map { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 6px 10px; align-items: center; margin: 8px 0; }
+    .kp-map select { width: 100%; }
+    .kp-map-prev { overflow: auto; max-height: 190px; border: 1px solid var(--line, #d8dde6); border-radius: 8px; margin: 8px 0; }
+    .kp-map-prev table { border-collapse: collapse; font-size: 12px; width: 100%; }
+    .kp-map-prev th, .kp-map-prev td { padding: 4px 8px; border-bottom: 1px solid var(--line, #e3e7ee); text-align: left; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
     .kp-dialog-actions {
       display: flex;
       flex-wrap: wrap;
@@ -5974,6 +5981,7 @@
           </div>
           <div class="actions">
             <button class="btn primary" id="proposalNewBtn" type="button">Создать новое КП</button>
+            <button class="btn" id="kpBaseBtn" type="button" title="Загрузить выгрузку цен и остатков из Битрикса">База цен</button>
             <button class="btn proposal-editor-action hidden" id="proposalBackToListBtn" type="button">К списку</button>
             <button class="btn primary proposal-editor-action hidden" id="proposalSaveBtn" type="button">Сохранить КП</button>
             <button class="btn proposal-editor-action hidden" id="proposalExportExcelBtn" type="button">Excel</button>
@@ -7530,6 +7538,38 @@
           <button class="btn" type="button" data-kp-plan-close>Отмена</button>
         </div>
         <div class="auth-status-line" id="kpPlanStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-modal hidden" id="kpBaseModal" role="dialog" aria-modal="true" aria-labelledby="kpBaseTitle">
+    <div class="auth-modal-card kp-dialog-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="kpBaseTitle">База цен и остатков</h3>
+          <p>Загрузка выгрузки из Битрикса (CSV): цены ОПТ–ОПТ3 в долларах, общий остаток, вес, размеры, описание.</p>
+        </div>
+        <button class="btn icon" type="button" data-kp-base-close title="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="kp-dialog-body">
+        <p id="kpBaseInfo">Проверяю базу…</p>
+        <p>Файл: Битрикс → Магазин → Настройки → Экспорт данных (CSV). Цены хранятся только в защищённой базе: репозиторий и сайт публичные, прайс туда не попадает.</p>
+        <input id="kpBaseFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+        <div id="kpBaseMapBox" hidden>
+          <p>Программа сама подобрала колонки. Проверьте и при необходимости поправьте. Выбор запоминается для следующих файлов с такими же заголовками.</p>
+          <div class="kp-map" id="kpBaseMap"></div>
+          <div class="kp-map">
+            <span>Вес в файле</span><select id="kpBaseWeightUnit"><option value="1000">граммы (Битрикс)</option><option value="1">килограммы</option></select>
+            <span>Размеры в файле</span><select id="kpBaseDimUnit"><option value="1">миллиметры (Битрикс)</option><option value="10">сантиметры</option><option value="1000">метры</option></select>
+          </div>
+          <p><b>Цены в файле должны быть в долларах.</b> Проверьте в таблице ниже: у SH-T860 ОПТ3 должна быть 2020, а не 945360.</p>
+          <div class="kp-map-prev" id="kpBasePrev"></div>
+        </div>
+        <div class="kp-dialog-actions">
+          <button class="btn primary" type="button" id="kpBaseGoBtn" disabled>Загрузить в базу</button>
+          <button class="btn" type="button" data-kp-base-close>Закрыть</button>
+        </div>
+        <div class="auth-status-line" id="kpBaseStatus"></div>
       </div>
     </div>
   </div>
@@ -11930,6 +11970,305 @@
       }
       return prices;
     }
+
+    // ---- База цен для КП: выгрузка из Битрикса (CSV) → таблица sportpro_prices (см. supabase/kp-prices.sql) ----
+    const kpBaseModal = document.querySelector("#kpBaseModal");
+    const kpBaseFile = document.querySelector("#kpBaseFile");
+    const kpBaseMapBox = document.querySelector("#kpBaseMapBox");
+    const kpBaseMapEl = document.querySelector("#kpBaseMap");
+    const kpBasePrev = document.querySelector("#kpBasePrev");
+    const kpBaseGoBtn = document.querySelector("#kpBaseGoBtn");
+    const kpBaseStatus = document.querySelector("#kpBaseStatus");
+    const kpBaseInfo = document.querySelector("#kpBaseInfo");
+    const kpBaseMapKey = "workspace-tables.kp.priceMap";
+    const kpBaseFields = [
+      ["article", "Артикул (обязательно)"],
+      ["name", "Название"],
+      ["preview", "Описание (анонс)"],
+      ["opt", "Цена ОПТ"],
+      ["opt1", "Цена ОПТ 1"],
+      ["opt2", "Цена ОПТ 2"],
+      ["opt3", "Цена ОПТ 3"],
+      ["qty", "Остаток (общее количество)"],
+      ["weight", "Вес"],
+      ["length", "Длина"],
+      ["width", "Ширина"],
+      ["height", "Высота"],
+    ];
+    // Подсказки по заголовкам: русские названия и коды полей экспорта Битрикса (ID типов цен: ОПТ 27, ОПТ1 24, ОПТ2 25, ОПТ3 26).
+    const kpBaseGuess = {
+      article: [/^артикул$/i, /артикул|article|sku/i],
+      name: [/^ie_name$/i, /^(название|наименование)$/i, /назван|наимен|name/i],
+      preview: [/ie_preview_text/i, /анонс|preview/i],
+      opt: [/price_27(\D|$)/i, /^опт$/i, /(^|[^а-яa-z0-9])опт(?![\s_]*[123])/i, /opt(?![\s_]*[123])/i],
+      opt1: [/price_24(\D|$)/i, /опт[\s_]*1|opt[\s_]*1/i],
+      opt2: [/price_25(\D|$)/i, /опт[\s_]*2|opt[\s_]*2/i],
+      opt3: [/price_26(\D|$)/i, /опт[\s_]*3|opt[\s_]*3/i],
+      qty: [/cp_quantity$/i, /количеств|остат|quantity/i],
+      weight: [/cp_weight/i, /вес|weight/i],
+      length: [/cp_length/i, /длин|length/i],
+      width: [/cp_width/i, /ширин|width/i],
+      height: [/cp_height/i, /высот|height/i],
+    };
+    let kpBaseData = null; // { headers, rows }
+
+    function kpBaseSay(text, tone = "") {
+      kpBaseStatus.textContent = text;
+      kpBaseStatus.dataset.tone = tone;
+    }
+
+    function kpDecodeCsv(buffer) {
+      let text;
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+      } catch (error) {
+        text = new TextDecoder("windows-1251").decode(buffer);
+      }
+      return text.replace(/^\uFEFF/, "");
+    }
+
+    function kpParseCsv(text) {
+      const firstLine = text.slice(0, text.search(/\r?\n/) < 0 ? text.length : text.search(/\r?\n/));
+      const count = (char) => firstLine.split(char).length - 1;
+      const delimiter = [";", "\t", ","].sort((a, b) => count(b) - count(a))[0];
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"') {
+            if (text[i + 1] === '"') {
+              field += '"';
+              i += 1;
+            } else {
+              quoted = false;
+            }
+          } else {
+            field += char;
+          }
+        } else if (char === '"') {
+          quoted = true;
+        } else if (char === delimiter) {
+          row.push(field);
+          field = "";
+        } else if (char === "\n" || char === "\r") {
+          if (char === "\r" && text[i + 1] === "\n") i += 1;
+          row.push(field);
+          field = "";
+          if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+          row = [];
+        } else {
+          field += char;
+        }
+      }
+      row.push(field);
+      if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    function kpBaseNumber(value) {
+      const text = String(value ?? "").replace(/[\s\u00a0]/g, "").replace(",", ".");
+      if (!text) return null;
+      const number = Number(text);
+      return Number.isFinite(number) && number >= 0 ? number : null;
+    }
+
+    function kpBaseStripHtml(value) {
+      return String(value ?? "")
+        .replace(/<\s*br\s*\/?>|<\/(p|div|li)>/gi, " ")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function kpBaseGuessMap(headers) {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(kpBaseMapKey) || "{}") || {};
+      } catch (error) {
+        saved = {};
+      }
+      const map = {};
+      const used = new Set();
+      kpBaseFields.forEach(([key]) => {
+        const remembered = saved[key];
+        if (remembered && headers.includes(remembered)) {
+          map[key] = remembered;
+          used.add(remembered);
+        }
+      });
+      kpBaseFields.forEach(([key]) => {
+        if (map[key]) return;
+        for (const pattern of kpBaseGuess[key]) {
+          const found = headers.find((header) => !used.has(header) && pattern.test(header));
+          if (found) {
+            map[key] = found;
+            used.add(found);
+            return;
+          }
+        }
+      });
+      return map;
+    }
+
+    function kpBaseCurrentMap() {
+      const map = {};
+      kpBaseMapEl.querySelectorAll("select[data-kp-map]").forEach((select) => {
+        if (select.value) map[select.dataset.kpMap] = select.value;
+      });
+      return map;
+    }
+
+    function kpBaseBuildRecords(map) {
+      const index = (key) => (map[key] ? kpBaseData.headers.indexOf(map[key]) : -1);
+      const idx = Object.fromEntries(kpBaseFields.map(([key]) => [key, index(key)]));
+      const cell = (row, key) => (idx[key] >= 0 ? row[idx[key]] : "");
+      const weightUnit = Number(document.querySelector("#kpBaseWeightUnit").value) || 1;
+      const dimUnit = Number(document.querySelector("#kpBaseDimUnit").value) || 1;
+      const round = (value, digits = 3) => (value === null ? null : Math.round(value * 10 ** digits) / 10 ** digits);
+      const byKey = new Map();
+      let skipped = 0;
+      kpBaseData.rows.forEach((row) => {
+        const article = String(cell(row, "article") ?? "").trim();
+        const key = kpArticleKey(article);
+        if (!key) {
+          skipped += 1;
+          return;
+        }
+        const record = {
+          akey: key,
+          article,
+          name: kpBaseStripHtml(cell(row, "name")),
+          preview: kpBaseStripHtml(cell(row, "preview")),
+          opt: kpBaseNumber(cell(row, "opt")),
+          opt1: kpBaseNumber(cell(row, "opt1")),
+          opt2: kpBaseNumber(cell(row, "opt2")),
+          opt3: kpBaseNumber(cell(row, "opt3")),
+          qty: kpBaseNumber(cell(row, "qty")),
+          weight_kg: round((kpBaseNumber(cell(row, "weight")) ?? NaN) / weightUnit) ?? null,
+          length_mm: round((kpBaseNumber(cell(row, "length")) ?? NaN) * dimUnit, 1),
+          width_mm: round((kpBaseNumber(cell(row, "width")) ?? NaN) * dimUnit, 1),
+          height_mm: round((kpBaseNumber(cell(row, "height")) ?? NaN) * dimUnit, 1),
+        };
+        ["weight_kg", "length_mm", "width_mm", "height_mm"].forEach((field) => {
+          if (!Number.isFinite(record[field])) record[field] = null;
+        });
+        if (record.opt === null && record.opt1 === null && record.opt2 === null && record.opt3 === null) {
+          skipped += 1;
+          return;
+        }
+        byKey.set(key, record);
+      });
+      return { records: [...byKey.values()], skipped };
+    }
+
+    function kpBaseRender() {
+      const headers = kpBaseData.headers;
+      const map = kpBaseGuessMap(headers);
+      const options = (selected) => `<option value="">— нет —</option>${headers.map((header) => `<option value="${escapeHtml(header)}"${header === selected ? " selected" : ""}>${escapeHtml(header)}</option>`).join("")}`;
+      kpBaseMapEl.innerHTML = kpBaseFields.map(([key, label]) => `<span>${label}</span><select data-kp-map="${key}">${options(map[key] || "")}</select>`).join("");
+      const weightHeader = map.weight || "";
+      document.querySelector("#kpBaseWeightUnit").value = /cp_weight/i.test(weightHeader) ? "1000" : /кг|kg/i.test(weightHeader) ? "1" : "1000";
+      kpBaseMapBox.hidden = false;
+      kpBaseRefreshPreview();
+    }
+
+    function kpBaseRefreshPreview() {
+      if (!kpBaseData) return;
+      const map = kpBaseCurrentMap();
+      const { records, skipped } = kpBaseBuildRecords(map);
+      const cols = [["article", "Артикул"], ["opt", "ОПТ"], ["opt1", "ОПТ1"], ["opt2", "ОПТ2"], ["opt3", "ОПТ3"], ["qty", "Остаток"], ["weight_kg", "Вес, кг"], ["length_mm", "Дл., мм"], ["width_mm", "Шир., мм"], ["height_mm", "Выс., мм"]];
+      const show = (value) => (value === null || value === undefined ? "—" : escapeHtml(String(value)));
+      kpBasePrev.innerHTML = `<table><thead><tr>${cols.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead><tbody>${records.slice(0, 6).map((record) => `<tr>${cols.map(([key]) => `<td>${show(record[key])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      kpBaseGoBtn.disabled = !map.article || !records.length;
+      kpBaseSay(map.article ? `Будет загружено позиций: ${records.length}. Пропущено строк (нет артикула или ни одной цены): ${skipped}.` : "Укажите колонку с артикулом.", map.article && records.length ? "" : "warn");
+    }
+
+    async function kpBaseLoadFile(file) {
+      kpBaseSay("Читаю файл…");
+      kpBaseData = null;
+      kpBaseMapBox.hidden = true;
+      kpBaseGoBtn.disabled = true;
+      try {
+        const rows = kpParseCsv(kpDecodeCsv(await file.arrayBuffer()));
+        if (rows.length < 2) throw new Error("в файле нет данных");
+        const headers = rows[0].map((header) => String(header).trim());
+        kpBaseData = { headers, rows: rows.slice(1) };
+        kpBaseRender();
+      } catch (error) {
+        kpBaseSay(`Не удалось прочитать файл: ${error?.message || error}`, "error");
+      }
+    }
+
+    async function kpBaseUpload() {
+      if (!kpBaseData) return;
+      if (!isCloudReady()) {
+        kpBaseSay("Войдите в облако Office: база цен хранится в Supabase.", "error");
+        return;
+      }
+      const map = kpBaseCurrentMap();
+      const { records, skipped } = kpBaseBuildRecords(map);
+      localStorage.setItem(kpBaseMapKey, JSON.stringify(map));
+      kpBaseGoBtn.disabled = true;
+      const now = new Date().toISOString();
+      const url = `${cloudConfig.url}/rest/v1/sportpro_prices?on_conflict=workspace_id,akey`;
+      try {
+        for (let start = 0; start < records.length; start += 300) {
+          const chunk = records.slice(start, start + 300).map((record) => ({ ...record, workspace_id: cloudConfig.workspace, updated_at: now }));
+          kpBaseSay(`Загружаю… ${Math.min(start + 300, records.length)} из ${records.length}`);
+          await cloudRequest(url, { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(chunk) });
+        }
+        kpBaseSay(`Готово: загружено ${records.length} позиций${skipped ? `, пропущено строк: ${skipped}` : ""}.`, "ok");
+        kpBaseLoadInfo();
+      } catch (error) {
+        kpBaseSay(`Не загрузилось: ${String(error?.message || error).slice(0, 300)}`, "error");
+        kpBaseGoBtn.disabled = false;
+      }
+    }
+
+    async function kpBaseLoadInfo() {
+      if (!isCloudReady()) {
+        kpBaseInfo.textContent = "Облако не подключено: войдите в Office.";
+        return;
+      }
+      try {
+        const base = `${cloudConfig.url}/rest/v1/sportpro_prices?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}`;
+        const token = await ensureCloudSession();
+        const response = await fetch(`${base}&select=updated_at&order=updated_at.desc&limit=1`, {
+          headers: { apikey: cloudConfig.key, Authorization: `Bearer ${token}`, Prefer: "count=exact" },
+        });
+        if (!response.ok) throw new Error(response.status === 404 ? "таблица sportpro_prices ещё не создана (выполните supabase/kp-prices.sql)" : `ответ ${response.status}`);
+        const total = Number((response.headers.get("content-range") || "").split("/")[1]) || 0;
+        const rows = await response.json();
+        const last = rows[0]?.updated_at ? new Date(rows[0].updated_at).toLocaleString("ru-RU") : "";
+        kpBaseInfo.textContent = total ? `В базе ${total} позиций, последнее обновление: ${last}.` : "База пока пустая: загрузите выгрузку.";
+      } catch (error) {
+        kpBaseInfo.textContent = `Не удалось проверить базу: ${error?.message || error}`;
+      }
+    }
+
+    function kpBaseOpen() {
+      kpBaseModal.classList.remove("hidden");
+      kpBaseSay("");
+      kpBaseLoadInfo();
+    }
+
+    document.querySelector("#kpBaseBtn")?.addEventListener("click", kpBaseOpen);
+    kpBaseModal.querySelectorAll("[data-kp-base-close]").forEach((button) => button.addEventListener("click", () => kpBaseModal.classList.add("hidden")));
+    kpBaseFile.addEventListener("change", () => {
+      if (kpBaseFile.files[0]) kpBaseLoadFile(kpBaseFile.files[0]);
+    });
+    kpBaseMapEl.addEventListener("change", kpBaseRefreshPreview);
+    document.querySelector("#kpBaseWeightUnit").addEventListener("change", kpBaseRefreshPreview);
+    document.querySelector("#kpBaseDimUnit").addEventListener("change", kpBaseRefreshPreview);
+    kpBaseGoBtn.addEventListener("click", kpBaseUpload);
 
     function kpOpenPriceDialog(trigger) {
       kpPriceTrigger = trigger || document.activeElement;
