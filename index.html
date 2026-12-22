@@ -5976,13 +5976,12 @@
       <section id="proposalView" class="hidden">
         <div class="topbar">
           <div class="title">
-            <h2>Коммерческое предложение</h2>
-            <p>Форма подготовки КП с автонумерацией, логотипом компании, расчетом сумм и экспортом в Excel/PDF.</p>
+            <h2>База цен и старые КП</h2>
+            <p>Здесь загружаются цены и остатки из Битрикса. Новые КП создаются на странице «Коммерческие предложения».</p>
           </div>
           <div class="actions">
-            <button class="btn primary" id="proposalNewBtn" type="button">Создать новое КП</button>
             <button class="btn" id="kpBaseBtn" type="button" title="Загрузить выгрузку цен и остатков из Битрикса">База цен</button>
-            <a class="btn primary" href="kp/index.html" style="text-decoration:none" title="КП по образцу: цены из базы, курс, остатки, подпись и QR">КП по образцу (новое)</a>
+            <a class="btn primary" href="kp/index.html" style="text-decoration:none">Коммерческие предложения</a>
             <button class="btn proposal-editor-action hidden" id="proposalBackToListBtn" type="button">К списку</button>
             <button class="btn primary proposal-editor-action hidden" id="proposalSaveBtn" type="button">Сохранить КП</button>
             <button class="btn proposal-editor-action hidden" id="proposalExportExcelBtn" type="button">Excel</button>
@@ -5993,12 +5992,12 @@
         <section class="panel proposal-archive-panel">
           <div class="toolbar">
             <div>
-              <h3>Архив коммерческих предложений</h3>
-              <p class="sales-goal">Стартовый экран раздела: здесь хранятся все КП. Изменения сохраняются автоматически, когда вы возвращаетесь к списку. Откройте существующее КП или создайте новое.</p>
+              <h3>Старые КП</h3>
+              <p class="sales-goal">КП из прежней формы. Они хранятся только в этом браузере, их можно открыть, поправить и выгрузить.</p>
             </div>
           </div>
           <div class="proposal-archive-list" id="proposalArchiveList"></div>
-          <div class="dashboard-empty hidden" id="proposalArchiveEmpty">Сохраненных коммерческих предложений пока нет.</div>
+          <div class="dashboard-empty hidden" id="proposalArchiveEmpty">Старых КП в этом браузере нет.</div>
         </section>
 
         <div id="proposalEditor" class="hidden">
@@ -8383,6 +8382,12 @@
 
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => {
+        // Коммерческие предложения — отдельная страница; раздел здесь хранит базу цен и старые КП.
+        if (button.dataset.view === "proposal") {
+          persistNavigationState();
+          window.location.href = "kp/index.html";
+          return;
+        }
         activateMainView(button.dataset.view);
       });
     });
@@ -8479,7 +8484,6 @@
       kpApplyDiscount();
     });
     setupProposalCatalogUi();
-    document.querySelector("#proposalNewBtn").addEventListener("click", createNewProposal);
     proposalBackToListBtn.addEventListener("click", closeProposalEditor);
     document.querySelector("#proposalSaveBtn").addEventListener("click", saveCurrentProposalToArchive);
     document.querySelector("#proposalExportExcelBtn").addEventListener("click", exportProposalExcel);
@@ -9315,6 +9319,12 @@
       setInstallationMode(saved.installationMode || activeInstallationMode, { persist: false });
       setGymMode(saved.gymMode || activeDataValue("[data-gym-mode]", "gymMode", "form"), { persist: false });
       setMemoryMode(saved.memoryMode || activeMemoryMode, { persist: false });
+      const linkedView = window.location.hash.slice(1);
+      if (linkedView && views[linkedView]) {
+        saved.view = linkedView;
+        saved.scrollY = 0;
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
       activateMainView(saved.view || "ads", { persist: false });
       window.setTimeout(() => {
         const y = Math.max(0, Number(saved.scrollY) || 0);
