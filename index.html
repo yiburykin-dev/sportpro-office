@@ -12260,7 +12260,12 @@
       let variants = 0;
       byKey.forEach((list, key) => {
         const byName = new Map();
-        list.forEach((record) => byName.set(record.name.toLowerCase(), record));
+        // Две карточки с одним артикулом и названием, но разной ценой (старая и новая партия): берём ту, где больше остаток.
+        list.forEach((record) => {
+          const name = record.name.toLowerCase();
+          const prev = byName.get(name);
+          if (!prev || (record.qty ?? 0) >= (prev.qty ?? 0)) byName.set(name, record);
+        });
         if (byName.size === 1) {
           records.push([...byName.values()][0]);
           return;
