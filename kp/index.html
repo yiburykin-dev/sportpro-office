@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Коммерческие предложения · SPORTPRO</title>
+<style>
+:root{--ink:#1d2530;--mut:#6b7686;--line:#d6dce5;--acc:#1b5fb4;--bg:#eef1f5;--warn:#b45309;--ok:#1a7f4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:16px;margin:0 12px 0 0}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 12px}
+.btn:hover{background:#f4f7fb}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#174f95}
+.btn:disabled{opacity:.5;cursor:default}
+.sp{flex:1}
+.status{font-size:13px;color:var(--mut)}
+.status.ok{color:var(--ok)}.status.err{color:#c0392b}
+.params{max-width:1180px;margin:14px auto 0;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.params label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.params select,.params input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;color:var(--ink);min-width:110px}
+.find{max-width:1180px;margin:10px auto 0;position:relative}
+.find input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.found{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,30,50,.15);max-height:420px;overflow:auto;z-index:15}
+.found button{display:grid;grid-template-columns:90px 1fr auto auto;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1f5;background:#fff;padding:8px 12px}
+.found button:hover{background:#f0f6ff}
+.found small{color:var(--mut)}
+.found .none{padding:12px;color:var(--mut)}
+.sheet{max-width:1180px;margin:14px auto 40px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 30px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.head img{height:46px;max-width:60%}
+.contacts{text-align:right;font-size:13px;line-height:1.5}
+.title{font-size:20px;font-weight:700;margin:16px 0 8px}
+.meta{display:grid;gap:3px;font-size:13px;margin-bottom:12px}
+.meta b{font-weight:600}
+.meta input{border:0;border-bottom:1px dashed #aab4c2;font:inherit;width:420px;max-width:100%;padding:1px 2px;background:transparent}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid #9aa5b5;padding:4px 6px;vertical-align:middle}
+th{background:#eef2f7;text-align:center;font-weight:600}
+td.c{text-align:center}td.r{text-align:right;white-space:nowrap}
+td img.ph{width:64px;height:64px;object-fit:contain;display:block;margin:auto}
+td .ed{min-height:1.2em;outline:none;white-space:pre-wrap}
+td .ed:focus{background:#fff9e6}
+td input.n{width:64px;border:1px solid transparent;background:transparent;font:inherit;text-align:right;padding:2px}
+td input.n:hover,td input.n:focus{border-color:var(--line);background:#fff}
+td .pp{display:none}
+td input.u{width:48px;border:1px solid transparent;background:transparent;font:inherit;text-align:center}
+tr.warn td.stk{background:#fff3e0;color:var(--warn)}
+.del{border:0;background:transparent;color:#c0392b;font-size:18px;padding:0 4px}
+.auto{border:0;background:transparent;color:var(--acc);font-size:11px;padding:0;display:block}
+tr.tot td{font-weight:700;background:#f6f8fb}
+.sums{margin:10px 0;font-size:13px;display:grid;gap:2px}
+.note{margin-top:12px;font-size:12.5px;white-space:pre-wrap;min-height:2.4em;outline:none;border:1px dashed transparent}
+.note:hover,.note:focus{border-color:var(--line)}
+.foot{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-top:22px;flex-wrap:wrap}
+.sign{position:relative;min-width:320px}
+.sign .lbl{font-size:13px;margin-bottom:6px}
+.sign .who{font-weight:600;margin-top:4px;border-top:1px solid #333;padding-top:3px;display:inline-block;min-width:260px;position:relative;z-index:2}
+.sign img.sg{height:54px;position:absolute;left:10px;bottom:20px;z-index:1}
+.sign img.st{height:120px;position:absolute;left:110px;bottom:-14px;opacity:.85;z-index:0}
+.qrs{display:flex;gap:16px}
+.qr{text-align:center;font-size:11px}
+.qr svg{width:86px;height:86px;display:block;margin:0 auto 2px}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+dialog{border:0;border-radius:12px;padding:0;max-width:min(640px,94vw);width:100%;box-shadow:0 18px 60px rgba(10,20,40,.35)}
+dialog::backdrop{background:rgba(20,30,50,.5)}
+.dlg{padding:20px 22px;display:grid;gap:12px}
+.dlg h2{margin:0;font-size:18px}
+.dlg label{display:grid;gap:4px;font-size:12.5px;color:var(--mut)}
+.dlg input,.dlg select,.dlg textarea{padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;color:var(--ink)}
+.dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end}
+.list{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.list button{display:grid;grid-template-columns:70px 1fr 120px 130px;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1f5;background:#fff;padding:9px 12px}
+.list button:hover{background:#f0f6ff}
+.hint{font-size:12px;color:var(--mut)}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+  body{background:#fff}
+  .no-print,.bar,.params,.find,.del,.auto,dialog{display:none!important}
+  .sheet{border:0;border-radius:0;margin:0;padding:0;max-width:none}
+  td input.n,td input.u{border-color:transparent!important;background:transparent!important}
+  tr.warn td.stk{background:transparent;color:inherit}
+  .note{border-color:transparent}
+  tr{break-inside:avoid}
+  td .pp{display:inline}
+  td input.n[data-f=price]{display:none}
+  td a{text-decoration:none}
+  .foot{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="bar no-print">
+  <h1>Коммерческие предложения</h1>
+  <button class="btn pri" id="bNew">Новое КП</button>
+  <button class="btn" id="bArch">Архив</button>
+  <button class="btn" id="bSet">Настройки</button>
+  <span class="sp"></span>
+  <span class="status" id="status"></span>
+  <button class="btn" id="bSave">Сохранить</button>
+  <button class="btn" id="bCopy" title="Сохранить как новое КП с новым номером">Копия</button>
+  <button class="btn pri" id="bPrint">PDF / печать</button>
+</div>
+
+<div class="params no-print" id="params">
+  <label>Тип цен<select id="pType"><option value="opt">ОПТ</option><option value="opt1">ОПТ 1</option><option value="opt2">ОПТ 2</option><option value="opt3">ОПТ 3</option></select></label>
+  <label>Валюта КП<select id="pCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
+  <label>Курс, тенге за 1 $<input id="pRate" type="number" min="0" step="0.01"></label>
+  <label>Округление цены<select id="pRound"><option value="1">до 1 тенге</option><option value="100">до 100 тенге</option><option value="1000">до 1 000 тенге</option><option value="10000">до 10 000 тенге</option></select></label>
+  <span class="hint" id="pHint"></span>
+</div>
+
+<div class="find no-print">
+  <input id="q" type="search" placeholder="Добавить товар: артикул или название (например, SH-T860 или беговая дорожка)" autocomplete="off">
+  <div class="found" id="found" hidden></div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="head">
+    <img id="logo" src="../assets/logo-blue.png" alt="SPORTPRO">
+    <div class="contacts"><b>sportpro.kz</b><br>+7 705 756 3938<br>info@sportpro.kz</div>
+  </div>
+  <div class="title" id="title"></div>
+  <div class="meta">
+    <div><b>Поставщик:</b> ИП Бурыкина Ю.С. ИНН 820504450310 Г. Петропавловск, ул. Батыр Баяна, 7</div>
+    <div><b>Предложение составлено для:</b> <input id="client" placeholder="название организации"></div>
+    <div><b>Валюта КП:</b> <span id="curName"></span></div>
+  </div>
+  <table>
+    <thead><tr><th>№</th><th>Фото</th><th>Артикул</th><th>Наименование</th><th>Описание</th><th>Кол-во</th><th>Ед. изм.</th><th>Цена</th><th>Сумма</th><th>Наличие</th><th class="no-print"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="sums" id="sums"></div>
+  <div class="note" id="note" contenteditable="true"></div>
+  <div class="foot">
+    <div class="sign">
+      <div class="lbl">Коммерческое предложение составлено:</div>
+      <img class="st" id="imgStamp" alt="" hidden><img class="sg" id="imgSign" alt="" hidden>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="qrs" id="qrs"></div>
+  </div>
+</div>
+
+<dialog id="dStart"><form method="dialog" class="dlg" id="fStart">
+  <h2>Новое коммерческое предложение</h2>
+  <label>Для кого (организация)<input id="sClient" placeholder="название контрагента"></label>
+  <div class="row2">
+    <label>Тип цен<select id="sType"><option value="opt">ОПТ</option><option value="opt1">ОПТ 1</option><option value="opt2">ОПТ 2</option><option value="opt3">ОПТ 3</option></select></label>
+    <label>Валюта КП<select id="sCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
+  </div>
+  <div class="row2">
+    <label>Курс на сегодня, тенге за 1 $<input id="sRate" type="number" min="0" step="0.01" required></label>
+    <label>Округление цены<select id="sRound"><option value="1">до 1 тенге</option><option value="100">до 100 тенге</option><option value="1000">до 1 000 тенге</option><option value="10000">до 10 000 тенге</option></select></label>
+  </div>
+  <div class="btns"><button type="button" class="btn" id="sCancel">Отмена</button><button class="btn pri" value="ok">Начать</button></div>
+</form></dialog>
+
+<dialog id="dArch"><div class="dlg">
+  <h2>Архив КП</h2>
+  <input id="aQ" type="search" placeholder="Поиск по организации, номеру или менеджеру">
+  <div class="list" id="aList"></div>
+  <div class="btns"><button class="btn" id="aClose">Закрыть</button></div>
+</div></dialog>
+
+<dialog id="dSet"><form method="dialog" class="dlg" id="fSet">
+  <h2>Настройки</h2>
+  <label>Имя менеджера в КП<input id="tManager" placeholder="например, Иванов А."></label>
+  <div class="row2">
+    <label>Подпись (PNG на прозрачном фоне)<input id="tSign" type="file" accept="image/png,image/jpeg"></label>
+    <label>Печать (PNG на прозрачном фоне)<input id="tStamp" type="file" accept="image/png,image/jpeg"></label>
+  </div>
+  <div class="hint" id="tImgHint"></div>
+  <label>QR 1: сайт<input id="tQr1" placeholder="https://sportpro.kz"></label>
+  <label>QR 2: Instagram<input id="tQr2" placeholder="ссылка на Instagram SportPro"></label>
+  <label>QR 3: WhatsApp<input id="tQr3" placeholder="https://wa.me/77057563938"></label>
+  <label>Стандартный текст под таблицей<textarea id="tNote" rows="4"></textarea></label>
+  <div class="hint">Подпись, печать и имя хранятся в этом браузере и подставляются в ваши КП.</div>
+  <div class="btns"><button type="button" class="btn" id="tCancel">Отмена</button><button class="btn pri" value="ok">Сохранить</button></div>
+</form></dialog>
+
+<script src="qrcode.js"></script>
+<script>
+(()=>{
+'use strict';
+const CFG_KEY='workspace-tables.cloud.supabase',SES_KEY='workspace-tables.cloud.session',SET_KEY='kp.settings',DRAFT_KEY='kp.draft';
+const DEF={url:'https://urzfbbtmkombzsmbmusw.supabase.co',key:'sb_publishable_B8lkp9aldgRNOl2ptdSPew_xrWCtx-n',workspace:'sportpro-main'};
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- облако: общая с Office сессия ---------- */
+let cfg=Object.assign({},DEF,rd(CFG_KEY,{}));cfg.url=String(cfg.url).replace(/\/+$/,'').replace(/\/rest\/v1$/i,'');
+let ses=Object.assign({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''},rd(SES_KEY,{}));
+const saveSes=s=>{ses=s;localStorage.setItem(SES_KEY,JSON.stringify(s))};
+const fromAuth=(r,email)=>({accessToken:r.access_token||'',refreshToken:r.refresh_token||'',expiresAt:Date.now()+(Number(r.expires_in)||3600)*1000,userId:(r.user&&r.user.id)||'',email:(r.user&&r.user.email)||email||''});
+async function auth(path,body){const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error(t||r.status);return t?JSON.parse(t):null}
+let loginP=null;
+function loginUI(){return loginP||(loginP=new Promise(ok=>{
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(20,30,50,.55);display:grid;place-items:center;z-index:99999;font:14px system-ui';
+  d.innerHTML='<form style="background:#fff;padding:22px 24px;border-radius:10px;width:300px;display:grid;gap:10px"><b style="font-size:16px">Вход в SPORTPRO OFFICE</b><input name=e type=email placeholder="Email" required style="padding:8px"><input name=p type=password placeholder="Пароль" required style="padding:8px"><div class=er style="color:#c00;min-height:1em;font-size:12px"></div><button style="padding:9px;background:#1b5fb4;color:#fff;border:0;border-radius:6px;cursor:pointer">Войти</button></form>';
+  document.body.appendChild(d);const f=d.querySelector('form');
+  f.onsubmit=async ev=>{ev.preventDefault();try{const r=await auth('token?grant_type=password',{email:f.e.value.trim(),password:f.p.value});saveSes(fromAuth(r,f.e.value.trim()));d.remove();loginP=null;ok()}catch(e){f.querySelector('.er').textContent='Не удалось войти: проверьте email и пароль'}}}))}
+async function token(){
+  if(ses.accessToken&&ses.refreshToken&&ses.expiresAt&&Date.now()>ses.expiresAt-60000){
+    try{const r=await auth('token?grant_type=refresh_token',{refresh_token:ses.refreshToken});saveSes(fromAuth(r,ses.email))}catch(e){saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''})}}
+  if(!ses.accessToken)await loginUI();
+  return ses.accessToken}
+async function sb(path,opt={}){
+  for(let t=0;t<2;t++){const tk=await token();
+    const r=await fetch(cfg.url+path,Object.assign({},opt,{headers:Object.assign({apikey:cfg.key,Authorization:'Bearer '+tk,'Content-Type':'application/json'},opt.headers||{})}));
+    if(r.status===401&&t===0){saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''});continue}
+    return r}}
+const WS=()=>encodeURIComponent(cfg.workspace);
+
+/* ---------- настройки и состояние ---------- */
+const defNote='Цены на товары в данном коммерческом предложении действительны в течение 5 дней.\nНаличие и сроки поставки товара необходимо уточнять у менеджера.\nЦены с НДС с учетом поставки EXW (самовывоз) Петропавловск.';
+const St=Object.assign({manager:'',sign:'',stamp:'',qr1:'https://sportpro.kz',qr2:'',qr3:'https://wa.me/77057563938',note:defNote,rate:0,round:1000,type:'opt3',cur:'KZT'},rd(SET_KEY,{}));
+const saveSettings=()=>localStorage.setItem(SET_KEY,JSON.stringify(St));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fresh=()=>({num:0,date:today(),client:'',type:St.type,cur:St.cur,rate:St.rate,round:St.round,manager:St.manager,note:St.note,rows:[]});
+let K=Object.assign(fresh(),rd(DRAFT_KEY,{}));
+let dirty=false,saving=false;
+const say=(t,tone='')=>{const e=$('#status');e.textContent=t;e.className='status '+tone};
+
+/* ---------- ключ артикула (как в Office) ---------- */
+const LAT={А:'A',В:'B',Е:'E',Ё:'E',К:'K',М:'M',Н:'H',О:'O',Р:'P',С:'C',Т:'T',У:'Y',Х:'X'};
+const akey=v=>String(v||'').toUpperCase().replace(/[АВЕЁКМНОРСТУХ]/g,c=>LAT[c]).replace(/[\s\-_./]/g,'');
+
+/* ---------- миниатюры тренажёров из каталога планировщика ---------- */
+const thumbs=new Map();let thumbP=null;
+function loadThumbs(){return thumbP||(thumbP=Promise.all([0,1,2,3,4].map(i=>fetch('../planner/th/'+i+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})))).then(parts=>{
+  parts.forEach(p=>Object.entries(p).forEach(([a,s])=>{if(typeof s==='string'&&s.startsWith('data:image/'))thumbs.set(akey(a),s)}));render()}))}
+
+/* ---------- расчёт ---------- */
+const roundTo=(v,s)=>Math.round(v/s)*s;
+const priceUsd=r=>{const v=r.p&&r.p[K.type];return typeof v==='number'?v:null};
+function price(r){
+  if(r.manual!=null&&r.manual!=='')return Number(r.manual)||0;
+  const u=priceUsd(r);if(u==null)return 0;
+  return K.cur==='USD'?Math.round(u*100)/100:roundTo(u*(Number(K.rate)||0),Number(K.round)||1)}
+const fmt=n=>K.cur==='USD'?Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(n||0).toLocaleString('ru-RU');
+const unitName=()=>K.cur==='USD'?'USD':'тенге';
+function availText(r){
+  if(r.avail!=null&&r.avail!=='')return r.avail;
+  const s=Number(r.stock)||0,q=Number(r.qty)||0;
+  if(s>0&&q<=s)return 'в наличии';
+  if(s>0)return 'в наличии '+s+' шт., остальное под заказ';
+  return 'под заказ'}
+const lowStock=r=>(Number(r.qty)||0)>(Number(r.stock)||0)&&r.stock!=null;
+function totals(){
+  let sum=0,w=0,v=0,wMiss=0,vMiss=0;
+  K.rows.forEach(r=>{const q=Number(r.qty)||0;sum+=q*price(r);
+    if(r.weight)w+=q*r.weight;else wMiss++;
+    if(r.l&&r.w&&r.h)v+=q*r.l*r.w*r.h/1e9;else vMiss++});
+  return{sum,w,v,wMiss,vMiss}}
+const dateLong=iso=>{try{return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00')).replace(/\s*г\.?$/,'')+' г.'}catch(e){return iso}};
+
+/* ---------- отрисовка ---------- */
+function render(){
+  $('#pType').value=K.type;$('#pCur').value=K.cur;$('#pRate').value=K.rate||'';$('#pRound').value=String(K.round);
+  $('#pRate').disabled=false;$('#pRound').disabled=K.cur==='USD';
+  $('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0';
+  $('#title').textContent='Коммерческое предложение № '+(K.num||'—')+' от '+dateLong(K.date);
+  if(document.activeElement!==$('#client'))$('#client').value=K.client||'';
+  $('#curName').textContent=K.cur==='USD'?'доллары США (USD)':'тенге (KZT)';
+  const tb=$('#rows');
+  if(!K.rows.length){tb.innerHTML='<tr><td colspan="11" class="empty">Добавьте товары через поле поиска выше</td></tr>'}
+  else tb.innerHTML=K.rows.map((r,i)=>{
+    const p=price(r),ph=thumbs.get(akey(r.article)),link='https://sportpro.kz/catalog/?q='+encodeURIComponent(r.article);
+    const hasP=priceUsd(r)!=null;
+    return `<tr data-i="${i}" class="${lowStock(r)?'warn':''}">
+<td class="c">${i+1}</td>
+<td class="c">${ph?`<img class="ph" src="${ph}" alt="">`:''}</td>
+<td class="c" style="white-space:nowrap">${esc(r.article)}</td>
+<td><a href="${link}" target="_blank" rel="noopener" style="color:inherit">${esc(r.name)}</a></td>
+<td><div class="ed" contenteditable="true" data-f="desc">${esc(r.desc)}</div></td>
+<td class="c"><input class="n" data-f="qty" type="number" min="0" step="1" value="${esc(r.qty)}"></td>
+<td class="c"><input class="u" data-f="unit" value="${esc(r.unit||'шт.')}"></td>
+<td class="r"><input class="n" data-f="price" type="number" min="0" step="${K.cur==='USD'?'0.01':'1'}" value="${p}" style="width:104px"><span class="pp">${fmt(p)}</span>${hasP?'':'<span class="no-print" style="color:#c0392b;font-size:11px" title="Нет цены этого типа в базе"> нет цены</span>'}${r.manual!=null&&r.manual!==''?'<button class="auto" data-act="auto">вернуть авто</button>':''}</td>
+<td class="r" data-sum>${fmt((Number(r.qty)||0)*p)}</td>
+<td class="stk"><div class="ed" contenteditable="true" data-f="avail">${esc(availText(r))}</div>${lowStock(r)?'<div class="no-print" style="font-size:11px">на складе: '+(Number(r.stock)||0)+'</div>':''}</td>
+<td class="no-print c"><button class="del" data-act="del" title="Убрать строку">×</button></td></tr>`}).join('');
+  renderSums();renderFoot();
+}
+function renderSums(){
+  const t=totals();
+  const rows=$('#rows').querySelectorAll('tr[data-i]');rows.forEach(tr=>{const r=K.rows[tr.dataset.i];if(r)tr.querySelector('[data-sum]').textContent=fmt((Number(r.qty)||0)*price(r))});
+  const n=K.rows.length;
+  const note=(a,b)=>a?` <span class="no-print" style="color:var(--warn)">(нет данных у ${a} поз.)</span>`:'';
+  $('#sums').innerHTML=n?`<div><b>Итого:</b> ${fmt(t.sum)} ${unitName()}</div>
+<div>Всего наименований ${n} на сумму ${fmt(t.sum)} ${unitName()}</div>
+<div>Общий вес товаров в КП: ${t.w?Math.round(t.w*10)/10+' кг':''}${note(t.wMiss)}</div>
+<div>Общий объем товаров в КП: ${t.v?(Math.round(t.v*100)/100).toLocaleString('ru-RU')+' м³':''}${note(t.vMiss)}</div>`:'';
+  const nt=$('#note');if(document.activeElement!==nt)nt.textContent=K.note||'';
+}
+function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
+function renderFoot(){
+  $('#who').textContent=K.manager||St.manager||'—';
+  const s=$('#imgSign'),t=$('#imgStamp');
+  s.hidden=!St.sign;if(St.sign)s.src=St.sign;t.hidden=!St.stamp;if(St.stamp)t.src=St.stamp;
+  const items=[[St.qr1,'Наш сайт'],[St.qr2,'Instagram'],[St.qr3,'WhatsApp']].filter(x=>x[0]);
+  $('#qrs').innerHTML=items.map(([u,l])=>`<div class="qr">${qrSvg(u)}${l}</div>`).join('');
+}
+
+/* ---------- черновик и сохранение ---------- */
+let draftT=0;
+function touch(){dirty=true;clearTimeout(draftT);draftT=setTimeout(()=>localStorage.setItem(DRAFT_KEY,JSON.stringify(K)),300);say('Есть несохранённые изменения')}
+async function save(opts={}){
+  if(saving)return false;saving=true;
+  try{
+    if(!K.rows.length){say('Добавьте хотя бы один товар','err');return false}
+    const t=totals();const body=()=>({data:K,client:K.client||'',total:Math.round(t.sum*100)/100,currency:K.cur,manager:K.manager||'',updated_at:new Date().toISOString()});
+    if(K.num&&!opts.asNew){
+      const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+K.num,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body())});
+      if(!r.ok)throw new Error(await r.text());
+    }else{
+      let done=false;
+      for(let a=0;a<6&&!done;a++){
+        const g=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num&order=num.desc&limit=1');
+        if(!g.ok){const tx=await g.text();throw new Error(g.status===404?'таблица sportpro_kp не создана (выполните supabase/kp-docs.sql)':tx)}
+        const rows=await g.json();const num=(rows[0]?rows[0].num:0)+1;
+        K.date=opts.asNew?today():K.date;
+        const copy=Object.assign({},K,{num});
+        const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(),{data:copy}))});
+        if(r.status===409)continue;
+        if(!r.ok)throw new Error(await r.text());
+        K=copy;done=true}
+      if(!done)throw new Error('не удалось получить номер, повторите');
+    }
+    dirty=false;localStorage.setItem(DRAFT_KEY,JSON.stringify(K));render();say('Сохранено: КП № '+K.num,'ok');return true;
+  }catch(e){say('Не сохранилось: '+String(e.message||e).slice(0,200),'err');return false}
+  finally{saving=false}}
+
+/* ---------- поиск товара ---------- */
+let qT=0,qSeq=0;
+$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(doFind,260)});
+document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('#found').hidden=true});
+async function doFind(){
+  const raw=$('#q').value.trim(),box=$('#found');
+  if(raw.length<2){box.hidden=true;return}
+  const q=raw.replace(/[,()*%\\]/g,' ').trim();const seq=++qSeq;
+  box.hidden=false;box.innerHTML='<div class="none">Ищу…</div>';
+  const enc=encodeURIComponent('*'+q+'*');
+  const sel='akey,article,name,preview,opt,opt1,opt2,opt3,qty,weight_kg,length_mm,width_mm,height_mm';
+  const r=await sb('/rest/v1/sportpro_prices?workspace_id=eq.'+WS()+'&or=(article.ilike.'+enc+',name.ilike.'+enc+')&select='+sel+'&order=name&limit=30');
+  if(seq!==qSeq)return;
+  if(!r.ok){box.innerHTML='<div class="none">Не удалось найти: '+r.status+(r.status===404?' (нет таблицы sportpro_prices)':'')+'</div>';return}
+  const list=await r.json();window.__found=list;
+  box.innerHTML=list.length?list.map((x,i)=>{const u=x[K.type];const th=thumbs.get(akey(x.article));
+    return `<button data-i="${i}"><span>${th?`<img src="${th}" style="width:60px;height:44px;object-fit:contain">`:''}</span><span><b>${esc(x.article)}</b><br>${esc(x.name)}</span><span>${u!=null?'$ '+u:'нет цены'}</span><small>остаток: ${x.qty==null?'—':x.qty}</small></button>`}).join(''):'<div class="none">Ничего не найдено в базе цен</div>'}
+$('#found').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;
+  const x=window.__found[b.dataset.i];if(!x)return;
+  K.rows.push({akey:x.akey,article:x.article,name:x.name,desc:x.preview||'',qty:1,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,manual:null});
+  $('#found').hidden=true;$('#q').value='';touch();render();$('#q').focus()});
+
+/* ---------- события таблицы и параметров ---------- */
+$('#rows').addEventListener('input',e=>{
+  const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=K.rows[tr.dataset.i];const f=e.target.dataset.f;if(!r||!f)return;
+  const v=e.target.matches('input')?e.target.value:e.target.textContent;
+  if(f==='qty')r.qty=Math.max(0,Number(v)||0);
+  else if(f==='unit')r.unit=v;
+  else if(f==='desc')r.desc=v;
+  else if(f==='avail')r.avail=v;
+  else if(f==='price'){r.manual=v===''?null:Number(v)}
+  touch();
+  if(f==='qty'){render();const el=$('#rows').querySelector('tr[data-i="'+tr.dataset.i+'"] [data-f="qty"]');if(el){el.focus();el.setSelectionRange&&0}}
+  else renderSums()});
+$('#rows').addEventListener('change',e=>{if(e.target.dataset.f==='price')render()});
+$('#rows').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const tr=b.closest('tr[data-i]');const i=Number(tr.dataset.i);
+  if(b.dataset.act==='del'){K.rows.splice(i,1);touch();render()}
+  if(b.dataset.act==='auto'){K.rows[i].manual=null;touch();render()}});
+$('#client').addEventListener('input',e=>{K.client=e.target.value;touch()});
+$('#note').addEventListener('input',e=>{K.note=e.target.textContent;touch()});
+['pType','pCur','pRate','pRound'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  K.type=$('#pType').value;K.cur=$('#pCur').value;K.rate=Number($('#pRate').value)||0;K.round=Number($('#pRound').value)||1;
+  St.type=K.type;St.cur=K.cur;St.rate=K.rate;St.round=K.round;saveSettings();touch();
+  if(document.activeElement&&document.activeElement.id==='pRate'){renderSums();$('#rows').querySelectorAll('tr[data-i]').forEach(tr=>{const r=K.rows[tr.dataset.i];const inp=tr.querySelector('[data-f=price]');if(r&&inp&&document.activeElement!==inp)inp.value=price(r)});$('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0'}
+  else render()}));
+
+/* ---------- новое КП ---------- */
+const dStart=$('#dStart');
+function openStart(){
+  $('#sClient').value='';$('#sType').value=St.type;$('#sCur').value=St.cur;$('#sRate').value=St.rate||'';$('#sRound').value=String(St.round);
+  dStart.showModal();setTimeout(()=>$('#sClient').focus(),50)}
+$('#bNew').onclick=()=>{if(dirty&&K.rows.length&&!confirm('Текущее КП не сохранено. Начать новое?'))return;openStart()};
+$('#sCancel').onclick=()=>dStart.close();
+$('#fStart').addEventListener('submit',()=>{
+  St.type=$('#sType').value;St.cur=$('#sCur').value;St.rate=Number($('#sRate').value)||0;St.round=Number($('#sRound').value)||1;saveSettings();
+  K=fresh();K.client=$('#sClient').value.trim();dirty=false;localStorage.setItem(DRAFT_KEY,JSON.stringify(K));render();say('');$('#q').focus()});
+
+/* ---------- архив ---------- */
+const dArch=$('#dArch');let archRows=[];
+$('#bArch').onclick=async()=>{dArch.showModal();$('#aList').innerHTML='<div class="empty">Загружаю…</div>';
+  const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at&order=num.desc&limit=300');
+  if(!r.ok){$('#aList').innerHTML='<div class="empty">Не удалось загрузить: '+r.status+(r.status===404?' (нет таблицы sportpro_kp — выполните supabase/kp-docs.sql)':'')+'</div>';return}
+  archRows=await r.json();drawArch()};
+function drawArch(){const q=$('#aQ').value.trim().toLowerCase();
+  const rows=archRows.filter(x=>!q||(String(x.num)+' '+x.client+' '+x.manager).toLowerCase().includes(q));
+  $('#aList').innerHTML=rows.length?rows.map(x=>`<button data-n="${x.num}"><b>№ ${x.num}</b><span>${esc(x.client||'без названия')}</span><span>${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</span><small>${esc(x.manager||'')} · ${new Date(x.updated_at).toLocaleDateString('ru-RU')}</small></button>`).join(''):'<div class="empty">Ничего нет</div>'}
+$('#aQ').addEventListener('input',drawArch);
+$('#aClose').onclick=()=>dArch.close();
+$('#aList').addEventListener('click',async e=>{const b=e.target.closest('button[data-n]');if(!b)return;
+  if(dirty&&K.rows.length&&!confirm('Текущее КП не сохранено. Открыть другое?'))return;
+  const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+b.dataset.n+'&select=data');
+  if(!r.ok)return;const a=await r.json();if(!a[0])return;
+  K=Object.assign(fresh(),a[0].data);dirty=false;localStorage.setItem(DRAFT_KEY,JSON.stringify(K));dArch.close();render();say('Открыто КП № '+K.num)});
+
+/* ---------- настройки ---------- */
+const dSet=$('#dSet');
+const readImg=f=>new Promise((ok,no)=>{const rd=new FileReader();rd.onload=()=>ok(String(rd.result));rd.onerror=no;rd.readAsDataURL(f)});
+$('#bSet').onclick=()=>{$('#tManager').value=St.manager||'';$('#tQr1').value=St.qr1||'';$('#tQr2').value=St.qr2||'';$('#tQr3').value=St.qr3||'';$('#tNote').value=St.note||'';
+  $('#tImgHint').textContent=(St.sign?'Подпись загружена. ':'Подпись не загружена. ')+(St.stamp?'Печать загружена.':'Печать не загружена.');dSet.showModal()};
+$('#tCancel').onclick=()=>dSet.close();
+$('#fSet').addEventListener('submit',async()=>{
+  St.manager=$('#tManager').value.trim();St.qr1=$('#tQr1').value.trim();St.qr2=$('#tQr2').value.trim();St.qr3=$('#tQr3').value.trim();St.note=$('#tNote').value;
+  const s=$('#tSign').files[0],t=$('#tStamp').files[0];
+  try{if(s)St.sign=await readImg(s);if(t)St.stamp=await readImg(t)}catch(e){}
+  saveSettings();K.manager=St.manager||K.manager;if(!K.note)K.note=St.note;touch();render()});
+
+/* ---------- кнопки панели ---------- */
+$('#bSave').onclick=()=>save();
+$('#bCopy').onclick=async()=>{if(await save({asNew:true}))say('Создана копия: КП № '+K.num,'ok')};
+$('#bPrint').onclick=async()=>{
+  if(!K.rows.length){say('Добавьте хотя бы один товар','err');return}
+  if(!(Number(K.rate)>0)&&K.cur==='KZT'){say('Укажите курс','err');$('#pRate').focus();return}
+  if(dirty||!K.num){if(!await save())return}
+  document.title='КП № '+K.num+(K.client?' '+K.client:'');setTimeout(()=>window.print(),100)};
+window.addEventListener('beforeunload',e=>{if(dirty&&K.rows.length){e.preventDefault();e.returnValue=''}});
+
+if(!K.manager)K.manager=St.manager;
+render();loadThumbs();
+if(!K.rows.length&&!K.num&&!St.rate)setTimeout(openStart,300);
+})();
+</script>
+</body>
+</html>
