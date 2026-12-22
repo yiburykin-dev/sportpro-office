@@ -90,6 +90,11 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 .btn.big{padding:11px 22px;border-radius:10px;font-weight:600}
 .draft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d49a;border-radius:10px;padding:10px 14px;margin-bottom:12px}
 .draft[hidden]{display:none}.draft span{flex:1}
+.draft.plan{background:#eaf3ff;border-color:#a9cbf5}
+.opt{border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:grid;gap:10px;margin:0}
+.opt legend{font-size:12.5px;color:var(--mut)}
+.dlg .rad{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:13px;cursor:pointer}
+.rad input{margin-top:3px}.opt .sub{margin-left:24px}.opt .sub[hidden]{display:none}
 .list{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto}
 .list table{width:100%;border-collapse:collapse}
 .list th{font-size:12px;color:var(--mut);font-weight:500;text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -162,6 +167,10 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   .items th:nth-last-child(2),.items td:nth-last-child(2){border-right:1px solid #9aa5b5}
   .items tr{break-inside:avoid}
   .items img.ph{width:50px;height:50px}
+  .items [data-f=desc]{min-width:205px}
+  .tight .items img.ph{width:35px;height:35px}
+  .tight .items th,.tight .items td{padding:1px 5px}
+  .tight .meta{margin-bottom:5px}.tight .sums{margin:4px 0}
   .sums{margin:7px 0;font-size:12px;gap:0}
   .note{margin-top:6px;font-size:11.5px;min-height:0;border-color:transparent}
   .foot{margin-top:8px;break-inside:avoid}
@@ -180,9 +189,12 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   <button class="btn ed-only" id="bList" type="button">Список КП</button>
   <div class="doc"><b id="docName">Коммерческие предложения</b><span class="ed-only" id="docState"></span></div>
   <span class="sp"></span>
+  <button class="btn ed-only" id="bPlan" type="button" title="Поставить тренажёры из этого КП на план зала">В план зала</button>
   <button class="btn ed-only" id="bCopy" type="button" title="Сохранить как новое КП с новым номером">Сделать копию</button>
   <button class="btn ed-only" id="bSave" type="button" title="Ctrl+S">Сохранить</button>
+  <button class="btn ed-only" id="bXls" type="button">Excel</button>
   <button class="btn pri ed-only" id="bPrint" type="button">PDF / печать</button>
+  <a class="btn home-only" href="../index.html#proposal" style="color:inherit;text-decoration:none">База цен</a>
   <button class="btn" id="bSet" type="button">Настройки</button>
   <span class="home-only user" id="userName"></span>
   <button class="btn home-only" id="bLogout" type="button">Выйти</button>
@@ -191,6 +203,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 
 <main class="home no-print home-only">
   <div class="draft" id="draftBox" hidden><span id="draftText"></span><button class="btn pri" id="bDraft" type="button">Продолжить</button><button class="btn" id="bDraftDel" type="button">Удалить черновик</button></div>
+  <div class="draft plan" id="handBox" hidden><span id="handText"></span><button class="btn pri" id="bHand" type="button">Сформировать КП</button><button class="btn" id="bHandDel" type="button">Не нужно</button></div>
   <div class="hh"><button class="btn pri big" id="bNew" type="button">+ Новое КП</button><input id="aQ" type="search" placeholder="Найти КП: номер, организация или менеджер" autocomplete="off"></div>
   <div class="list" id="aList"></div>
 </main>
@@ -201,6 +214,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   <label>Валюта КП<select id="pCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
   <label>Курс, тенге за 1 $<input id="pRate" type="number" min="0" step="0.01"></label>
   <label>Округление цены<select id="pRound"><option value="1">до 1 тенге</option><option value="100">до 100 тенге</option><option value="1000">до 1 000 тенге</option><option value="10000">до 10 000 тенге</option></select></label>
+  <label>Скидка, %<input id="pDisc" type="number" min="0" max="100" step="0.5" placeholder="0" style="min-width:80px;width:90px"></label>
   <span class="hint" id="pHint"></span>
 </div>
 
@@ -242,7 +256,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 </div>
 
 <dialog id="dStart"><form method="dialog" class="dlg" id="fStart">
-  <h2>Новое коммерческое предложение</h2>
+  <h2 id="sTitle">Новое коммерческое предложение</h2>
   <label>Для кого (организация)<input id="sClient" placeholder="название контрагента"></label>
   <div class="row2">
     <label>Тип цен<select id="sType"><option value="opt">ОПТ</option><option value="opt1">ОПТ 1</option><option value="opt2">ОПТ 2</option><option value="opt3">ОПТ 3</option></select></label>
@@ -261,6 +275,20 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   <div class="cb"><aside class="types" id="cTypes"></aside><section class="cm"><div class="cbar" id="cBar"></div><div class="grid" id="cGrid"></div></section></div>
   <div class="cf"><span class="hint" id="cHint"></span><button class="btn pri" type="button" data-catclose>Готово</button></div>
 </dialog>
+
+<dialog id="dPlan"><form method="dialog" class="dlg" id="fPlan">
+  <h2>Тренажёры в план зала</h2>
+  <div class="hint" id="plInfo"></div>
+  <fieldset class="opt"><legend>Куда поставить</legend>
+    <label class="rad"><input type="radio" name="plMode" value="empty" checked><span><b>Пустое поле</b><br>Новый план без стен помещения клиента, тренажёры сразу стоят рядами</span></label>
+    <div class="row2 sub" data-for="empty"><label>Ширина, м<input id="plW" type="number" min="3" max="200" step="0.1" placeholder="подобрать"></label><label>Глубина, м<input id="plD" type="number" min="3" max="200" step="0.1" placeholder="подобрать"></label></div>
+    <label class="rad"><input type="radio" name="plMode" value="walls"><span><b>Стены готового проекта</b><br>Новый план с теми же стенами и помещениями, сам проект не изменится</span></label>
+    <label class="rad"><input type="radio" name="plMode" value="add"><span><b>Добавить в существующий план</b><br>К тренажёрам, которые там уже стоят</span></label>
+    <div class="sub" data-for="walls add" hidden><label>Проект<select id="plSrc"></select></label></div>
+  </fieldset>
+  <label id="plNameL">Название нового плана<input id="plName"></label>
+  <div class="btns"><button type="button" class="btn" id="plCancel">Отмена</button><button class="btn pri" id="plOk" value="ok">Открыть план</button></div>
+</form></dialog>
 
 <dialog id="dLeave"><div class="dlg">
   <h2 id="lTitle"></h2>
@@ -327,11 +355,11 @@ const St=Object.assign({manager:'',sign:'',stamp:'',qr1:'https://sportpro.kz',qr
 const IG='https://www.instagram.com/sportpro.kz/';if(!St.igSet){if(!St.qr2)St.qr2=IG;St.igSet=1}
 const saveSettings=()=>localStorage.setItem(SET_KEY,JSON.stringify(St));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fresh=()=>({num:0,date:today(),client:'',type:St.type,cur:St.cur,rate:St.rate,round:St.round,manager:St.manager,note:St.note,rows:[]});
+const fresh=()=>({num:0,date:today(),client:'',type:St.type,cur:St.cur,rate:St.rate,round:St.round,disc:0,manager:St.manager,note:St.note,rows:[]});
 let K=fresh(),dirty=false,saving=false,rev=0,ver='',editing=false;
 if(!St.manager){const pr=(rd('workspace-tables.userProfiles',{})||{})[(ses.email||'').toLowerCase()];if(pr&&(pr.displayName||pr.name))St.manager=pr.displayName||pr.name}
 let sayT=0;
-const say=(t,tone='')=>{const e=$('#status');clearTimeout(sayT);e.hidden=!t;e.textContent=t;e.className='toast no-print '+tone;if(t)sayT=setTimeout(()=>{e.hidden=true},tone==='err'?9000:3500)};
+const say=(t,tone='',ms)=>{const e=$('#status');clearTimeout(sayT);e.hidden=!t;e.textContent=t;e.className='toast no-print '+tone;if(t)sayT=setTimeout(()=>{e.hidden=true},ms||(tone==='err'?9000:3500))};
 const docTitle=()=>(K.num?'КП № '+K.num:'Новое КП')+(K.client?' · '+K.client:'');
 function docBar(){$('#docName').textContent=editing?docTitle():'Коммерческие предложения';
   const st=$('#docState');st.className='ed-only'+(dirty||!K.num?' dirty':'');st.textContent=saving?'Сохраняю…':dirty||!K.num?'Не сохранено':'Все изменения сохранены';
@@ -369,13 +397,15 @@ function totals(){
   K.rows.forEach(r=>{const q=Number(r.qty)||0;sum+=q*price(r);
     if(r.weight)w+=q*r.weight;else wMiss++;
     if(r.l&&r.w&&r.h)v+=q*r.l*r.w*r.h/1e9;else vMiss++});
-  return{sum,w,v,wMiss,vMiss}}
+  const disc=Math.min(100,Math.max(0,Number(K.disc)||0)),off=K.cur==='USD'?Math.round(sum*disc)/100:Math.round(sum*disc/100);
+  return{sum,w,v,wMiss,vMiss,disc,off,pay:Math.round((sum-off)*100)/100}}
 const dateLong=iso=>{try{return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00')).replace(/\s*г\.?$/,'')+' г.'}catch(e){return iso}};
 
 /* ---------- отрисовка ---------- */
 const titleText=()=>'Коммерческое предложение № '+(K.num||'—')+' от '+dateLong(K.date);
 function render(){
   $('#pType').value=K.type;$('#pCur').value=K.cur;$('#pRate').value=K.rate||'';$('#pRound').value=String(K.round);
+  if(document.activeElement!==$('#pDisc'))$('#pDisc').value=K.disc||'';
   $('#pRate').disabled=false;$('#pRound').disabled=K.cur==='USD';
   $('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0';
   $('#title').textContent=titleText();
@@ -404,9 +434,11 @@ function renderSums(){
   const t=totals();
   const rows=$('#rows').querySelectorAll('tr[data-i]');rows.forEach(tr=>{const r=K.rows[tr.dataset.i];if(r)tr.querySelector('[data-sum]').textContent=fmt((Number(r.qty)||0)*price(r))});
   const n=K.rows.length;
-  $('#tot').innerHTML=n?`<tr class="tot"><td colspan="8">Итого:</td><td style="white-space:nowrap">${fmt(t.sum)}</td><td></td><td class="no-print"></td></tr>`:'';
+  $('#sheet').classList.toggle('tight',n>5&&n<9);
+  const tr=(l,v)=>`<tr class="tot"><td colspan="8">${l}</td><td style="white-space:nowrap">${v}</td><td></td><td class="no-print"></td></tr>`;
+  $('#tot').innerHTML=!n?'':t.disc?tr('Сумма без скидки:',fmt(t.sum))+tr('Скидка '+fmt2(t.disc)+'%:','−'+fmt(t.off))+tr('Итого со скидкой:',fmt(t.pay)):tr('Итого:',fmt(t.sum));
   const note=(a,b)=>a?` <span class="no-print" style="color:var(--warn)">(нет данных у ${a} поз.)</span>`:'';
-  $('#sums').innerHTML=n?`<div>Всего наименований ${n} на сумму ${fmt(t.sum)} ${unitName()}</div>
+  $('#sums').innerHTML=n?`<div>Всего наименований ${n} на сумму ${fmt(t.pay)} ${unitName()}</div>
 <div>Общий вес товаров в КП: ${t.w?Math.round(t.w*10)/10+' кг':''}${note(t.wMiss)}</div>
 <div>Общий объем товаров в КП: ${t.v?(Math.round(t.v*100)/100).toLocaleString('ru-RU')+' м³':''}${note(t.vMiss)}</div>`:'';
   const nt=$('#note');if(document.activeElement!==nt)nt.textContent=K.note||'';
@@ -431,7 +463,7 @@ async function save(opts={}){
   saving=true;docBar();const my=rev;
   try{
     const now=new Date().toISOString(),t=totals();
-    const body=d=>({data:d,client:d.client||'',total:Math.round(t.sum*100)/100,currency:d.cur,manager:d.manager||'',updated_at:now});
+    const body=d=>({data:d,client:d.client||'',total:t.pay,currency:d.cur,manager:d.manager||'',updated_at:now});
     if(K.num&&!opts.asNew){
       // Сохраняем, только если КП за это время не изменил кто-то другой.
       const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+K.num+(ver?'&updated_at=eq.'+encodeURIComponent(ver):'')+'&select=num',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body(K))});
@@ -442,7 +474,7 @@ async function save(opts={}){
       for(let a=0;a<6&&!done;a++){
         const g=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num&order=num.desc&limit=1');
         if(!g.ok){const tx=await g.text();throw new Error(g.status===404?'таблица sportpro_kp не создана (выполните supabase/kp-docs.sql)':tx)}
-        const rows=await g.json(),num=(rows[0]?rows[0].num:0)+1;
+        const rows=await g.json(),num=Math.max(FIRST,(rows[0]?rows[0].num:0)+1);
         const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(Object.assign({},K,{num,date}))))});
         if(r.status===409)continue;
         if(!r.ok)throw new Error(await r.text());
@@ -456,6 +488,7 @@ async function save(opts={}){
   finally{saving=false;docBar()}}
 
 /* ---------- экраны: список КП и само КП ---------- */
+const FIRST=7; // номера до 6 заняты КП из прежней формы
 let skipPop=false;
 function openDoc(doc,v,isDirty=false){
   K=Object.assign(fresh(),doc);if(!K.manager)K.manager=St.manager;ver=v||'';dirty=isDirty;rev++;
@@ -517,10 +550,11 @@ function descOf(x){
   if(x.weight_kg)out.push('Вес: '+Number(x.weight_kg).toLocaleString('ru-RU')+' кг');
   return out.join('\n')||p}
 const rowKey=r=>r.akey||akey(r.article);
+const rowOf=(x,qty)=>({akey:x.akey,article:x.article,name:x.name,desc:descOf(x),qty,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,manual:null});
 function addItem(x){
   const same=K.rows.find(r=>rowKey(r)===x.akey);
   if(same)same.qty=(Number(same.qty)||0)+1;
-  else K.rows.push({akey:x.akey,article:x.article,name:x.name,desc:descOf(x),qty:1,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,manual:null});
+  else K.rows.push(rowOf(x,1));
   touch();render();return same?same.qty:1}
 const showPrice=x=>{const u=priceUsd({p:x});if(u==null)return null;return K.cur==='USD'?fmt(u)+' $':K.rate>0?fmt(price({p:x}))+' ₸':fmt2(u)+' $'};
 const fmt2=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
@@ -570,7 +604,7 @@ async function loadCat(){
   const tree=(c.tree||[]).map(t=>{const subs=(t.s||[]).map(u=>({n:u.n,items:[...new Set((u.a||[]).flatMap(cards))]}));return{n:t.n,subs,items:[...new Set(subs.flatMap(u=>u.items))]}});
   const all=[...made.values()].flat();
   b.all.forEach(x=>{if(!known.has(x.k)){x.kind=kindOf(x.name);x.brand=brandOf(x.name)}});
-  cat={tree,all,rest:b.all.filter(x=>!known.has(x.k))};catBase=b;return cat}
+  cat={cards,tree,all,rest:b.all.filter(x=>!known.has(x.k))};catBase=b;return cat}
 const cardMap=new Map();
 function cardHtml(x){cardMap.set(x.akey,x);
   const th=thumbs.get(x.k),pr=showPrice(x),r=K.rows.find(r=>rowKey(r)===x.akey),q=Number(x.qty)||0;
@@ -629,6 +663,7 @@ $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const tr=b.closest('tr[data-i]');const i=Number(tr.dataset.i);
   if(b.dataset.act==='del'){K.rows.splice(i,1);touch();render()}
   if(b.dataset.act==='auto'){K.rows[i].manual=null;touch();render()}});
+$('#pDisc').addEventListener('input',e=>{K.disc=Math.min(100,Math.max(0,Number(e.target.value)||0));touch();renderSums()});
 $('#client').addEventListener('input',e=>{K.client=e.target.value;touch()});
 $('#note').addEventListener('input',e=>{K.note=e.target.textContent;touch()});
 ['pType','pCur','pRate','pRound'].forEach(id=>$('#'+id).addEventListener('input',()=>{
@@ -643,16 +678,114 @@ $('#note').addEventListener('input',e=>{K.note=e.target.textContent;touch()});
 
 /* ---------- новое КП ---------- */
 const dStart=$('#dStart');
-function openStart(){
+let fromPlan=null;
+function openStart(h){
+  fromPlan=h&&h.rows?h:null;$('#sTitle').textContent=fromPlan?'КП по плану «'+fromPlan.plan+'»':'Новое коммерческое предложение';
   $('#sClient').value='';$('#sType').value=St.type;$('#sCur').value=St.cur;$('#sRate').value=St.rate||'';$('#sRound').value=String(St.round);
   dStart.showModal();setTimeout(()=>$('#sClient').focus(),50)}
 // Пока есть несохранённый черновик, другое КП не открываем: иначе черновик затрётся.
 const draftBlocks=()=>{if($('#draftBox').hidden)return false;say('Сначала продолжите или удалите несохранённый черновик','err');return true};
-$('#bNew').onclick=()=>{if(!draftBlocks())openStart()};
+$('#bNew').onclick=()=>{if(!draftBlocks())openStart(null)};
 $('#sCancel').onclick=()=>dStart.close();
 $('#fStart').addEventListener('submit',()=>{
   St.type=$('#sType').value;St.cur=$('#sCur').value;St.rate=Number($('#sRate').value)||0;St.round=Number($('#sRound').value)||1;saveSettings();
-  openDoc(Object.assign(fresh(),{client:$('#sClient').value.trim()}),'');$('#q').focus()});
+  const doc=Object.assign(fresh(),{client:$('#sClient').value.trim()});
+  if(fromPlan)buildFromPlan(doc,fromPlan);else{openDoc(doc,'');$('#q').focus()}});
+
+/* ---------- связка с планом зала (передача через localStorage 'sp-handoff') ---------- */
+const HAND='sp-handoff';
+const countOf=n=>{const a=n%100,b=n%10;return n+' '+(a>10&&a<20||b>4||!b?'тренажёров':b===1?'тренажёр':'тренажёра')};
+const getHand=()=>{const h=rd(HAND,null);return h&&h.to==='kp'&&Array.isArray(h.rows)&&h.rows.length?h:null};
+function showHand(){const h=getHand();$('#handBox').hidden=!h;if(h)$('#handText').textContent='Из плана «'+h.plan+'» переданы '+countOf(h.rows.reduce((s,r)=>s+r.qty,0));return h}
+$('#bHand').onclick=()=>{const h=getHand();if(h&&!draftBlocks())openStart(h)};
+$('#bHandDel').onclick=()=>{localStorage.removeItem(HAND);showHand()};
+async function buildFromPlan(doc,h){
+  try{
+    const [c,[,ic]]=await Promise.all([loadCat(),rawCat()]);const twins=[],lost=[];
+    const nk=v=>skey(v).replace(/[^a-zа-я0-9]/g,'');
+    h.rows.forEach(r=>{
+      if(!r.article){doc.rows.push({akey:'t:'+r.name,article:'',name:r.name,desc:'',qty:r.qty,unit:'шт.',p:{},stock:null,avail:null,manual:null});lost.push(r.name);return}
+      // Под артикулом два товара: берём с тем же названием, что в плане, иначе тот, которого больше на складе.
+      const list=c.cards(r.article).slice().sort((a,b)=>(Number(b.qty)||0)-(Number(a.qty)||0));
+      const x=list.find(x=>nk(x.name)===nk(r.name||(ic[r.article]||{}).name))||list[0];
+      if(list.length>1)twins.push(r.article);
+      doc.rows.push(rowOf(x,r.qty))});
+    openDoc(doc,'',true);keepDraft();localStorage.removeItem(HAND);showHand();
+    const msg=[];if(twins.length)msg.push('Под этими артикулами по два товара, проверьте цену: '+twins.join(', '));if(lost.length)msg.push('В плане без артикула, выберите модель: '+lost.join(', '));
+    say(msg.length?msg.join('. '):'Готово: перенесено позиций '+doc.rows.length,msg.length?'':'ok',msg.length?14000:0)
+  }catch(e){say('Не удалось собрать КП из плана: '+(e.message||e),'err')}}
+
+const dPlan=$('#dPlan');
+const planMode=()=>document.querySelector('[name=plMode]:checked').value;
+function planUi(){const m=planMode();dPlan.querySelectorAll('.sub').forEach(x=>{x.hidden=!x.dataset.for.split(' ').includes(m)});$('#plNameL').hidden=m==='add';$('#plOk').disabled=m!=='empty'&&!$('#plSrc').value}
+dPlan.addEventListener('change',planUi);
+$('#plCancel').onclick=()=>dPlan.close();
+$('#bPlan').onclick=async()=>{
+  if(!K.rows.length){say('Добавьте товары, потом переносите их в план','err');return}
+  let ic;try{[,ic]=await rawCat()}catch(e){say('Каталог планировщика не загрузился: '+e.message,'err');return}
+  const keys=new Set(Object.keys(ic).filter(k=>!k.startsWith('type:')).map(akey)),yes=K.rows.filter(r=>r.article&&keys.has(akey(r.article))&&Number(r.qty)>0),no=K.rows.filter(r=>!yes.includes(r));
+  if(!yes.length){say('В этом КП нет тренажёров из каталога планировщика, ставить на план нечего','err');return}
+  $('#plInfo').textContent='На план попадут '+countOf(yes.reduce((s,r)=>s+Math.max(1,Math.round(Number(r.qty)||1)),0))+'.'+(no.length?' Без иконки в планировщике, не попадут: '+no.map(r=>r.article||r.name).join(', ')+'.':'');
+  $('#plName').value=(K.client||'Новый зал')+(K.num?', КП № '+K.num:'');$('#plW').value='';$('#plD').value='';
+  $('#plSrc').innerHTML='<option value="">Загружаю проекты…</option>';document.querySelector('[name=plMode][value=empty]').checked=true;planUi();dPlan.showModal();
+  try{const r=await sb('/rest/v1/sportpro_floor_plans?workspace_id=eq.'+WS()+'&deleted_at=is.null&select=id,name,items:plan->items&order=updated_at.desc&limit=200');
+    if(!r.ok)throw new Error('ответ '+r.status);const a=await r.json();
+    $('#plSrc').innerHTML=a.length?a.map(p=>{const n=(p.items||[]).length;return `<option value="${esc(p.id)}">${esc(p.name||'Без названия')} (${n?countOf(n):'пока только стены'})</option>`}).join(''):'<option value="">Проектов пока нет</option>'
+  }catch(e){$('#plSrc').innerHTML='<option value="">Не удалось загрузить проекты</option>'}
+  planUi()};
+$('#fPlan').addEventListener('submit',async()=>{
+  const mode=planMode(),name=$('#plName').value.trim()||'Новый зал',planId=mode==='empty'?null:$('#plSrc').value,W=Number($('#plW').value)||0,D=Number($('#plD').value)||0;
+  const rows=K.rows.filter(r=>Number(r.qty)>0).map(r=>({article:r.article,name:r.name,qty:Number(r.qty)}));
+  if(!await askLeave())return;
+  const title=(K.num?'КП № '+K.num:'КП')+(K.client?' для «'+K.client+'»':'');
+  localStorage.setItem(HAND,JSON.stringify({to:'plan',mode,name,planId,W,D,title,rows}));
+  dirty=false;location.href='../index.html#floorPlanner'});
+
+/* ---------- Excel ---------- */
+let xlsP=null;
+const loadXls=()=>xlsP||(xlsP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='exceljs.min.js';s.onload=()=>ok(window.ExcelJS);s.onerror=()=>{xlsP=null;no(new Error('модуль Excel не загрузился'))};document.head.appendChild(s)}));
+const pic=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);ok({base64:c.toDataURL('image/png'),w:c.width,h:c.height})};i.onerror=no;i.src=src});
+function qrPng(u){const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModuleCount(),k=6,c=document.createElement('canvas');c.width=c.height=n*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n*k,n*k);x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect(b*k,a*k,k,k);return{base64:c.toDataURL('image/png'),w:n*k,h:n*k}}
+async function makeXls(){
+  const X=await loadXls();await loadThumbs();
+  const wb=new X.Workbook(),ws=wb.addWorksheet('КП № '+K.num,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.35,right:.35,top:.35,bottom:.35,header:0,footer:0}},views:[{showGridLines:false}]});
+  const wd=[5,11,14,36,40,8,8,14,15,20];wd.forEach((w,i)=>{ws.getColumn(i+1).width=w});
+  const px=wd.map(w=>Math.round(w*7+5)),line={style:'thin',color:{argb:'FF9AA5B5'}},box={top:line,left:line,bottom:line,right:line};
+  // Картинки ставим по точным смещениям (1 px = 9525 EMU): x от левого края листа, y от верха строки.
+  const put=(im,x,row,y,h)=>{let c=0;while(c<px.length-1&&x>=px[c]){x-=px[c];c++}
+    ws.addImage(wb.addImage({base64:im.base64,extension:'png'}),{tl:{nativeCol:c,nativeColOff:Math.round(x*9525),nativeRow:row-1,nativeRowOff:Math.round(y*9525)},ext:{width:Math.round(im.w*h/im.h),height:h},editAs:'oneCell'})};
+  const total=px.reduce((a,b)=>a+b,0),wide=(r,v,o={})=>{ws.mergeCells(r,1,r,10);const c=ws.getCell(r,1);c.value=v;c.alignment={horizontal:o.c?'center':'left',vertical:'middle',wrapText:true};c.font={name:'Arial',size:o.s||10,bold:!!o.b};if(o.h)ws.getRow(r).height=o.h;return c};
+  const logo=await pic('../assets/kp-logo.png');ws.getRow(1).height=34;put(logo,(total-logo.w*36/logo.h)/2,1,4,36);
+  wide(2,'sportpro.kz      +7 705 756 3938      info@sportpro.kz',{c:1});
+  wide(3,titleText(),{c:1,b:1,s:14,h:26});
+  const lab=(r,a,b)=>{wide(r,{richText:[{font:{name:'Arial',size:10,bold:true},text:a+' '},{font:{name:'Arial',size:10},text:b}]})};
+  lab(4,'Поставщик:','ИП Бурыкина Ю.С. ИНН 820504450310 Г. Петропавловск, ул. Батыр Баяна, 7');lab(5,'Предложение составлено для:',K.client||'');lab(6,'Валюта КП:',K.cur==='USD'?'доллары США (USD)':'тенге (KZT)');
+  const H=8,nf=K.cur==='USD'?'#,##0.00':'#,##0';
+  ['№','Фото','Артикул','Наименование','Описание','Кол-во','Ед. изм.','Цена','Сумма','Наличие'].forEach((t,i)=>{const c=ws.getCell(H,i+1);c.value=t;c.font={name:'Arial',size:10,bold:true};c.alignment={horizontal:'center',vertical:'middle'};c.border=box;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF2F7'}}});
+  for(let i=0;i<K.rows.length;i++){const r=K.rows[i],n=H+1+i,p=price(r),q=Number(r.qty)||0,desc=String(r.desc||'');
+    ws.getRow(n).height=Math.max(52,Math.ceil(desc.split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/42)),0))*13+6);
+    [i+1,'',r.article,r.name,desc,q,r.unit||'шт.',p,{formula:`F${n}*H${n}`,result:q*p},availText(r)].forEach((v,j)=>{const c=ws.getCell(n,j+1);c.value=v;c.font={name:'Arial',size:10};c.border=box;c.alignment={vertical:'middle',wrapText:true,horizontal:[3,4,9].includes(j)?'left':j===7||j===8?'right':'center'};if(j===7||j===8)c.numFmt=nf});
+    const th=thumbs.get(akey(r.article));if(th)try{const im=await pic(th);put(im,px[0]+11,n,4,60)}catch(e){}}
+  const a=H+1,z=H+K.rows.length,t=totals();let n=z+1;
+  const sum=(l,f,v)=>{ws.mergeCells(n,1,n,8);const x=ws.getCell(n,1),c=ws.getCell(n,9);x.value=l;c.value={formula:f,result:v};c.numFmt=nf;[x,c].forEach(k=>{k.font={name:'Arial',size:10,bold:true};k.alignment={horizontal:'right'}});c.border=box;return n++};
+  if(t.disc){const s=sum('Сумма без скидки:',`SUM(I${a}:I${z})`,t.sum),o=sum('Скидка '+fmt2(t.disc)+'%:',`-ROUND(I${s}*${t.disc}/100,${K.cur==='USD'?2:0})`,-t.off);sum('Итого со скидкой:',`I${s}+I${o}`,t.pay)}else sum('Итого:',`SUM(I${a}:I${z})`,t.sum);
+  n++;wide(n++,'Всего наименований '+K.rows.length+' на сумму '+fmt(t.pay)+' '+unitName());
+  wide(n++,'Общий вес товаров в КП: '+(t.w?fmt2(Math.round(t.w*10)/10)+' кг':''));wide(n++,'Общий объем товаров в КП: '+(t.v?fmt2(Math.round(t.v*100)/100)+' м³':''));
+  n++;String(K.note||'').split('\n').forEach(l=>wide(n++,l));
+  n++;const f=n;for(let i=0;i<6;i++)ws.getRow(f+i).height=17;
+  ws.getCell(f+3,1).value='Коммерческое предложение составлено:';ws.getCell(f+3,1).font={name:'Arial',size:10};
+  const who=ws.getCell(f+3,5);who.value=K.manager||St.manager;who.font={name:'Arial',size:10,bold:true};who.alignment={horizontal:'center'};
+  const x4=px[0]+px[1]+px[2]+px[3];if(St.sign)put(await pic(St.sign),x4-130,f,8,96);if(St.stamp)put(await pic(St.stamp),x4-55,f,2,112);
+  const qs=[[St.qr1,'Наш сайт'],[St.qr2,'Instagram'],[St.qr3,'WhatsApp']].filter(x=>x[0]);qs.forEach(([u],i)=>put(qrPng(u),total-(qs.length-i)*112,f,6,96));
+  ws.getCell(f+3,1).alignment={vertical:'middle'};
+  // Блок с подписью не должен рваться между листами: короткое КП вписываем в один лист, в длинном переносим блок целиком.
+  const h=r=>ws.getRow(r).height||15,page=640,last=f+5;let all=0;for(let r=1;r<=last;r++)all+=h(r);
+  if(all<=page*1.15){ws.pageSetup.fitToHeight=1;ws.pageSetup.printArea='A1:J'+last}
+  else{let y=0;for(let r=1;r<f;r++){y+=h(r);if(y>page)y=h(r)}if(y+6*17>page-10)ws.getRow(f-1).addPageBreak()}
+  return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+$('#bXls').onclick=async()=>{if(!await ready())return;const b=$('#bXls');b.disabled=true;b.textContent='Готовлю…';
+  try{const f=await makeXls(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=('КП '+K.num+' '+(K.client||'')).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);say('Excel скачан','ok')}
+  catch(e){say('Не удалось собрать Excel: '+(e.message||e),'err')}finally{b.disabled=false;b.textContent='Excel'}};
 
 /* ---------- список КП ---------- */
 let archRows=[];
@@ -700,13 +833,16 @@ $('#fSet').addEventListener('submit',async()=>{
 /* ---------- кнопки панели ---------- */
 $('#bSave').onclick=()=>save();
 $('#bCopy').onclick=async()=>{if(await save({asNew:true}))say('Создана копия: КП № '+K.num+'. Дальше вы работаете в ней','ok')};
-$('#bPrint').onclick=async()=>{
+// Общая проверка перед PDF и Excel: курс, цены, менеджер, сохранение.
+async function ready(){
   if(!K.rows.length){say('Добавьте хотя бы один товар','err');return}
   if(!(Number(K.rate)>0)&&K.cur==='KZT'){say('Укажите курс','err');$('#pRate').focus();return}
-  const no=K.rows.filter(r=>!(price(r)>0)).map(r=>r.article);
+  const no=K.rows.filter(r=>!(price(r)>0)).map(r=>r.article||r.name);
   if(no.length){say('Нет цены: '+no.join(', ')+'. Впишите её или уберите строку','err');return}
   if(!(K.manager||St.manager)){$('#bSet').click();$('#tManager').focus();say('Укажите имя менеджера, оно печатается в КП','err');return}
-  if(dirty||!K.num){if(!await save())return}
+  return !(dirty||!K.num)||await save()}
+$('#bPrint').onclick=async()=>{
+  if(!await ready())return;
   document.title='КП № '+K.num+(K.client?' '+K.client:'');setTimeout(()=>{window.print();docBar()},100)};
 window.addEventListener('beforeunload',e=>{if(editing&&dirty&&K.rows.length){keepDraft();e.preventDefault();e.returnValue=''}});
 
@@ -714,7 +850,8 @@ window.addEventListener('beforeunload',e=>{if(editing&&dirty&&K.rows.length){kee
   if(!ses.accessToken){await loginUI();location.reload();return}
   if(history.state&&history.state.kp)history.replaceState(null,'');
   $('#userName').textContent=St.manager||ses.email||'';
-  render();docBar();loadThumbs();loadList()})();
+  render();docBar();loadThumbs();await loadList();
+  const h=showHand();if(h&&$('#draftBox').hidden)openStart(h)})();
 })();
 </script>
 </body>

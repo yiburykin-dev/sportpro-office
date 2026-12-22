@@ -128,6 +128,7 @@ dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;ma
   <button id="bref" title="Открыть готовый проект рядом как образец: копировать из него тренажёры и зоны">📑 Образец</button>
   <span class="sep"></span>
   <button id="b3d" class="pri" title="Показать текущую расстановку в 3D: облёт и прогулка по залу">Посмотреть в 3D</button>
+  <button id="bkp" title="Собрать коммерческое предложение из тренажёров этого плана">Сформировать КП</button>
   <button id="bpng">PNG</button><button id="bsvg">SVG</button><button id="bjson">JSON</button>
   <label><button id="bimp" type="button">Импорт</button><input id="fimp" type="file" accept=".json,application/json" hidden></label>
   <span id="status">Загрузка…</span>
@@ -495,7 +496,7 @@ function draw(exp){
   if(exp){const y=B.y2+500;s+=`<text x="${B.x1}" y="${y+250}" font-size="320" font-weight="800" fill="#16181d">${esc(P.name)}</text><text x="${B.x1}" y="${y+620}" font-size="200" fill="#5d6470">Схема расстановки по типам оборудования. Пятна — резерв под крупную модель; штрих — зоны безопасности. Сетка 1 м. ${new Date().toLocaleDateString('ru-RU')} · SportPro</text>`}
   if(!exp&&ghost&&!refRender)s+=ghostSVG();
   return s}
-function fit(){if(!P)return;const B=bounds(),m=600;vb={x:B.x1-m,y:B.y1-m,w:B.x2-B.x1+2*m,h:B.y2-B.y1+2*m+400};apply()}
+function fit(){if(!P)return;const B=bounds(),m=600;for(const it of P.items){const b=body(it);B.x1=Math.min(B.x1,b.x1);B.y1=Math.min(B.y1,b.y1);B.x2=Math.max(B.x2,b.x2);B.y2=Math.max(B.y2,b.y2)}vb={x:B.x1-m,y:B.y1-m,w:B.x2-B.x1+2*m,h:B.y2-B.y1+2*m+400};apply()}
 function apply(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
 function render(){
   $('empty').hidden=!!P;if(!P){svg.innerHTML='';return}
@@ -748,6 +749,52 @@ async function give(name,data){if(!dl){status('Скачивание недост
 $('bsvg').onclick=()=>P&&give(fname('svg'),exportSVG());
 $('bjson').onclick=()=>P&&give(fname('json'),JSON.stringify(P,null,1));
 $('bpng').onclick=()=>{if(!P)return;const s=exportSVG(),img=new Image();img.onload=()=>{const W=4000,vbw=img.width||1,c=document.createElement('canvas');const B=bounds(),m=600;const w=B.x2-B.x1+2*m,h=B.y2-B.y1+2*m+1400;c.width=W;c.height=Math.round(W*h/w);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>give(fname('png'),b),'image/png')};img.onerror=()=>status('Не удалось построить PNG — скачайте SVG');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
+// ---- связка с КП: план → КП и КП → план (передача через localStorage 'sp-handoff') ----
+const HAND='sp-handoff';
+const akey=v=>String(v||'').toUpperCase().replace(/[АВЕЁКМНОРСТУХ]/g,c=>({А:'A',В:'B',Е:'E',Ё:'E',К:'K',М:'M',Н:'H',О:'O',Р:'P',С:'C',Т:'T',У:'Y',Х:'X'}[c])).replace(/[\s\-_./]/g,'');
+$('bkp').onclick=()=>{if(!P)return;if(!P.items.length){status('В плане нет тренажёров, КП собирать не из чего');return}
+  guard(()=>{const m=new Map();for(const it of P.items){const a=String(it.article||'').trim(),k=a?'a:'+akey(a):'t:'+it.type,g=m.get(k)||{article:a,name:a?((ICONS[a]||{}).name||''):nm(it),qty:0};g.qty++;m.set(k,g)}
+    localStorage.setItem(HAND,JSON.stringify({to:'kp',plan:P.name||'Без названия',rows:[...m.values()]}));
+    window.top.location.href=new URL('../kp/index.html',location.href).href})};
+/* тренажёры рядами: спиной вверх, проходы по зонам безопасности модели; возвращает высоту занятого места */
+function packRows(items,x0,y0,W){let x=x0,y=y0,row=[],bottom=y0;const cl=it=>(T[it.type]||{cl:[600,600,600,600]}).cl;let prevF=0;
+  const flush=()=>{if(!row.length)return;const b=Math.max(...row.map(i=>cl(i)[1]));y+=Math.max(prevF,b)+50;for(const i of row)i.y=Math.round((y+i.d/2)/50)*50;
+    const h=Math.max(...row.map(i=>i.d));y+=h;prevF=Math.max(...row.map(i=>cl(i)[0]));bottom=y+prevF;row=[]};
+  for(const it of items){const [,,l,r]=cl(it);let gap=row.length?Math.max(l,cl(row[row.length-1])[3])+50:l+50;
+    if(row.length&&x+gap+it.w+r>x0+W){flush();x=x0;gap=l+50}
+    it.x=Math.round((x+gap+it.w/2)/50)*50;x=it.x+it.w/2;row.push(it)}
+  flush();return bottom-y0}
+function fromKp(h){const byK={};for(const a of Object.keys(ICONS))if(!a.startsWith('type:'))byK[akey(a)]=a;
+  const items=[],skip=[],t=Date.now().toString(36);
+  for(const r of h.rows||[]){const a=byK[akey(r.article)],ic=a&&ICONS[a];if(!ic){skip.push(r.article||r.name);continue}
+    let tt={ell_center:'elliptical'}[ic.type]||ic.type;if(!T[tt])tt=TFALL[a]||'chestshoulder';
+    for(let i=0;i<Math.min(100,Math.max(1,Math.round(r.qty)||1));i++)items.push({id:'i'+t+'k'+items.length,type:tt,article:a,x:0,y:0,rot:0,w:ic.W,d:ic.D,note:''})}
+  if(!items.length){status('В КП нет тренажёров, которые есть в каталоге планировщика');return false}
+  const go=Object.keys(G),to=Object.keys(T);items.sort((a,b)=>go.indexOf(T[a.type].g)-go.indexOf(T[b.type].g)||to.indexOf(a.type)-to.indexOf(b.type)||a.article.localeCompare(b.article));
+  const src=h.planId&&projects.find(p=>p.id===h.planId),notes=['Тренажёры из '+h.title+' ('+new Date().toLocaleDateString('ru-RU')+').'];
+  if(skip.length)notes.push('Не поставлены, нет в каталоге планировщика: '+skip.join(', ')+'.');
+  if(h.mode!=='empty'&&!src){status('Выбранный проект не найден, возможно, его удалили');return false}
+  if(h.mode==='empty'){let W=h.W,D=h.D;
+    if(!(W>0&&D>0)){const s=items.reduce((n,i)=>{const c=T[i.type].cl;return n+(i.w+Math.max(c[2],c[3])+50)*(i.d+Math.max(c[0],c[1])+50)},0),wide=Math.max(...items.map(i=>i.w+T[i.type].cl[2]+T[i.type].cl[3]+100));
+      W=Math.max(8,Math.ceil(Math.max(Math.sqrt(s*1.7),wide)/1000));D=Math.max(5,Math.ceil(packRows(items,0,0,W*1000)/500)/2)}
+    const need=packRows(items,0,0,W*1000);
+    // не поместилось в заданный зал: эти тренажёры ждут под планом
+    if(need>D*1000){const out=items.filter(i=>i.y+i.d/2+T[i.type].cl[0]>D*1000);if(out.length)packRows(out,0,D*1000+1500,W*1000)}
+    const plan=blankPlan(h.name,W,D);plan.items=items;plan.notes.push(...notes);open(slug(),plan);
+  }else{const plan=JSON.parse(JSON.stringify(src.plan));
+    if(h.mode==='walls'){plan.name=h.name;plan.items=[];plan.notes=['Стены взяты из проекта «'+src.name+'».'];delete plan.underlay}
+    open(h.mode==='walls'?slug():src.id,plan);const B=bounds();let y=B.y2;for(const i of P.items)y=Math.max(y,body(i).y2);
+    packRows(items,B.x1,y+1500,B.x2-B.x1);P.items.push(...items);P.notes=(P.notes||[]).concat(notes)}
+  vb=null;touch();fit();
+  const tail=(h.mode==='empty'?'':' Они стоят под планом, перетащите их в зал.')+(skip.length?' Нет в каталоге: '+skip.join(', ')+'.':'');
+  if(h.mode==='add')status('Добавлено из КП: '+items.length+'.'+tail+' Проверьте и нажмите «Сохранить»');
+  else save(false).then(()=>{if(!dirty&&!projects.some(p=>p.id===pid)){projects.unshift({id:pid,name:P.name,plan:JSON.parse(JSON.stringify(P))});fillList()}if(!dirty)status('План создан из КП, тренажёров: '+items.length+'.'+tail)});
+  return true}
+let handBusy=false;
+async function takeKp(){if(handBusy)return true;let h=null;try{h=JSON.parse(localStorage.getItem(HAND)||'null')}catch(e){}if(!h||h.to!=='plan')return false;
+  handBusy=true;localStorage.removeItem(HAND);
+  for(let i=0;i<100&&!Object.keys(ICONS).length;i++)await new Promise(r=>setTimeout(r,100));
+  handBusy=false;return fromKp(h)}
 $('bimp').onclick=()=>$('fimp').click();
 $('fimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!(d.walls||d.wallPolys)||!d.items)throw 0;open(slug(),d);dirty=true;status('Импортировано — нажмите «Сохранить»')}catch(x){status('Это не файл проекта планировщика')}e.target.value=''};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault()}});
@@ -918,7 +965,7 @@ document.addEventListener('keydown',e=>{if(!ghost)return;if(e.key==='Escape'){e.
   if(!db){clearTimeout(to);status('Общее хранилище недоступно: работайте через импорт/экспорт JSON');return}
   db.collection('projects').orderBy('updatedAt','desc').limit(200).onSnapshot(snap=>{clearTimeout(to);
     projects=snap.docs.map(d=>{const v=d.data()||{};return{id:d.id,name:String(v.name||d.id),plan:v.plan}}).filter(p=>p.plan&&p.plan.walls);
-    if(!P&&projects.length)open(projects[0].id,projects[0].plan);else fillList();
+    if(!P)takeKp().then(ok=>{if(ok||P)return;const m=$('status').textContent;if(projects.length){open(projects[0].id,projects[0].plan);if(/КП|проект не найден/.test(m))status(m)}});else fillList();
     if(!projects.length&&!P){status('Проектов пока нет');render()}},
     e=>{clearTimeout(to);status('Хранилище недоступно: '+(e&&e.code||''))});
 })();
