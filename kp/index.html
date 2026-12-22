@@ -77,11 +77,55 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
 .list button{display:grid;grid-template-columns:70px 1fr 120px 130px;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1f5;background:#fff;padding:9px 12px}
 .list button:hover{background:#f0f6ff}
 .hint{font-size:12px;color:var(--mut)}
+
+.find{display:flex;gap:10px}
+.find .btn{white-space:nowrap;border-radius:10px;padding:10px 16px}
+.findbox{position:relative;flex:1}
+.addrow{margin:10px 0 0}
+.empty .btn{margin-top:10px}
+#dCat{max-width:1240px;width:96vw;height:92vh;overflow:hidden}
+#dCat[open]{display:flex;flex-direction:column}
+#dCat button{font:inherit}
+.ch{display:flex;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch h2{margin:0;font-size:18px;white-space:nowrap}
+.ch input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.top{padding:10px 18px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.top:empty{display:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:5px 12px}
+.tabs .chip{border-radius:7px;padding:7px 12px}
+.chip:hover{background:#f4f7fb}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip i{font-style:normal;opacity:.65;margin-left:6px}
+.cb{flex:1;min-height:0;display:grid;grid-template-columns:215px minmax(0,1fr)}
+.types{overflow:auto;border-right:1px solid var(--line);padding:10px;background:#fafbfd}
+.types button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:6px;padding:6px 8px}
+.types button:hover{background:#eef3fa}
+.types button.on{background:var(--acc);color:#fff}
+.types i{font-style:normal;opacity:.65}
+.cm{display:flex;flex-direction:column;min-height:0}
+.cbar{padding:10px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px;font-size:13px}
+.grid{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;align-content:start}
+.grid .none,.grid h4{grid-column:1/-1;color:var(--mut);margin:4px 0}
+.card{position:relative;display:grid;gap:3px;align-content:start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px;font-size:13px}
+.card:hover{border-color:var(--acc);box-shadow:0 2px 10px rgba(27,95,180,.15)}
+.card.in{border-color:var(--ok)}
+.card .im{height:140px;display:grid;place-items:center;color:#a3adba;font-size:12px;background:#fafbfd;border-radius:6px;overflow:hidden}
+.card img{max-width:100%;max-height:140px;object-fit:contain}
+.card .pr{font-weight:700;font-size:14px;margin-top:2px}
+.card .pr.no{color:#c0392b;font-weight:400;font-size:12px}
+.card small{color:var(--mut)}
+.card small.has{color:var(--ok)}
+.card .bd{position:absolute;top:8px;right:8px;background:var(--ok);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;font-style:normal}
+.cf{display:flex;gap:12px;align-items:center;padding:10px 18px;border-top:1px solid var(--line)}
+.cf .hint{flex:1}
+@media(max-width:760px){.cb{grid-template-columns:1fr}.types{display:none}}
 @page{size:A4 landscape;margin:8mm}
 @media print{
   body{background:#fff}
-  .no-print,.bar,.params,.find,.del,.auto,dialog{display:none!important}
-  .sheet{border:0;border-radius:0;margin:0;padding:0;max-width:none}
+  .no-print,.bar,.params,.find,.del,.auto,dialog,#dCat[open]{display:none!important}
+  .sheet{border:0;border-radius:0;margin:0;padding:0 2px;max-width:none}
+  th:nth-last-child(2),td:nth-last-child(2){border-right:1px solid #9aa5b5}
   td input.n,td input.u{border-color:transparent!important;background:transparent!important}
   tr.warn td.stk{background:transparent;color:inherit}
   .note{border-color:transparent}
@@ -115,8 +159,9 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
 </div>
 
 <div class="find no-print">
-  <input id="q" type="search" placeholder="Добавить товар: артикул или название (например, SH-T860 или беговая дорожка)" autocomplete="off">
-  <div class="found" id="found" hidden></div>
+  <button class="btn pri" id="bCat" type="button">+ Из каталога</button>
+  <div class="findbox"><input id="q" type="search" placeholder="Быстрый поиск по всей базе цен: артикул или название (например, SH-T860)" autocomplete="off">
+  <div class="found" id="found" hidden></div></div>
 </div>
 
 <div class="sheet" id="sheet">
@@ -134,8 +179,9 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
     <thead><tr><th>№</th><th>Фото</th><th>Артикул</th><th>Наименование</th><th>Описание</th><th>Кол-во</th><th>Ед. изм.</th><th>Цена</th><th>Сумма</th><th>Наличие</th><th class="no-print"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
+  <div class="addrow no-print"><button class="btn" type="button" data-cat>+ Добавить из каталога</button></div>
   <div class="sums" id="sums"></div>
-  <div class="note" id="note" contenteditable="true"></div>
+  <div class="note" id="note" contenteditable="plaintext-only"></div>
   <div class="foot">
     <div class="sign">
       <div class="lbl">Коммерческое предложение составлено:</div>
@@ -159,6 +205,13 @@ dialog::backdrop{background:rgba(20,30,50,.5)}
   </div>
   <div class="btns"><button type="button" class="btn" id="sCancel">Отмена</button><button class="btn pri" value="ok">Начать</button></div>
 </form></dialog>
+
+<dialog id="dCat">
+  <div class="ch"><h2>Каталог</h2><input id="cQ" type="search" placeholder="Поиск: артикул или название" autocomplete="off"><button class="btn" type="button" data-catclose aria-label="Закрыть">×</button></div>
+  <div class="top" id="cTop"></div>
+  <div class="cb"><aside class="types" id="cTypes"></aside><section class="cm"><div class="cbar" id="cBar"></div><div class="grid" id="cGrid"></div></section></div>
+  <div class="cf"><span class="hint" id="cHint"></span><button class="btn pri" type="button" data-catclose>Готово</button></div>
+</dialog>
 
 <dialog id="dArch"><div class="dlg">
   <h2>Архив КП</h2>
@@ -269,7 +322,7 @@ function render(){
   if(document.activeElement!==$('#client'))$('#client').value=K.client||'';
   $('#curName').textContent=K.cur==='USD'?'доллары США (USD)':'тенге (KZT)';
   const tb=$('#rows');
-  if(!K.rows.length){tb.innerHTML='<tr><td colspan="11" class="empty">Добавьте товары через поле поиска выше</td></tr>'}
+  if(!K.rows.length){tb.innerHTML='<tr><td colspan="11" class="empty">Пока нет ни одной позиции<br><button class="btn pri no-print" type="button" data-cat>+ Выбрать из каталога</button></td></tr>'}
   else tb.innerHTML=K.rows.map((r,i)=>{
     const p=price(r),ph=thumbs.get(akey(r.article)),link='https://sportpro.kz/catalog/?q='+encodeURIComponent(r.article);
     const hasP=priceUsd(r)!=null;
@@ -278,12 +331,12 @@ function render(){
 <td class="c">${ph?`<img class="ph" src="${ph}" alt="">`:''}</td>
 <td class="c" style="white-space:nowrap">${esc(r.article)}</td>
 <td><a href="${link}" target="_blank" rel="noopener" style="color:inherit">${esc(r.name)}</a></td>
-<td><div class="ed" contenteditable="true" data-f="desc">${esc(r.desc)}</div></td>
+<td><div class="ed" contenteditable="plaintext-only" data-f="desc">${esc(r.desc)}</div></td>
 <td class="c"><input class="n" data-f="qty" type="number" min="0" step="1" value="${esc(r.qty)}"></td>
 <td class="c"><input class="u" data-f="unit" value="${esc(r.unit||'шт.')}"></td>
 <td class="r"><input class="n" data-f="price" type="number" min="0" step="${K.cur==='USD'?'0.01':'1'}" value="${p}" style="width:104px"><span class="pp">${fmt(p)}</span>${hasP?'':'<span class="no-print" style="color:#c0392b;font-size:11px" title="Нет цены этого типа в базе"> нет цены</span>'}${r.manual!=null&&r.manual!==''?'<button class="auto" data-act="auto">вернуть авто</button>':''}</td>
 <td class="r" data-sum>${fmt((Number(r.qty)||0)*p)}</td>
-<td class="stk"><div class="ed" contenteditable="true" data-f="avail">${esc(availText(r))}</div>${lowStock(r)?'<div class="no-print" style="font-size:11px">на складе: '+(Number(r.stock)||0)+'</div>':''}</td>
+<td class="stk"><div class="ed" contenteditable="plaintext-only" data-f="avail">${esc(availText(r))}</div><div class="no-print left" style="font-size:11px"${lowStock(r)?'':' hidden'}>на складе: ${Number(r.stock)||0}</div></td>
 <td class="no-print c"><button class="del" data-act="del" title="Убрать строку">×</button></td></tr>`}).join('');
   renderSums();renderFoot();
 }
@@ -336,27 +389,117 @@ async function save(opts={}){
   }catch(e){say('Не сохранилось: '+String(e.message||e).slice(0,200),'err');return false}
   finally{saving=false}}
 
-/* ---------- поиск товара ---------- */
-let qT=0,qSeq=0;
-$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(doFind,260)});
-document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('#found').hidden=true});
+/* ---------- база цен: вся в памяти, обновляется раз в 10 минут ---------- */
+let base=null,baseAt=0,baseP=null;
+const SLK={а:'a',в:'b',е:'e',к:'k',м:'m',н:'h',о:'o',р:'p',с:'c',т:'t',у:'y',х:'x'};
+const skey=v=>String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[авекмнорстух]/g,c=>SLK[c]);
+function loadBase(){
+  if(base&&Date.now()-baseAt<600000)return Promise.resolve(base);
+  return baseP||(baseP=(async()=>{
+    const sel='akey,article,name,preview,opt,opt1,opt2,opt3,qty,weight_kg,length_mm,width_mm,height_mm',all=[];
+    for(let off=0;off<50000;){
+      const r=await sb('/rest/v1/sportpro_prices?workspace_id=eq.'+WS()+'&select='+sel+'&order=akey&limit=1000&offset='+off);
+      if(!r.ok)throw new Error(r.status===404?'нет таблицы sportpro_prices':'ответ '+r.status);
+      const part=await r.json();if(!part.length)break;all.push(...part);off+=part.length}
+    const by=new Map();
+    all.forEach(x=>{x.k=akey(x.article);x.s=skey(x.article+' '+x.name);if(!by.has(x.k))by.set(x.k,[]);by.get(x.k).push(x)});
+    base={all,by};baseAt=Date.now();return base})().finally(()=>{baseP=null}))}
+function match(list,raw){
+  const words=skey(raw.trim()).split(/\s+/).filter(Boolean),k=akey(raw);
+  const rank=x=>x.k===k?0:x.k.startsWith(k)?1:2;
+  return list.filter(x=>words.every(w=>x.s.includes(w))||(k.length>=2&&x.k.includes(k))).sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'ru'))}
+const rowKey=r=>r.akey||akey(r.article);
+function addItem(x){
+  const same=K.rows.find(r=>rowKey(r)===x.akey);
+  if(same)same.qty=(Number(same.qty)||0)+1;
+  else K.rows.push({akey:x.akey,article:x.article,name:x.name,desc:x.preview||'',qty:1,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,manual:null});
+  touch();render();return same?same.qty:1}
+const showPrice=x=>{const u=x[K.type];if(u==null)return null;return K.cur==='USD'?fmt(u)+' $':K.rate>0?fmt(price({p:x}))+' ₸':fmt2(u)+' $'};
+const fmt2=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
+
+/* ---------- строка быстрого поиска ---------- */
+let qT=0,qSeq=0,found=[];
+$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(doFind,200)});
+$('#q').addEventListener('focus',()=>{if($('#q').value.trim().length>1)doFind()});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Escape')$('#found').hidden=true;if(e.key==='Enter'&&!$('#found').hidden&&found.length===1)pickFound(0)});
+document.addEventListener('click',e=>{if(!e.target.closest('.findbox'))$('#found').hidden=true});
 async function doFind(){
-  const raw=$('#q').value.trim(),box=$('#found');
+  const raw=$('#q').value.trim(),box=$('#found'),seq=++qSeq;
   if(raw.length<2){box.hidden=true;return}
-  const q=raw.replace(/[,()*%\\]/g,' ').trim();const seq=++qSeq;
-  box.hidden=false;box.innerHTML='<div class="none">Ищу…</div>';
-  const enc=encodeURIComponent('*'+q+'*');
-  const sel='akey,article,name,preview,opt,opt1,opt2,opt3,qty,weight_kg,length_mm,width_mm,height_mm';
-  const r=await sb('/rest/v1/sportpro_prices?workspace_id=eq.'+WS()+'&or=(article.ilike.'+enc+',name.ilike.'+enc+')&select='+sel+'&order=name&limit=30');
+  box.hidden=false;if(!base)box.innerHTML='<div class="none">Загружаю базу цен…</div>';
+  let b;try{b=await loadBase()}catch(e){if(seq===qSeq)box.innerHTML='<div class="none">Не удалось загрузить базу цен: '+esc(e.message)+'</div>';return}
   if(seq!==qSeq)return;
-  if(!r.ok){box.innerHTML='<div class="none">Не удалось найти: '+r.status+(r.status===404?' (нет таблицы sportpro_prices)':'')+'</div>';return}
-  const list=await r.json();window.__found=list;
-  box.innerHTML=list.length?list.map((x,i)=>{const u=x[K.type];const th=thumbs.get(akey(x.article));
-    return `<button data-i="${i}"><span>${th?`<img src="${th}" style="width:60px;height:44px;object-fit:contain">`:''}</span><span><b>${esc(x.article)}</b><br>${esc(x.name)}</span><span>${u!=null?'$ '+u:'нет цены'}</span><small>остаток: ${x.qty==null?'—':x.qty}</small></button>`}).join(''):'<div class="none">Ничего не найдено в базе цен</div>'}
-$('#found').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;
-  const x=window.__found[b.dataset.i];if(!x)return;
-  K.rows.push({akey:x.akey,article:x.article,name:x.name,desc:x.preview||'',qty:1,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,manual:null});
-  $('#found').hidden=true;$('#q').value='';touch();render();$('#q').focus()});
+  const all=match(b.all,raw);found=all.slice(0,40);
+  box.innerHTML=found.length?found.map((x,i)=>{const th=thumbs.get(x.k),pr=showPrice(x);
+    return `<button type="button" data-i="${i}"><span>${th?`<img src="${th}" alt="" style="width:60px;height:44px;object-fit:contain">`:''}</span><span><b>${esc(x.article)}</b><br>${esc(x.name)}</span><span>${pr||'нет цены'}</span><small>остаток: ${x.qty==null?'—':x.qty}</small></button>`}).join('')+(all.length>40?`<div class="none">Показаны 40 из ${all.length}, уточните запрос</div>`:''):'<div class="none">Ничего не найдено в базе цен</div>'}
+function pickFound(i){const x=found[i];if(!x)return;addItem(x);$('#found').hidden=true;$('#q').value='';$('#q').focus()}
+$('#found').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pickFound(Number(b.dataset.i))});
+
+/* ---------- каталог с картинками (разделы те же, что в планировщике) ---------- */
+const BR=[['HYGGE','HYGGE'],['DHZ','DHZ'],['SHUA','SHUA'],['RENEGADE','ReNeGaDe'],['HOUSEFIT','HouseFit'],['OMA','OMA'],['PHOENIX','Phoenix'],['УРАЛ','Урал']],OTHER='Другие';
+const SYN={'глют машина':'глют-машина','машина смитта':'машина смита','рама для приседания':'рама для приседаний','стойка для приседания':'стойка для приседаний','беговая дорожка электронная':'беговая дорожка','скамья для жима горизонтального':'скамья для жима горизонтальная','бицепс и трицепс машина':'бицепс и трицепс','лестничный степпер':'степпер'};
+const STOP=new Set(['на','с','со','для','и','в','во','под','от','из','к']);
+function brandOf(n){const t=String(n).toUpperCase().replace(/ /g,'').replace(/Е/g,'E').replace(/А/g,'A');for(const [k,l] of BR)if(t.includes(k.replace(/А/g,'A')))return l;return OTHER}
+function kindOf(n){const lead=[];
+  for(const w of String(n).replace(/\([^)]*\)/g,' ').replace(/\s*-\s*/g,'-').split(/\s+/).filter(Boolean)){if(/[A-Za-z0-9]/.test(w)||/^урал/i.test(w))break;lead.push(w)}
+  while(lead.length&&STOP.has(lead[lead.length-1].toLowerCase()))lead.pop();
+  if(lead.length>1&&/^тренаж[её]р$/i.test(lead[0])&&lead[1].toLowerCase()!=='для')lead.shift();
+  let k=lead.join(' ').replace(/^[\s\-–—,.]+|[\s\-–—,.]+$/g,'').toLowerCase();k=SYN[k]||k;return k?k[0].toUpperCase()+k.slice(1):'Другое'}
+let cat=null,catP=null,catBase=null;const C={cat:0,sub:-1,kind:'',brand:''};
+const getJson=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('каталог: ответ '+r.status);return r.json()});
+let rawP=null;const rawCat=()=>rawP||(rawP=Promise.all([getJson('../planner/catalog.json'),getJson('../planner/icons.json')]).catch(e=>{rawP=null;throw e}));
+async function loadCat(){
+  const [[c,ic],b]=await Promise.all([rawCat(),loadBase()]);
+  if(cat&&catBase===b)return cat;
+  const known=new Set(),made=new Map();
+  const cards=a=>{const k=akey(a);if(made.has(k))return made.get(k);known.add(k);
+    const icon=ic[a]||{},nm=String(icon.name||a).replace(/\s*\(габарит[^)]*\)/gi,'').trim();
+    // Под одним артикулом в базе бывают разные товары с разной ценой (DHZ и DHZ Brown): у каждого своя карточка.
+    const list=(b.by.get(k)||[]).slice();
+    const out=list.length?list:[{akey:k,article:a,name:nm,preview:'',opt:null,opt1:null,opt2:null,opt3:null,qty:null,weight_kg:null,length_mm:null,width_mm:null,height_mm:null,k,s:skey(a+' '+nm)}];
+    out.forEach(x=>{x.kind=kindOf(nm);x.brand=brandOf(nm);if(!x.length_mm&&icon.D&&icon.W)x.size=Math.round(icon.D/10)+' × '+Math.round(icon.W/10)+' см'});
+    made.set(k,out);return out};
+  const tree=(c.tree||[]).map(t=>{const subs=(t.s||[]).map(u=>({n:u.n,items:[...new Set((u.a||[]).flatMap(cards))]}));return{n:t.n,subs,items:[...new Set(subs.flatMap(u=>u.items))]}});
+  const all=[...made.values()].flat();
+  b.all.forEach(x=>{if(!known.has(x.k)){x.kind=kindOf(x.name);x.brand=brandOf(x.name)}});
+  cat={tree,all,rest:b.all.filter(x=>!known.has(x.k))};catBase=b;return cat}
+const cardMap=new Map();
+function cardHtml(x){cardMap.set(x.akey,x);
+  const th=thumbs.get(x.k),pr=showPrice(x),r=K.rows.find(r=>rowKey(r)===x.akey),q=Number(x.qty)||0;
+  const size=x.length_mm&&x.width_mm?Math.round(x.length_mm/10)+' × '+Math.round(x.width_mm/10)+' см':x.size||'';
+  return `<button type="button" class="card${r?' in':''}" data-k="${esc(x.akey)}"><span class="im">${th?`<img src="${th}" alt="" loading="lazy">`:'нет фото'}</span><b>${esc(x.article)}</b><span>${esc(x.name)}</span>${pr?`<span class="pr">${pr}</span>`:'<span class="pr no">нет цены в базе</span>'}<small class="${q>0?'has':''}">${q>0?'на складе: '+q:'под заказ'}${size?' · '+size:''}</small><i class="bd"${r?'':' hidden'}>${r?'в КП: '+r.qty:''}</i></button>`}
+const tally=(l,f)=>l.reduce((m,x)=>m.set(x[f],(m.get(x[f])||0)+1),new Map());
+function drawCat(top=true){
+  if(!cat)return;const raw=$('#cQ').value.trim(),find=raw.length>1,t=cat.tree[C.cat]||cat.tree[0],u=C.sub>=0?t.subs[C.sub]:null;
+  const chip=(on,at,l,n)=>`<button type="button" class="chip${on?' on':''}" ${at}>${esc(l)}${n==null?'':`<i>${n}</i>`}</button>`;
+  $('#cTop').innerHTML=find?'':`<div class="chips tabs">${cat.tree.map((x,i)=>chip(i===C.cat,`data-c="${i}"`,x.n)).join('')}</div><div class="chips">${chip(!u,'data-s="-1"','Все',t.items.length)}${t.subs.map((x,i)=>chip(i===C.sub,`data-s="${i}"`,x.n,x.items.length)).join('')}</div>`;
+  const src=find?match(cat.all.concat(cat.rest),raw):(u||t).items;
+  if(C.kind&&!src.some(x=>x.kind===C.kind))C.kind='';
+  if(C.brand&&!src.some(x=>x.brand===C.brand&&(!C.kind||x.kind===C.kind)))C.brand='';
+  const byB=src.filter(x=>!C.brand||x.brand===C.brand),byK=src.filter(x=>!C.kind||x.kind===C.kind),kinds=tally(byB,'kind'),brands=tally(byK,'brand');
+  const vis=byK.filter(x=>!C.brand||x.brand===C.brand);
+  const tb=(k,l,n)=>`<button type="button" class="${C.kind===k?'on':''}" data-t="${esc(k)}"><span>${esc(l)}</span><i>${n}</i></button>`;
+  $('#cTypes').innerHTML=tb('','Все типы',byB.length)+[...kinds.keys()].sort((a,b)=>(a==='Другое')-(b==='Другое')||a.localeCompare(b,'ru')).map(k=>tb(k,k,kinds.get(k))).join('');
+  const order=[...BR.map(x=>x[1]),OTHER];
+  $('#cBar').innerHTML=`<div>${find?'Поиск «<b>'+esc(raw)+'</b>» по всей базе цен':esc(t.n)+' › <b>'+esc(u?u.n:'Все разделы')+'</b>'} — ${vis.length}</div>`+(brands.size>1?`<div class="chips">${chip(!C.brand,'data-b=""','Все',byK.length)}${[...brands.keys()].sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(b=>chip(b===C.brand,`data-b="${esc(b)}"`,b,brands.get(b))).join('')}</div>`:'');
+  const cut=vis.slice(0,400);
+  $('#cGrid').innerHTML=cut.length?cut.map(cardHtml).join('')+(vis.length>400?`<div class="none">Показаны 400 из ${vis.length}, уточните запрос</div>`:''):'<div class="none">Ничего не нашлось</div>';
+  if(top)$('#cGrid').scrollTop=0}
+const HINT='Нажмите на карточку, товар добавится в КП. Повторное нажатие прибавит количество.';
+async function openCat(){
+  const d=$('#dCat');$('#cQ').value='';C.kind='';C.brand='';$('#cHint').textContent=HINT;if(!d.open)d.showModal();$('#cQ').focus();
+  if(!cat)$('#cGrid').innerHTML='<div class="none">Загружаю каталог…</div>';
+  try{await Promise.all([loadCat(),loadThumbs()]);drawCat()}catch(e){$('#cGrid').innerHTML='<div class="none">Не удалось загрузить каталог: '+esc(e.message||e)+'</div>'}}
+document.addEventListener('click',e=>{if(e.target.closest('#bCat,[data-cat]'))openCat();if(e.target.closest('[data-catclose]'))$('#dCat').close()});
+let cT=0;$('#cQ').addEventListener('input',()=>{clearTimeout(cT);cT=setTimeout(()=>{C.kind='';C.brand='';drawCat()},200)});
+$('#dCat').addEventListener('click',e=>{
+  if(e.target===$('#dCat')){$('#dCat').close();return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.c!=null){C.cat=+d.c;C.sub=-1;C.kind='';C.brand='';drawCat()}
+  else if(d.s!=null){C.sub=+d.s;C.kind='';C.brand='';drawCat()}
+  else if(d.t!=null){C.kind=d.t;drawCat()}
+  else if(d.b!=null){C.brand=d.b;drawCat()}
+  else if(d.k!=null){const x=cardMap.get(d.k);if(!x)return;const n=addItem(x);b.classList.add('in');const bd=b.querySelector('.bd');bd.hidden=false;bd.textContent='в КП: '+n;$('#cHint').innerHTML='Добавлено: <b>'+esc(x.article)+'</b> '+esc(x.name)+', в КП '+n+' шт. Всего позиций: '+K.rows.length}});
 
 /* ---------- события таблицы и параметров ---------- */
 $('#rows').addEventListener('input',e=>{
@@ -368,8 +511,11 @@ $('#rows').addEventListener('input',e=>{
   else if(f==='avail')r.avail=v;
   else if(f==='price'){r.manual=v===''?null:Number(v)}
   touch();
-  if(f==='qty'){render();const el=$('#rows').querySelector('tr[data-i="'+tr.dataset.i+'"] [data-f="qty"]');if(el){el.focus();el.setSelectionRange&&0}}
-  else renderSums()});
+  // Строку не перерисовываем: иначе при наборе «20» поле теряет вторую цифру.
+  if(f==='qty')stockCell(tr,r);
+  renderSums()});
+function stockCell(tr,r){const low=lowStock(r);tr.classList.toggle('warn',low);
+  tr.querySelector('[data-f=avail]').textContent=availText(r);const n=tr.querySelector('.left');n.hidden=!low;n.textContent='на складе: '+(Number(r.stock)||0)}
 $('#rows').addEventListener('change',e=>{if(e.target.dataset.f==='price')render()});
 $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const tr=b.closest('tr[data-i]');const i=Number(tr.dataset.i);
@@ -378,7 +524,11 @@ $('#rows').addEventListener('click',e=>{
 $('#client').addEventListener('input',e=>{K.client=e.target.value;touch()});
 $('#note').addEventListener('input',e=>{K.note=e.target.textContent;touch()});
 ['pType','pCur','pRate','pRound'].forEach(id=>$('#'+id).addEventListener('input',()=>{
-  K.type=$('#pType').value;K.cur=$('#pCur').value;K.rate=Number($('#pRate').value)||0;K.round=Number($('#pRound').value)||1;
+  const was=K.cur;
+  K.type=$('#pType').value;K.cur=$('#pCur').value;K.rate=Number($('#pRate').value)||0;
+  // Цены, введённые вручную, переводим в новую валюту по курсу; без курса возвращаем автоматические.
+  if(was!==K.cur)K.rows.forEach(r=>{if(r.manual==null||r.manual==='')return;
+    r.manual=!(K.rate>0)?null:K.cur==='USD'?Math.round(r.manual/K.rate*100)/100:roundTo(r.manual*K.rate,Number($('#pRound').value)||1)});K.round=Number($('#pRound').value)||1;
   St.type=K.type;St.cur=K.cur;St.rate=K.rate;St.round=K.round;saveSettings();touch();
   if(document.activeElement&&document.activeElement.id==='pRate'){renderSums();$('#rows').querySelectorAll('tr[data-i]').forEach(tr=>{const r=K.rows[tr.dataset.i];const inp=tr.querySelector('[data-f=price]');if(r&&inp&&document.activeElement!==inp)inp.value=price(r)});$('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0'}
   else render()}));
