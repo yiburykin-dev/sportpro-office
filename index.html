@@ -11994,6 +11994,7 @@
       ["length", "Длина"],
       ["width", "Ширина"],
       ["height", "Высота"],
+      ["dims", "Размеры одной колонкой (Д х Ш х В)"],
     ];
     // Подсказки по заголовкам: русские названия и коды полей экспорта Битрикса (ID типов цен: ОПТ 27, ОПТ1 24, ОПТ2 25, ОПТ3 26).
     const kpBaseGuess = {
@@ -12009,6 +12010,7 @@
       length: [/cp_length/i, /длин|length/i],
       width: [/cp_width/i, /ширин|width/i],
       height: [/cp_height/i, /высот|height/i],
+      dims: [/габарит|размер/i],
     };
     let kpBaseData = null; // { headers, rows }
 
@@ -12115,6 +12117,61 @@
           }
         }
       });
+      // Колонки с кодами вида IP_PROP1234 не говорят, что в них: определяем по содержимому первых строк.
+      // В выгрузке всего каталога большинство строк без цен (другие сайты и товары), поэтому смотрим только строки с ценами.
+      const priceAt = ["opt", "opt1", "opt2", "opt3"].map((key) => (map[key] ? headers.indexOf(map[key]) : -1)).filter((at) => at >= 0);
+      const sampleRows = (priceAt.length ? kpBaseData.rows.filter((row) => priceAt.some((at) => String(row[at] ?? "").trim() !== "")) : kpBaseData.rows).slice(0, 1500);
+      const sample = (header) => {
+        const at = headers.indexOf(header);
+        return sampleRows.map((row) => String(row[at] ?? "").trim()).filter(Boolean);
+      };
+      if (!map.article) {
+        // Артикул лежит в свойстве вида IP_PROP1234: берём колонку, которая заполнена почти у всех строк с ценами и похожа на код (есть цифры, у половины и буквы).
+        let best = null;
+        headers.forEach((header) => {
+          if (used.has(header) || !/^ip_prop/i.test(header) || !sampleRows.length) return;
+          const values = sample(header);
+          const codes = values.filter((value) => /\d/.test(value) && /^[^\s].{0,39}$/.test(value));
+          const withLetters = codes.filter((value) => /[A-Za-zА-Яа-я]/.test(value)).length;
+          const fill = values.length / sampleRows.length;
+          if (fill >= 0.6 && codes.length / values.length > 0.9 && withLetters / values.length > 0.5 && (!best || fill > best.fill)) best = { header, fill };
+        });
+        if (best) {
+          map.article = best.header;
+          used.add(best.header);
+        }
+      }
+      const dimsRe = /^\d+([.,]\d+)?\s*[xх×*]\s*\d+/i;
+      if (!map.dims) {
+        const found = headers.find((header) => {
+          if (used.has(header)) return false;
+          const values = sample(header);
+          return values.length >= 5 && values.filter((value) => dimsRe.test(value)).length / values.length > 0.6;
+        });
+        if (found) {
+          map.dims = found;
+          used.add(found);
+        }
+      }
+      if (map.dims && (map.length || map.width || map.height)) {
+        // Раздельные колонки размеров заполнены лучше — они главные, иначе приоритет у общей колонки.
+        const filled = (header) => sample(header).length;
+        const separate = Math.max(...["length", "width", "height"].map((key) => (map[key] ? filled(map[key]) : 0)));
+        if (separate < filled(map.dims)) ["length", "width", "height"].forEach((key) => delete map[key]);
+      }
+      // Стандартный вес Битрикса часто пустой (0): тогда берём числовую колонку-свойство «Вес».
+      const weightFilled = map.weight ? sample(map.weight).filter((value) => kpBaseNumber(value) > 0).length : 0;
+      if (weightFilled < Math.max(5, sampleRows.length * 0.2)) {
+        const found = headers.find((header) => {
+          if (used.has(header) || !/^ip_prop/i.test(header)) return false;
+          const values = sample(header);
+          return values.length >= 5 && values.filter((value) => /^\d+([.,]\d+)?\s*(кг|kg)?$/i.test(value)).length / values.length > 0.8;
+        });
+        if (found) {
+          map.weight = found;
+          map.weightIsKg = true;
+        }
+      }
       return map;
     }
 
@@ -12135,6 +12192,28 @@
       const round = (value, digits = 3) => (value === null ? null : Math.round(value * 10 ** digits) / 10 ** digits);
       const byKey = new Map();
       let skipped = 0;
+      let nonUsd = 0;
+      // Цена принимается только в долларах: у колонки CV_PRICE_n валюта лежит в CV_CURRENCY_n. Тенге и прочее пропускаем.
+      const currencyAt = Object.fromEntries(["opt", "opt1", "opt2", "opt3"].map((key) => {
+        const header = map[key] || "";
+        const pair = header.replace(/price/i, "CURRENCY");
+        return [key, pair !== header ? kpBaseData.headers.indexOf(pair) : -1];
+      }));
+      const usdPrice = (row, key) => {
+        const value = kpBaseNumber(cell(row, key));
+        if (value === null) return null;
+        const at = currencyAt[key];
+        const currency = at >= 0 ? String(row[at] ?? "").trim().toUpperCase() : "USD";
+        if (currency && currency !== "USD") {
+          nonUsd += 1;
+          return null;
+        }
+        return value;
+      };
+      const parseDims = (value) => {
+        const numbers = String(value ?? "").replace(/см\.?|мм\.?/gi, "").split(/[xх×*]/i).map((part) => kpBaseNumber(part.replace(/[^\d.,]/g, "")));
+        return numbers.length >= 2 && numbers.slice(0, 3).every((number) => number !== null) ? numbers.slice(0, 3) : [null, null, null];
+      };
       kpBaseData.rows.forEach((row) => {
         const article = String(cell(row, "article") ?? "").trim();
         const key = kpArticleKey(article);
@@ -12147,10 +12226,10 @@
           article,
           name: kpBaseStripHtml(cell(row, "name")),
           preview: kpBaseStripHtml(cell(row, "preview")),
-          opt: kpBaseNumber(cell(row, "opt")),
-          opt1: kpBaseNumber(cell(row, "opt1")),
-          opt2: kpBaseNumber(cell(row, "opt2")),
-          opt3: kpBaseNumber(cell(row, "opt3")),
+          opt: usdPrice(row, "opt"),
+          opt1: usdPrice(row, "opt1"),
+          opt2: usdPrice(row, "opt2"),
+          opt3: usdPrice(row, "opt3"),
           qty: kpBaseNumber(cell(row, "qty")),
           weight_kg: round((kpBaseNumber(cell(row, "weight")) ?? NaN) / weightUnit) ?? null,
           length_mm: round((kpBaseNumber(cell(row, "length")) ?? NaN) * dimUnit, 1),
@@ -12160,22 +12239,47 @@
         ["weight_kg", "length_mm", "width_mm", "height_mm"].forEach((field) => {
           if (!Number.isFinite(record[field])) record[field] = null;
         });
+        if (idx.dims >= 0 && record.length_mm === null) {
+          const [length, width, height] = parseDims(cell(row, "dims"));
+          record.length_mm = length === null ? null : round(length * dimUnit, 1);
+          record.width_mm = width === null ? null : round(width * dimUnit, 1);
+          record.height_mm = height === null ? null : round(height * dimUnit, 1);
+        }
         if (record.opt === null && record.opt1 === null && record.opt2 === null && record.opt3 === null) {
           skipped += 1;
           return;
         }
-        byKey.set(key, record);
+        const list = byKey.get(key) || [];
+        list.push(record);
+        byKey.set(key, list);
       });
-      return { records: [...byKey.values()], skipped };
+      // Один артикул у разных товаров (например, DHZ и DHZ Brown с разной ценой): сохраняем каждый отдельно, ключ — артикул + название.
+      // Полные дубли (то же название) схлопываем в одну позицию.
+      const records = [];
+      let variants = 0;
+      byKey.forEach((list, key) => {
+        const byName = new Map();
+        list.forEach((record) => byName.set(record.name.toLowerCase(), record));
+        if (byName.size === 1) {
+          records.push([...byName.values()][0]);
+          return;
+        }
+        variants += byName.size;
+        byName.forEach((record, name) => records.push({ ...record, akey: `${key}~${kpArticleKey(name)}` }));
+      });
+      return { records, skipped, nonUsd, variants };
     }
 
     function kpBaseRender() {
       const headers = kpBaseData.headers;
       const map = kpBaseGuessMap(headers);
       const options = (selected) => `<option value="">— нет —</option>${headers.map((header) => `<option value="${escapeHtml(header)}"${header === selected ? " selected" : ""}>${escapeHtml(header)}</option>`).join("")}`;
+      const weightIsKg = Boolean(map.weightIsKg);
+      delete map.weightIsKg;
       kpBaseMapEl.innerHTML = kpBaseFields.map(([key, label]) => `<span>${label}</span><select data-kp-map="${key}">${options(map[key] || "")}</select>`).join("");
       const weightHeader = map.weight || "";
-      document.querySelector("#kpBaseWeightUnit").value = /cp_weight/i.test(weightHeader) ? "1000" : /кг|kg/i.test(weightHeader) ? "1" : "1000";
+      document.querySelector("#kpBaseWeightUnit").value = weightIsKg ? "1" : /cp_weight/i.test(weightHeader) ? "1000" : /кг|kg/i.test(weightHeader) ? "1" : "1000";
+      document.querySelector("#kpBaseDimUnit").value = map.dims ? "10" : "1";
       kpBaseMapBox.hidden = false;
       kpBaseRefreshPreview();
     }
@@ -12183,12 +12287,17 @@
     function kpBaseRefreshPreview() {
       if (!kpBaseData) return;
       const map = kpBaseCurrentMap();
-      const { records, skipped } = kpBaseBuildRecords(map);
+      const { records, skipped, nonUsd, variants } = kpBaseBuildRecords(map);
       const cols = [["article", "Артикул"], ["opt", "ОПТ"], ["opt1", "ОПТ1"], ["opt2", "ОПТ2"], ["opt3", "ОПТ3"], ["qty", "Остаток"], ["weight_kg", "Вес, кг"], ["length_mm", "Дл., мм"], ["width_mm", "Шир., мм"], ["height_mm", "Выс., мм"]];
       const show = (value) => (value === null || value === undefined ? "—" : escapeHtml(String(value)));
       kpBasePrev.innerHTML = `<table><thead><tr>${cols.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead><tbody>${records.slice(0, 6).map((record) => `<tr>${cols.map(([key]) => `<td>${show(record[key])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       kpBaseGoBtn.disabled = !map.article || !records.length;
-      kpBaseSay(map.article ? `Будет загружено позиций: ${records.length}. Пропущено строк (нет артикула или ни одной цены): ${skipped}.` : "Укажите колонку с артикулом.", map.article && records.length ? "" : "warn");
+      const notes = [];
+      if (skipped) notes.push(`пропущено строк без артикула или без цен: ${skipped}`);
+      if (nonUsd) notes.push(`цен не в долларах пропущено: ${nonUsd}`);
+      if (variants) notes.push(`артикулов с несколькими товарами: ${variants} (сохранены отдельно по названию)`);
+      if (!map.qty) notes.push("колонка остатка не выбрана — остаток в КП не появится");
+      kpBaseSay(map.article ? `Будет загружено позиций: ${records.length}${notes.length ? ". " + notes.join("; ") : ""}.` : "Укажите колонку с артикулом.", map.article && records.length && map.qty ? "" : "warn");
     }
 
     async function kpBaseLoadFile(file) {
