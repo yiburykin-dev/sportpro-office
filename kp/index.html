@@ -60,8 +60,9 @@ button{font:inherit;cursor:pointer}
 .mk{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;line-height:1.5;white-space:normal;background:#eceff4;color:#48525f}
 .mk.stop{background:#fdeceb;color:#b3261e}.mk.defect{background:#fff0dc;color:#96500a}
 .mx td.q button.has.aw{background:#fff3c4;color:#7a5600}.mx td.q button.has.aw:hover{background:#ffe99a}
-.mx td.wait{color:#96700a;font-weight:700}
-.tag.aw{background:#fff3c4;color:#7a5600}.tag.go{background:#dcecff;color:#174f95}
+.mx td.wait{color:var(--mut)}
+.tag.aw{background:#fff3c4;color:#7a5600}
+.mx td.q button small{display:block;font-size:10px;font-weight:500;line-height:1.1}.ofh{margin:6px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
 .flt{border:0;background:transparent;padding:0;font:inherit;text-decoration:underline;color:inherit;font-weight:700}
 .dlg input[type=checkbox]{width:16px;height:16px;margin-top:2px}
 @media print{.mk{display:none!important}}
@@ -152,7 +153,7 @@ td.num{cursor:grab}
 .rsadd{position:relative}.rsadd input{width:100%}
 .rsrows{display:grid;max-height:42vh;overflow:auto}
 .rsr{display:grid;grid-template-columns:1fr 78px 26px;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid #eef1f5;font-size:13px}
-.rsr small{color:var(--mut);display:block}.rsr small.bad{color:#b3261e}
+.rsr small{color:var(--mut);display:block}.rsr small.bad{color:#96700a}
 .rsr input{width:78px;text-align:right}
 .list.mx{max-height:calc(100vh - 215px)}
 .home.wide{max-width:none;padding:0 18px}
@@ -170,7 +171,7 @@ td.num{cursor:grab}
 .mx td.q button.has{background:#e2f4e9;color:#0f5c34;font-weight:700}
 .mx td.q button.has:hover{background:#cdebd9}
 .mx td.q button.nt::after{content:"•";color:var(--warn);margin-left:2px}
-.neg{color:#b3261e;font-weight:700}
+.neg{color:#96700a;font-weight:700}
 .list td small{display:block;color:var(--mut);white-space:normal}
 .empty .btn{margin-top:10px}
 #dCat{max-width:1240px;width:96vw;height:92vh;overflow:hidden}
@@ -381,22 +382,23 @@ td.num{cursor:grab}
   <div class="rsadd" id="rsAdd"><input id="rsQ" type="search" placeholder="Артикул или название товара" autocomplete="off"><div class="found" id="rsFound" hidden></div></div>
   <div class="rsrows" id="rsRows"></div>
   <label>Для кого<input id="rsClient" list="clList" placeholder="начните вводить или выберите из базы" autocomplete="off"></label>
-  <label>Примечание<input id="rsNote" placeholder="например, ждём предоплату до пятницы"></label>
-  <label class="rad"><input type="checkbox" id="rsAw"><span><b>Ждёт поступления</b><br>Товара ещё нет, резерв под будущую поставку</span></label>
+  <div class="row2"><label>Где товар<select id="rsSt"><option value="">Со склада</option><option>Заказан</option><option>На заводе</option><option>В пути</option><option>Ждёт поступления</option></select></label><label>Примечание<input id="rsNote" placeholder="например, контейнер 15 января"></label></div>
   <div class="btns"><button type="button" class="btn" id="rsCancel">Отмена</button><button type="button" class="btn pri" id="rsOk">Поставить в резерв</button></div>
 </form></dialog>
 
 <dialog id="dOff"><form method="dialog" class="dlg" id="fOff">
-  <h2>Снять резерв</h2>
+  <h2>Резерв</h2>
   <div id="ofInfo"></div>
+  <div class="row2"><label>Где товар<select id="ofSt"><option value="">Со склада</option><option>Заказан</option><option>На заводе</option><option>В пути</option><option>Ждёт поступления</option></select></label><label>Примечание<input id="ofTx" placeholder="например, контейнер 15 января"></label></div>
+  <button type="button" class="btn" id="ofSave" style="justify-self:start">Сохранить пометку</button>
+  <h3 class="ofh">Снять резерв</h3>
   <label id="ofQtyL">Сколько снять, шт.<input id="ofQty" type="number" min="1" step="1"></label>
   <label>Причина<input id="ofNote" placeholder="например, отгружено" list="ofWhy"><datalist id="ofWhy"><option value="Отгружено"><option value="Клиент отказался"><option value="Передано другому клиенту"></datalist></label>
-  <button type="button" class="btn" id="ofAw" style="justify-self:start"></button>
-  <div class="btns"><button type="button" class="btn" id="ofCancel">Отмена</button><button type="button" class="btn pri" id="ofOk">Снять</button></div>
+  <div class="btns"><button type="button" class="btn" id="ofCancel">Закрыть</button><button type="button" class="btn pri" id="ofOk">Снять резерв</button></div>
 </form></dialog>
 
 <datalist id="clList"></datalist>
-<dialog id="dCl"><form method="dialog" class="dlg" id="fCl">
+<dialog id="dCl"><form method="dialog" class="dlg" id="fCe">
   <h2 id="ceTitle">Новый клиент</h2>
   <label>Название<input id="ceName" placeholder="ТОО, ИП или короткое имя" autocomplete="off"></label>
   <div class="row2"><label>Контактное лицо<input id="ceContact" autocomplete="off"></label><label>Телефон<input id="cePhone" type="tel" autocomplete="off"></label></div>
@@ -532,9 +534,13 @@ const unitName=()=>K.cur==='USD'?'USD':'тенге';
 /* Резервы: по каждому товару — сколько занято другими. Свой резерв этого КП наличие не уменьшает. */
 let RES=[],resOk=false,resBy=new Map();
 const resOf=(k,skip)=>(resBy.get(k)||[]).filter(x=>!skip||x.kp_num!==skip);
+// «Где товар» хранится первым словом примечания: «В пути. контейнер 15 января».
+const STG=/^(Заказан|На заводе|В пути|Ждёт поступления)(?:\. |$)/;
+const splitN=x=>{const n=x.note||'',m=n.match(STG);return m?{s:m[1],t:n.slice(m[0].length)}:{s:x.awaiting?'Ждёт поступления':'',t:n}};
+const joinN=(s,t)=>[s,t.trim()].filter(Boolean).join('. '),stg=x=>splitN(x).s;
 const heldOf=(k,skip)=>resOf(k,skip).reduce((a,x)=>a+Number(x.qty),0);
 const freeOf=r=>Math.max(0,(Number(r.stock)||0)-heldOf(rowKey(r),K.num));
-const whoHeld=(k,skip)=>resOf(k,skip).map(x=>x.qty+' шт. '+(x.client?'для «'+x.client+'»':x.kp_num?'КП № '+x.kp_num:'')+(x.created_by?' ('+x.created_by+')':'')).join('; ');
+const whoHeld=(k,skip)=>resOf(k,skip).map(x=>x.qty+' шт. '+(x.client?'для «'+x.client+'»':x.kp_num?'КП № '+x.kp_num:'')+(stg(x)?', '+stg(x).toLowerCase():'')+(x.created_by?' ('+x.created_by+')':'')).join('; ');
 function availText(r){
   if(r.avail!=null&&(r.avail!==''||r.own))return r.avail;
   if(r.own)return '';
@@ -890,10 +896,10 @@ async function openRes(kp,preset,client){
   if(!await loadRes()){say('Резервы недоступны: '+NO_RES,'err');return}
   rsKp=kp?K.num:null;RS=[];$('#rsAdd').hidden=!!kp;$('#rsQ').value='';$('#rsFound').hidden=true;
   $('#rsTitle').textContent=kp?'Поставить в резерв по КП № '+K.num:'Поставить в резерв';
-  $('#rsClient').value=kp?K.client||'':client||'';if(preset)RS.push(preset);$('#rsNote').value='';$('#rsAw').checked=false;
+  $('#rsClient').value=kp?K.client||'':client||'';if(preset)RS.push(preset);$('#rsNote').value='';$('#rsSt').value='';
   if(kp)K.rows.filter(r=>!r.own&&!rowKey(r).startsWith('t:')).forEach(r=>{const k=rowKey(r),mine=RES.filter(x=>x.kp_num===K.num&&x.akey===k).reduce((a,x)=>a+Number(x.qty),0),st=Number(r.stock)||0;
-    // По умолчанию предлагаем столько, сколько ещё не поставлено по этому КП и реально свободно.
-    RS.push({akey:k,article:r.article,name:r.name,stock:st,qty:Math.max(0,Math.min((Number(r.qty)||0)-mine,st-heldOf(k)))})});
+    // Предлагаем всё, что ещё не поставлено по этому КП: резерв бывает и под поставку, минус допустим.
+    RS.push({akey:k,article:r.article,name:r.name,stock:st,qty:Math.max(0,(Number(r.qty)||0)-mine)})});
   rsDraw();$('#dRes').showModal()}
 $('#rsRows').addEventListener('input',e=>{const x=RS[e.target.dataset.i];if(!x)return;x.qty=Math.max(0,Math.floor(Number(e.target.value)||0));
   e.target.closest('.rsr').querySelector('small').classList.toggle('bad',x.qty>Math.max(0,x.stock-heldOf(x.akey)))});
@@ -913,12 +919,10 @@ $('#rsOk').onclick=async()=>{
   try{
     // Перед записью перечитываем резервы: их мог только что поставить другой менеджер.
     if(!await loadRes())throw new Error(NO_RES);
-    const over=a.filter(x=>x.qty>Math.max(0,x.stock-heldOf(x.akey)));rsDraw();
-    const aw=$('#rsAw').checked;
-    if(over.length&&!aw&&!confirm('Больше, чем свободно на складе: '+over.map(x=>x.article||x.name).join(', ')+'.\n\nЕсли это под будущую поставку, нажмите «Отмена» и отметьте «Ждёт поступления». Поставить как есть?'))return;
-    const now=new Date().toISOString(),by=me(),client=await useCl($('#rsClient').value),note=$('#rsNote').value.trim();
+    rsDraw();
+    const now=new Date().toISOString(),by=me(),client=await useCl($('#rsClient').value),note=joinN($('#rsSt').value,$('#rsNote').value);
     if(client===null)return;
-    const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(a.map(x=>Object.assign({workspace_id:cfg.workspace,akey:x.akey,article:x.article,name:x.name,qty:x.qty,client,kp_num:rsKp,note,created_by:by,created_at:now},aw?{awaiting:true}:{})))});
+    const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(a.map(x=>({workspace_id:cfg.workspace,akey:x.akey,article:x.article,name:x.name,qty:x.qty,client,kp_num:rsKp,note,created_by:by,created_at:now})))});
     if(!r.ok)throw new Error('ответ '+r.status);
     $('#dRes').close();await afterRes();say('Поставлено в резерв, позиций: '+a.length,'ok')
   }catch(e){say('Не удалось поставить в резерв: '+(e.message||e),'err')}finally{b.disabled=false}};
@@ -931,10 +935,15 @@ $('#bResNew').onclick=()=>openRes(false);
 // Снятие: запись не удаляется, а уходит в историю с именем, датой и причиной.
 let OF=[];
 function openOff(a){OF=a;const one=a.length===1;$('#ofInfo').innerHTML=a.map(x=>`<div><b>${esc(x.article)}</b> ${esc(x.name)} — ${x.qty} шт.</div>`).join('')+(a.some(x=>x.created_by&&x.created_by!==me())?`<div class="hint" style="margin-top:6px">Резерв ставил другой менеджер: ${esc([...new Set(a.map(x=>x.created_by))].join(', '))}</div>`:'');
-  $('#ofQtyL').hidden=!one||Number(a[0].qty)<=1;$('#ofQty').value=one?a[0].qty:'';$('#ofQty').max=one?a[0].qty:'';$('#ofNote').value='';$('#ofAw').textContent=a.every(x=>x.awaiting)?'Убрать отметку «ждёт поступления»':'Не снимать, а отметить «ждёт поступления»';$('#dOff').showModal()}
-$('#ofAw').onclick=async()=>{const v=!OF.every(x=>x.awaiting),b=$('#ofAw');b.disabled=true;
-  try{for(const x of OF){const r=await sb(RP+WS()+'&id=eq.'+x.id+'&status=eq.active',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({awaiting:v})});if(!r.ok)throw new Error(r.status===400?'выполните supabase/kp-marks.sql':'ответ '+r.status)}
-    $('#dOff').close();await afterRes();say(v?'Отмечено: ждёт поступления':'Отметка снята','ok')}catch(e){say('Не удалось отметить: '+(e.message||e),'err')}finally{b.disabled=false}};
+  $('#ofQtyL').hidden=!one||Number(a[0].qty)<=1;$('#ofQty').value=one?a[0].qty:'';$('#ofQty').max=one?a[0].qty:'';$('#ofNote').value='';
+  // Несколько резервов с разными пометками: пока не выбрано новое, ничего не меняем.
+  const n=a.map(splitN),same=n.every(z=>z.s===n[0].s&&z.t===n[0].t),st=$('#ofSt');st.querySelector('[data-mix]')?.remove();
+  if(!same)st.insertAdjacentHTML('afterbegin','<option value="?" data-mix>Разные пометки</option>');
+  st.value=same?n[0].s:'?';$('#ofTx').value=same?n[0].t:'';$('#dOff').showModal()}
+$('#ofSave').onclick=async()=>{const v=$('#ofSt').value,b=$('#ofSave');if(v==='?'){say('Выберите, где товар','err');return}
+  const note=joinN(v,$('#ofTx').value);b.disabled=true;let gone=0;
+  try{for(const x of OF){const r=await sb(RP+WS()+'&id=eq.'+x.id+'&status=eq.active&select=id',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(x.awaiting?{note,awaiting:false}:{note})});if(!r.ok)throw new Error('ответ '+r.status);if(!(await r.json()).length)gone++}
+    $('#dOff').close();await afterRes();say(gone?'Резерв уже снял другой менеджер, список обновлён':'Пометка сохранена',gone?'err':'ok')}catch(e){say('Не удалось сохранить: '+(e.message||e),'err')}finally{b.disabled=false}};
 $('#ofCancel').onclick=()=>$('#dOff').close();
 $('#ofOk').onclick=async()=>{
   const b=$('#ofOk'),now=new Date().toISOString(),by=me(),why=$('#ofNote').value.trim(),one=OF.length===1,full=Number(OF[0].qty),q=one&&!$('#ofQtyL').hidden?Number($('#ofQty').value):full;
@@ -987,15 +996,15 @@ async function drawRes(){
   const hist=false,src=hist?HIST:RES;let rows=src.filter(x=>!q||[x.article,x.name,x.client,x.created_by,x.released_by,x.note,x.release_note,x.kp_num?'№ '+x.kp_num:''].join(' ').toLowerCase().includes(q)||akey(x.article).includes(akey(q)||'\0'));
   const st=x=>{const f=baseOf(x);return f?Number(f.qty)||0:null};
   const mx=rMode==='matrix';$('.home').classList.toggle('wide',mx);box.classList.toggle('mx',mx);
-  // Нехватка: красная, если её не объясняют резервы «ждёт поступления», иначе жёлтая.
-  const gap=k=>{const v=st({akey:k});if(v==null)return '';const g=heldOf(k)-v;if(g<=0)return '';return g>(resBy.get(k)||[]).filter(x=>x.awaiting).reduce((a,x)=>a+Number(x.qty),0)?'neg':'wait'};
-  const red=[...resBy.keys()].filter(k=>gap(k)==='neg').length,yel=[...resBy.keys()].filter(k=>gap(k)==='wait').length;
+  // Минус допустим: резерв бывает под поставку. Выделяем только тот, что не объяснён пометкой «где товар».
+  const gap=k=>{const v=st({akey:k});if(v==null)return '';const g=heldOf(k)-v;if(g<=0)return '';return g>(resBy.get(k)||[]).filter(stg).reduce((a,x)=>a+Number(x.qty),0)?'neg':'wait'};
+  const red=[...resBy.keys()].filter(k=>gap(k)==='neg').length,stN=['Заказан','На заводе','В пути','Ждёт поступления'].map(z=>[z,RES.filter(x=>stg(x)===z).reduce((a,x)=>a+Number(x.qty),0)]).filter(z=>z[1]);
   rows=rows.filter(fltOk);
-  if(rGap&&!(rGap==='neg'?red:yel))rGap='';if(rGap)rows=rows.filter(x=>gap(x.akey)===rGap);
+  if(rGap&&!(rGap==='neg'?red:stN.some(z=>z[0]===rGap)))rGap='';if(rGap)rows=rows.filter(x=>rGap==='neg'?gap(x.akey)==='neg':stg(x)===rGap);
   let head='';
   if(fCl||fIt){const a=RES.filter(fltOk),n=a.reduce((t,x)=>t+Number(x.qty),0),z=fIt&&a[0],v=z?st(z):null;
     head='<div class="sumb">'+(fCl?'<b>'+esc(fCl)+'</b>: в резерве '+n+' шт.'+(fIt?' этого тренажёра':', позиций: '+new Set(a.map(itKey)).size)+'. ':'')+(z?'<b>'+esc(z.article)+'</b> '+esc(z.name)+': '+(v==null?'':'на складе '+v+', ')+'всего в резерве '+heldOf(z.akey)+(v==null?'':', свободно '+(v-heldOf(z.akey)))+(fCl?'':', клиентов: '+new Set(a.map(x=>x.client)).size)+'.':'')+'</div>'}
-  $('#rSum').innerHTML=head+'В резерве '+RES.reduce((a,x)=>a+Number(x.qty),0)+' шт., записей: '+RES.length+'.'+(red?` <button type="button" class="flt neg" data-gap="neg">Больше, чем есть на складе: ${red} поз.</button>`:'')+(yel?` <button type="button" class="flt" data-gap="wait" style="color:#96700a">Ждут поступления: ${yel} поз.</button>`:'')+(rGap?' <button type="button" class="flt" data-gap="">Показать все</button>':'')+(mx?' Нажмите на число, чтобы снять резерв или отметить «ждёт поступления», на пустую ячейку, чтобы поставить. Точка означает примечание.':'');
+  $('#rSum').innerHTML=head+'В резерве '+RES.reduce((a,x)=>a+Number(x.qty),0)+' шт., записей: '+RES.length+'.'+stN.map(([z,n])=>` <button type="button" class="flt" data-gap="${z}">${z}: ${n} шт.</button>`).join('')+(red?` <button type="button" class="flt neg" data-gap="neg">Минус без пометки: ${red} поз.</button>`:'')+(rGap?' <button type="button" class="flt" data-gap="">Показать все</button>':'')+(mx?' Нажмите на число, чтобы сделать пометку или снять резерв, на пустую ячейку, чтобы поставить. Точка означает примечание.':'');
   if(mx&&rows.length){
     // Вид как в прежней таблице Excel: тренажёры по строкам, клиенты по столбцам.
     const cl=[...new Set(rows.map(x=>x.client))].sort((a,b)=>a.localeCompare(b,'ru')),g=new Map();
@@ -1003,9 +1012,9 @@ async function drawRes(){
     const list=[...g.values()].sort((a,b)=>a[0].article.localeCompare(b[0].article,'ru',{numeric:true}));mxRows=list;mxCl=cl;
     box.innerHTML='<table><thead><tr><th class="c0">Артикул</th><th>Наименование</th><th class="r">На складе</th><th class="r">В резерве</th><th class="r">Свободно</th>'+cl.map(c=>`<th class="cc" title="${esc(c)}"><button type="button" data-fc="${esc(c)}">${esc(c.replace(/\s*\(.*\)$/,'')||'без клиента')}</button><i>${rows.filter(x=>x.client===c).reduce((a,x)=>a+Number(x.qty),0)}</i></th>`).join('')+'</tr></thead><tbody>'
       +list.map((a,i)=>{const s=st(a[0]),h=heldOf(a[0].akey);return `<tr><td class="c0"><button type="button" data-fi="${esc(itKey(a[0]))}" title="Показать, у кого в резерве">${esc(a[0].article)}</button></td><td class="nm">${esc(a[0].name)} ${markTag(a[0].akey)}</td><td class="r">${s==null?'—':s}</td><td class="r"><b>${h}</b></td><td class="r ${gap(a[0].akey)}">${s==null?'—':s-h}</td>`
-        +cl.map((c,j)=>{const z=a.filter(x=>x.client===c),q=z.reduce((n,x)=>n+Number(x.qty),0),n=z.map(x=>x.note).filter(Boolean).join('; ');return `<td class="q"><button type="button" data-cell="${i},${j}" class="${q?'has':''}${n?' nt':''}${z.some(x=>x.awaiting)?' aw':''}" title="${esc(q?(z.some(x=>x.awaiting)?'Ждёт поступления. ':'')+(n?n+'. ':'')+'Поставил: '+z.map(x=>x.created_by+' '+day(x.created_at)).join('; '):'Поставить в резерв для «'+(c||'без клиента')+'»')}">${q||'+'}</button></td>`}).join('')+'</tr>'}).join('')+'</tbody></table>';
+        +cl.map((c,j)=>{const z=a.filter(x=>x.client===c),q=z.reduce((n,x)=>n+Number(x.qty),0),n=z.map(x=>joinN(stg(x),splitN(x).t)).filter(Boolean).join('; '),w=[...new Set(z.map(stg).filter(Boolean))].join(', ').toLowerCase();return `<td class="q"><button type="button" data-cell="${i},${j}" class="${q?'has':''}${z.some(x=>splitN(x).t)?' nt':''}${z.some(stg)?' aw':''}" title="${esc(q?(n?n+'. ':'')+'Поставил: '+z.map(x=>x.created_by+' '+day(x.created_at)).join('; '):'Поставить в резерв для «'+(c||'без клиента')+'»')}">${q||'+'}${w?`<small>${w}</small>`:''}</button></td>`}).join('')+'</tr>'}).join('')+'</tbody></table>';
     return}
-  box.innerHTML=rows.length?`<table><thead><tr><th>Артикул</th><th>Наименование</th><th class="r">В резерве</th>${hist?'':'<th class="r">На складе</th><th class="r">Свободно</th>'}<th>Для кого</th><th>Поставил</th>${hist?'<th>Снял</th>':'<th></th>'}</tr></thead><tbody>`+rows.map(x=>{const s=st(x);return `<tr><td>${esc(x.article)}</td><td class="cl">${esc(x.name)} ${markTag(x.akey)}${x.awaiting?(gap(x.akey)?'<span class="tag aw">ждёт поступления</span>':'<span class="tag go">товар пришёл</span>'):''}${x.note?`<small>${esc(x.note)}</small>`:''}</td><td class="r">${x.qty}</td>${hist?'':`<td class="r">${s==null?'—':s}</td><td class="r">${s==null?'—':s-heldOf(x.akey)}</td>`}<td>${esc(x.client)}${x.kp_num?`<small>КП № ${x.kp_num}</small>`:''}</td><td>${esc(x.created_by)}<small>${day(x.created_at)}</small></td>${hist?`<td>${esc(x.released_by)}<small>${day(x.released_at)}${x.release_note?', '+esc(x.release_note):''}</small></td>`:`<td class="r"><button class="lnk" type="button" data-off="${x.id}">Снять</button></td>`}</tr>`}).join('')+'</tbody></table>'
+  box.innerHTML=rows.length?`<table><thead><tr><th>Артикул</th><th>Наименование</th><th class="r">В резерве</th>${hist?'':'<th class="r">На складе</th><th class="r">Свободно</th>'}<th>Для кого</th><th>Поставил</th>${hist?'<th>Снял</th>':'<th></th>'}</tr></thead><tbody>`+rows.map(x=>{const s=st(x);return `<tr><td>${esc(x.article)}</td><td class="cl">${esc(x.name)} ${markTag(x.akey)}${stg(x)?`<span class="tag aw">${stg(x).toLowerCase()}</span>`:''}${splitN(x).t?`<small>${esc(splitN(x).t)}</small>`:''}</td><td class="r">${x.qty}</td>${hist?'':`<td class="r">${s==null?'—':s}</td><td class="r">${s==null?'—':s-heldOf(x.akey)}</td>`}<td>${esc(x.client)}${x.kp_num?`<small>КП № ${x.kp_num}</small>`:''}</td><td>${esc(x.created_by)}<small>${day(x.created_at)}</small></td>${hist?`<td>${esc(x.released_by)}<small>${day(x.released_at)}${x.release_note?', '+esc(x.release_note):''}</small></td>`:`<td class="r"><button class="lnk" type="button" data-off="${x.id}">Изменить или снять</button></td>`}</tr>`}).join('')+'</tbody></table>'
     :`<div class="empty">${q?'Ничего не найдено':hist?'История пуста':'Сейчас в резерве ничего нет'}</div>`}
 async function loadHist(){const r=await sb(RP+WS()+'&status=eq.released&select=*&order=released_at.desc&limit=1000');HIST=r.ok?await r.json():[]}
 async function showRes(){$('#rList').innerHTML='<div class="empty">Загружаю…</div>';try{await Promise.all([loadRes(),loadMk(),loadBase().catch(()=>0),rMode==='released'?loadHist():0]);drawRes()}catch(e){$('#rList').innerHTML='<div class="empty">Не удалось загрузить: '+esc(e.message||e)+'</div>'}}
@@ -1057,8 +1066,8 @@ function openCl(c){ceCur=c||null;$('#ceTitle').textContent=c?'Клиент':'Н�
   $('#ceHint').textContent=c?'Новое название сразу появится в резервах. В уже сохранённых КП останется прежнее.':'';$('#dCl').showModal();$('#ceName').focus()}
 $('#bClNew').onclick=()=>{if(clOk)openCl();else say('База клиентов недоступна: '+NO_CL,'err')};
 $('#ceCancel').onclick=()=>$('#dCl').close();
-$('#fCl').addEventListener('submit',e=>e.preventDefault());
-$('#fCl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#ceOk').click()}});
+$('#fCe').addEventListener('submit',e=>e.preventDefault());
+$('#fCe').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#ceOk').click()}});
 const patchCl=(id,d)=>sb(CP+'?workspace_id=eq.'+WS()+'&id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({updated_by:me(),updated_at:new Date().toISOString()},d))});
 async function moveRes(from,to){if(from===to)return;const r=await sb(RP+WS()+'&client=eq.'+encodeURIComponent(from),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({client:to})});if(!r.ok)throw new Error('название в резервах не обновилось (ответ '+r.status+')')}
 $('#ceOk').onclick=async()=>{
