@@ -60,9 +60,9 @@ button{font:inherit;cursor:pointer}
 .mk{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;line-height:1.5;white-space:normal;background:#eceff4;color:#48525f}
 .mk.stop{background:#fdeceb;color:#b3261e}.mk.defect{background:#fff0dc;color:#96500a}
 .mx td.q button.has.aw{background:#fff3c4;color:#7a5600}.mx td.q button.has.aw:hover{background:#ffe99a}
-.mx td.wait{color:var(--mut)}
+
 .tag.aw{background:#fff3c4;color:#7a5600}
-.mx td.q button small{display:block;font-size:10px;font-weight:500;line-height:1.1}.ofh{margin:6px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.mx td.q button small{display:block;font-size:10px;font-weight:500;line-height:1.1}#ofQtyL[hidden],#ofCame[hidden]{display:none}#ofInfo small{display:block;color:var(--mut)}.dlg label.ofr{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:14px;color:var(--ink);cursor:pointer}.dlg label.ofr input{width:auto;margin:3px 0 0}.ofh{margin:6px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
 .flt{border:0;background:transparent;padding:0;font:inherit;text-decoration:underline;color:inherit;font-weight:700}
 .dlg input[type=checkbox]{width:16px;height:16px;margin-top:2px}
 @media print{.mk{display:none!important}}
@@ -170,7 +170,7 @@ td.num{cursor:grab}
 .mx td.q button:hover{background:#eaf3ff;color:var(--acc)}
 .mx td.q button.has{background:#e2f4e9;color:#0f5c34;font-weight:700}
 .mx td.q button.has:hover{background:#cdebd9}
-.mx td.q button.nt::after{content:"•";color:var(--warn);margin-left:2px}
+.mx td.q button.nt::after{content:"•";color:var(--warn);margin-left:2px}.mx td.q button.nt.aw::after{display:none}.mx td.q button.nt.aw small::after{content:" •";color:var(--warn)}
 .neg{color:#96700a;font-weight:700}
 .list td small{display:block;color:var(--mut);white-space:normal}
 .empty .btn{margin-top:10px}
@@ -390,7 +390,7 @@ td.num{cursor:grab}
   <h2>Резерв</h2>
   <div id="ofInfo"></div>
   <div class="row2"><label>Где товар<select id="ofSt"><option value="">Со склада</option><option>Заказан</option><option>На заводе</option><option>В пути</option><option>Ждёт поступления</option></select></label><label>Примечание<input id="ofTx" placeholder="например, контейнер 15 января"></label></div>
-  <button type="button" class="btn" id="ofSave" style="justify-self:start">Сохранить пометку</button>
+  <div class="btns" style="justify-content:flex-start"><button type="button" class="btn" id="ofSave">Сохранить пометку</button><button type="button" class="btn" id="ofCame">Товар пришёл на склад</button></div>
   <h3 class="ofh">Снять резерв</h3>
   <label id="ofQtyL">Сколько снять, шт.<input id="ofQty" type="number" min="1" step="1"></label>
   <label>Причина<input id="ofNote" placeholder="например, отгружено" list="ofWhy"><datalist id="ofWhy"><option value="Отгружено"><option value="Клиент отказался"><option value="Передано другому клиенту"></datalist></label>
@@ -538,7 +538,10 @@ const resOf=(k,skip)=>(resBy.get(k)||[]).filter(x=>!skip||x.kp_num!==skip);
 const STG=/^(Заказан|На заводе|В пути|Ждёт поступления)(?:\. |$)/;
 const splitN=x=>{const n=x.note||'',m=n.match(STG);return m?{s:m[1],t:n.slice(m[0].length)}:{s:x.awaiting?'Ждёт поступления':'',t:n}};
 const joinN=(s,t)=>[s,t.trim()].filter(Boolean).join('. '),stg=x=>splitN(x).s;
-const heldOf=(k,skip)=>resOf(k,skip).reduce((a,x)=>a+Number(x.qty),0);
+// Со склада и под поставку считаем отдельно: заказанный товар наличие на складе не уменьшает.
+const sumQ=a=>a.reduce((n,x)=>n+Number(x.qty),0);
+const heldOf=(k,skip)=>sumQ(resOf(k,skip).filter(x=>!stg(x))),supOf=(k,skip)=>sumQ(resOf(k,skip).filter(stg));
+const heldTxt=(k,skip)=>{const h=heldOf(k,skip),v=supOf(k,skip);return (h?', в резерве: '+h:'')+(v?', под поставку: '+v:'')};
 const freeOf=r=>Math.max(0,(Number(r.stock)||0)-heldOf(rowKey(r),K.num));
 const whoHeld=(k,skip)=>resOf(k,skip).map(x=>x.qty+' шт. '+(x.client?'для «'+x.client+'»':x.kp_num?'КП № '+x.kp_num:'')+(stg(x)?', '+stg(x).toLowerCase():'')+(x.created_by?' ('+x.created_by+')':'')).join('; ');
 function availText(r){
@@ -549,7 +552,7 @@ function availText(r){
   if(f>0)return 'в наличии '+f+' шт., остальное под заказ';
   return s>0?'в резерве':'под заказ'}
 const lowStock=r=>!r.own&&r.stock!=null&&(Number(r.qty)||0)>freeOf(r);
-const stockNote=r=>{if(r.own||r.stock==null)return '';const h=heldOf(rowKey(r),K.num);return lowStock(r)||h?'на складе: '+(Number(r.stock)||0)+(h?', в резерве: '+h:''):''};
+const stockNote=r=>{if(r.own||r.stock==null)return '';const h=heldTxt(rowKey(r),K.num);return lowStock(r)||h?'на складе: '+(Number(r.stock)||0)+h:''};
 const stockTip=r=>r.own?'':whoHeld(rowKey(r),K.num);
 function totals(){
   const sums=K.types.map(()=>0);let w=0,v=0,wMiss=0,vMiss=0;
@@ -734,7 +737,7 @@ async function doFind(){
   if(seq!==qSeq)return;
   const all=match(b.all,raw);found=all.slice(0,40);
   box.innerHTML=found.length?found.map((x,i)=>{const th=thumbs.get(x.k),pr=showPrice(x);
-    return `<button type="button" data-i="${i}"><span>${th?`<img src="${th}" alt="" style="width:60px;height:44px;object-fit:contain">`:''}</span><span><b>${esc(x.article)}</b> ${markTag(x.akey)}<br>${esc(x.name)}</span><span>${pr||'нет цены'}</span><small>остаток: ${x.qty==null?'—':x.qty}${heldOf(x.akey)?', в резерве '+heldOf(x.akey):''}</small></button>`}).join('')+(all.length>40?`<div class="none">Показаны 40 из ${all.length}, уточните запрос</div>`:''):'<div class="none">Ничего не найдено в базе цен</div>'}
+    return `<button type="button" data-i="${i}"><span>${th?`<img src="${th}" alt="" style="width:60px;height:44px;object-fit:contain">`:''}</span><span><b>${esc(x.article)}</b> ${markTag(x.akey)}<br>${esc(x.name)}</span><span>${pr||'нет цены'}</span><small>остаток: ${x.qty==null?'—':x.qty}${heldTxt(x.akey)}</small></button>`}).join('')+(all.length>40?`<div class="none">Показаны 40 из ${all.length}, уточните запрос</div>`:''):'<div class="none">Ничего не найдено в базе цен</div>'}
 function pickFound(i){const x=found[i];if(!x)return;addItem(x);$('#found').hidden=true;$('#q').value='';$('#q').focus()}
 $('#found').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pickFound(Number(b.dataset.i))});
 
@@ -770,7 +773,7 @@ const cardMap=new Map();
 function cardHtml(x){cardMap.set(x.akey,x);
   const th=thumbs.get(x.k),pr=showPrice(x),r=K.rows.find(r=>rowKey(r)===x.akey),q=Number(x.qty)||0,held=heldOf(x.akey);
   const size=x.length_mm&&x.width_mm?Math.round(x.length_mm/10)+' × '+Math.round(x.width_mm/10)+' см':x.size||'';
-  return `<button type="button" class="card${r?' in':''}" data-k="${esc(x.akey)}"><span class="im">${th?`<img src="${th}" alt="" loading="lazy">`:'нет фото'}</span><b>${esc(x.article)}</b><span>${esc(x.name)}</span>${pr?`<span class="pr">${pr}</span>`:'<span class="pr no">нет цены в базе</span>'}<small class="${q>held?'has':''}">${q>0?'на складе: '+q+(held?', в резерве: '+held:''):'под заказ'}${size?' · '+size:''}</small>${markTag(x.akey)}<i class="bd"${r?'':' hidden'}>${r?'в КП: '+r.qty:''}</i></button>`}
+  return `<button type="button" class="card${r?' in':''}" data-k="${esc(x.akey)}"><span class="im">${th?`<img src="${th}" alt="" loading="lazy">`:'нет фото'}</span><b>${esc(x.article)}</b><span>${esc(x.name)}</span>${pr?`<span class="pr">${pr}</span>`:'<span class="pr no">нет цены в базе</span>'}<small class="${q>held?'has':''}">${(q>0?'на складе: '+q:'под заказ')+heldTxt(x.akey)}${size?' · '+size:''}</small>${markTag(x.akey)}<i class="bd"${r?'':' hidden'}>${r?'в КП: '+r.qty:''}</i></button>`}
 const tally=(l,f)=>l.reduce((m,x)=>m.set(x[f],(m.get(x[f])||0)+1),new Map());
 function drawCat(top=true){
   if(!cat)return;const raw=$('#cQ').value.trim(),find=raw.length>1,t=cat.tree[C.cat]||cat.tree[0],u=C.sub>=0?t.subs[C.sub]:null;
@@ -886,7 +889,7 @@ async function loadRes(){
   $('#resN').textContent=RES.length||'';return resOk}
 const day=v=>v?new Date(v).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+new Date(v).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
 function drawResv(){const a=K.num?RES.filter(x=>x.kp_num===K.num):[];$('#resvBox').hidden=!a.length;$('#bResv').textContent=a.length?'Добавить в резерв':'Поставить в резерв';
-  if(a.length)$('#resvText').textContent='В резерве по этому КП: '+a.map(x=>(x.article||x.name)+' — '+x.qty+' шт.').join(', ')+'. Поставил(а): '+[...new Set(a.map(x=>x.created_by+' '+day(x.created_at)))].join('; ')}
+  if(a.length)$('#resvText').textContent='В резерве по этому КП: '+a.map(x=>(x.article||x.name)+' — '+x.qty+' шт.').join(', ')+' Поставил(а): '+[...new Set(a.map(x=>x.created_by+' '+day(x.created_at)))].join('; ')}
 
 // Окно «Поставить в резерв»: из КП (строки этого КП) или вручную с вкладки «Резервы».
 let RS=[],rsKp=null,rsFind=[];
@@ -906,7 +909,7 @@ $('#rsRows').addEventListener('input',e=>{const x=RS[e.target.dataset.i];if(!x)r
 $('#rsRows').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){RS.splice(b.dataset.x,1);rsDraw()}});
 let rsT=0;$('#rsQ').addEventListener('input',()=>{clearTimeout(rsT);rsT=setTimeout(async()=>{const raw=$('#rsQ').value.trim(),box=$('#rsFound');if(raw.length<2){box.hidden=true;return}
   try{rsFind=match((await loadBase()).all,raw).slice(0,20)}catch(e){rsFind=[]}
-  box.hidden=false;box.innerHTML=rsFind.length?rsFind.map((x,i)=>`<button type="button" data-i="${i}" style="grid-template-columns:1fr auto"><span><b>${esc(x.article)}</b> ${esc(x.name)}</span><small>на складе: ${Number(x.qty)||0}${heldOf(x.akey)?', в резерве '+heldOf(x.akey):''}</small></button>`).join(''):'<div class="none">Ничего не найдено</div>'},200)});
+  box.hidden=false;box.innerHTML=rsFind.length?rsFind.map((x,i)=>`<button type="button" data-i="${i}" style="grid-template-columns:1fr auto"><span><b>${esc(x.article)}</b> ${esc(x.name)}</span><small>на складе: ${Number(x.qty)||0}${heldTxt(x.akey)}</small></button>`).join(''):'<div class="none">Ничего не найдено</div>'},200)});
 $('#rsQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
 $('#rsFound').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=rsFind[b.dataset.i];
   if(!RS.some(r=>r.akey===x.akey))RS.push({akey:x.akey,article:x.article,name:x.name,stock:Number(x.qty)||0,qty:1});$('#rsQ').value='';$('#rsFound').hidden=true;rsDraw()});
@@ -920,9 +923,12 @@ $('#rsOk').onclick=async()=>{
     // Перед записью перечитываем резервы: их мог только что поставить другой менеджер.
     if(!await loadRes())throw new Error(NO_RES);
     rsDraw();
-    const now=new Date().toISOString(),by=me(),client=await useCl($('#rsClient').value),note=joinN($('#rsSt').value,$('#rsNote').value);
+    const sv=$('#rsSt').value,nt=$('#rsNote').value,put=[],lack=[];
+    a.forEach(x=>{const f=sv?x.qty:Math.min(x.qty,Math.max(0,x.stock-heldOf(x.akey)));if(f)put.push({x,qty:f,s:sv});if(x.qty>f){put.push({x,qty:x.qty-f,s:'Ждёт поступления'});lack.push((x.article||x.name)+' — '+(x.qty-f)+' шт.')}});
+    if(lack.length&&!confirm('На складе не хватает: '+lack.join(', ')+'\n\nЗаписать эту часть как «Ждёт поступления»? Если товар заказан или уже в пути, нажмите «Отмена» и выберите это в поле «Где товар».'))return;
+    const now=new Date().toISOString(),by=me(),client=await useCl($('#rsClient').value);
     if(client===null)return;
-    const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(a.map(x=>({workspace_id:cfg.workspace,akey:x.akey,article:x.article,name:x.name,qty:x.qty,client,kp_num:rsKp,note,created_by:by,created_at:now})))});
+    const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(put.map(({x,qty,s})=>({workspace_id:cfg.workspace,akey:x.akey,article:x.article,name:x.name,qty,client,kp_num:rsKp,note:joinN(s,nt),created_by:by,created_at:now})))});
     if(!r.ok)throw new Error('ответ '+r.status);
     $('#dRes').close();await afterRes();say('Поставлено в резерв, позиций: '+a.length,'ok')
   }catch(e){say('Не удалось поставить в резерв: '+(e.message||e),'err')}finally{b.disabled=false}};
@@ -933,17 +939,25 @@ $('#bResv').onclick=async()=>{
 $('#bResNew').onclick=()=>openRes(false);
 
 // Снятие: запись не удаляется, а уходит в историю с именем, датой и причиной.
-let OF=[];
-function openOff(a){OF=a;const one=a.length===1;$('#ofInfo').innerHTML=a.map(x=>`<div><b>${esc(x.article)}</b> ${esc(x.name)} — ${x.qty} шт.</div>`).join('')+(a.some(x=>x.created_by&&x.created_by!==me())?`<div class="hint" style="margin-top:6px">Резерв ставил другой менеджер: ${esc([...new Set(a.map(x=>x.created_by))].join(', '))}</div>`:'');
-  $('#ofQtyL').hidden=!one||Number(a[0].qty)<=1;$('#ofQty').value=one?a[0].qty:'';$('#ofQty').max=one?a[0].qty:'';$('#ofNote').value='';
+let OF=[],OFA=[];
+function openOff(a){OFA=a;const many=a.length>1;
+  $('#ofInfo').innerHTML=(many?'<div class="hint">Отметьте, какую часть меняете или снимаете</div>':'')+a.map((x,i)=>{const z=splitN(x),t=`<span><b>${esc(x.article)}</b> ${esc(x.name)} — ${x.qty} шт., ${(z.s||'Со склада').toLowerCase()}${z.t?`<small>${esc(z.t)}</small>`:''}</span>`;
+    return many?`<label class="ofr"><input type="checkbox" data-i="${i}" checked>${t}</label>`:`<div>${t}</div>`}).join('')
+    +(a.some(x=>x.created_by&&x.created_by!==me())?`<div class="hint" style="margin-top:6px">Резерв ставил другой менеджер: ${esc([...new Set(a.map(x=>x.created_by))].join(', '))}</div>`:'');
+  $('#ofNote').value='';ofPick(a);$('#dOff').showModal()}
+function ofPick(a){OF=a;const one=a.length===1;
+  $('#ofQtyL').hidden=!one||Number(a[0].qty)<=1;$('#ofQty').value=one?a[0].qty:'';$('#ofQty').max=one?a[0].qty:'';
   // Несколько резервов с разными пометками: пока не выбрано новое, ничего не меняем.
   const n=a.map(splitN),same=n.every(z=>z.s===n[0].s&&z.t===n[0].t),st=$('#ofSt');st.querySelector('[data-mix]')?.remove();
   if(!same)st.insertAdjacentHTML('afterbegin','<option value="?" data-mix>Разные пометки</option>');
-  st.value=same?n[0].s:'?';$('#ofTx').value=same?n[0].t:'';$('#dOff').showModal()}
-$('#ofSave').onclick=async()=>{const v=$('#ofSt').value,b=$('#ofSave');if(v==='?'){say('Выберите, где товар','err');return}
-  const note=joinN(v,$('#ofTx').value);b.disabled=true;let gone=0;
-  try{for(const x of OF){const r=await sb(RP+WS()+'&id=eq.'+x.id+'&status=eq.active&select=id',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(x.awaiting?{note,awaiting:false}:{note})});if(!r.ok)throw new Error('ответ '+r.status);if(!(await r.json()).length)gone++}
-    $('#dOff').close();await afterRes();say(gone?'Резерв уже снял другой менеджер, список обновлён':'Пометка сохранена',gone?'err':'ok')}catch(e){say('Не удалось сохранить: '+(e.message||e),'err')}finally{b.disabled=false}};
+  st.value=!n.length?'':same?n[0].s:'?';$('#ofTx').value=n.length&&same?n[0].t:'';$('#ofCame').hidden=!a.some(stg);['ofSave','ofOk'].forEach(k=>$('#'+k).disabled=!a.length);
+  $('#ofOk').textContent=a.length?'Снять резерв'+(one?'':': '+sumQ(a)+' шт.'):'Снять резерв'}
+$('#ofInfo').addEventListener('change',()=>ofPick([...$('#ofInfo').querySelectorAll('input:checked')].map(b=>OFA[b.dataset.i])));
+async function patchNote(list,note,ok,b){b.disabled=true;let gone=0;
+  try{for(const x of list){const r=await sb(RP+WS()+'&id=eq.'+x.id+'&status=eq.active&select=id',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(x.awaiting?{note:note(x),awaiting:false}:{note:note(x)})});if(!r.ok)throw new Error('ответ '+r.status);if(!(await r.json()).length)gone++}
+    $('#dOff').close();await afterRes();say(gone?'Резерв уже снял другой менеджер, список обновлён':ok,gone?'err':'ok')}catch(e){say('Не удалось сохранить: '+(e.message||e),'err')}finally{b.disabled=false}}
+$('#ofSave').onclick=()=>{const v=$('#ofSt').value,n=joinN(v,$('#ofTx').value);if(v==='?'){say('Выберите, где товар','err');return}patchNote(OF,()=>n,'Пометка сохранена',$('#ofSave'))};
+$('#ofCame').onclick=()=>patchNote(OF.filter(stg),x=>splitN(x).t,'Товар на складе, резерв теперь складской',$('#ofCame'));
 $('#ofCancel').onclick=()=>$('#dOff').close();
 $('#ofOk').onclick=async()=>{
   const b=$('#ofOk'),now=new Date().toISOString(),by=me(),why=$('#ofNote').value.trim(),one=OF.length===1,full=Number(OF[0].qty),q=one&&!$('#ofQtyL').hidden?Number($('#ofQty').value):full;
@@ -996,23 +1010,23 @@ async function drawRes(){
   const hist=false,src=hist?HIST:RES;let rows=src.filter(x=>!q||[x.article,x.name,x.client,x.created_by,x.released_by,x.note,x.release_note,x.kp_num?'№ '+x.kp_num:''].join(' ').toLowerCase().includes(q)||akey(x.article).includes(akey(q)||'\0'));
   const st=x=>{const f=baseOf(x);return f?Number(f.qty)||0:null};
   const mx=rMode==='matrix';$('.home').classList.toggle('wide',mx);box.classList.toggle('mx',mx);
-  // Минус допустим: резерв бывает под поставку. Выделяем только тот, что не объяснён пометкой «где товар».
-  const gap=k=>{const v=st({akey:k});if(v==null)return '';const g=heldOf(k)-v;if(g<=0)return '';return g>(resBy.get(k)||[]).filter(stg).reduce((a,x)=>a+Number(x.qty),0)?'neg':'wait'};
-  const red=[...resBy.keys()].filter(k=>gap(k)==='neg').length,stN=['Заказан','На заводе','В пути','Ждёт поступления'].map(z=>[z,RES.filter(x=>stg(x)===z).reduce((a,x)=>a+Number(x.qty),0)]).filter(z=>z[1]);
+  // neg: со склада зарезервировано больше, чем там есть. came: свободного хватает на то, что ждали, — возможно, товар уже пришёл.
+  const gap=k=>{const v=st({akey:k});if(v==null)return '';const f=v-heldOf(k),z=supOf(k);return f<0?'neg':z&&f>=z?'came':''};
+  const cnt=t=>[...resBy.keys()].filter(k=>gap(k)===t).length,red=cnt('neg'),came=cnt('came'),stN=['Заказан','На заводе','В пути','Ждёт поступления'].map(z=>[z,RES.filter(x=>stg(x)===z).reduce((a,x)=>a+Number(x.qty),0)]).filter(z=>z[1]);
   rows=rows.filter(fltOk);
-  if(rGap&&!(rGap==='neg'?red:stN.some(z=>z[0]===rGap)))rGap='';if(rGap)rows=rows.filter(x=>rGap==='neg'?gap(x.akey)==='neg':stg(x)===rGap);
+  if(rGap&&!(rGap==='neg'?red:rGap==='came'?came:stN.some(z=>z[0]===rGap)))rGap='';if(rGap)rows=rows.filter(x=>rGap==='neg'||rGap==='came'?gap(x.akey)===rGap:stg(x)===rGap);
   let head='';
   if(fCl||fIt){const a=RES.filter(fltOk),n=a.reduce((t,x)=>t+Number(x.qty),0),z=fIt&&a[0],v=z?st(z):null;
-    head='<div class="sumb">'+(fCl?'<b>'+esc(fCl)+'</b>: в резерве '+n+' шт.'+(fIt?' этого тренажёра':', позиций: '+new Set(a.map(itKey)).size)+'. ':'')+(z?'<b>'+esc(z.article)+'</b> '+esc(z.name)+': '+(v==null?'':'на складе '+v+', ')+'всего в резерве '+heldOf(z.akey)+(v==null?'':', свободно '+(v-heldOf(z.akey)))+(fCl?'':', клиентов: '+new Set(a.map(x=>x.client)).size)+'.':'')+'</div>'}
-  $('#rSum').innerHTML=head+'В резерве '+RES.reduce((a,x)=>a+Number(x.qty),0)+' шт., записей: '+RES.length+'.'+stN.map(([z,n])=>` <button type="button" class="flt" data-gap="${z}">${z}: ${n} шт.</button>`).join('')+(red?` <button type="button" class="flt neg" data-gap="neg">Минус без пометки: ${red} поз.</button>`:'')+(rGap?' <button type="button" class="flt" data-gap="">Показать все</button>':'')+(mx?' Нажмите на число, чтобы сделать пометку или снять резерв, на пустую ячейку, чтобы поставить. Точка означает примечание.':'');
+    head='<div class="sumb">'+(fCl?'<b>'+esc(fCl)+'</b>: в резерве '+n+' шт.'+(fIt?' этого тренажёра':', позиций: '+new Set(a.map(itKey)).size)+'. ':'')+(z?'<b>'+esc(z.article)+'</b> '+esc(z.name)+': '+(v==null?'':'на складе '+v+', ')+'в резерве со склада '+heldOf(z.akey)+(v==null?'':', свободно '+(v-heldOf(z.akey)))+(supOf(z.akey)?', под поставку '+supOf(z.akey):'')+(fCl?'':', клиентов: '+new Set(a.map(x=>x.client)).size)+'.':'')+'</div>'}
+  $('#rSum').innerHTML=head+'В резерве '+RES.reduce((a,x)=>a+Number(x.qty),0)+' шт., записей: '+RES.length+'.'+stN.map(([z,n])=>` <button type="button" class="flt" data-gap="${z}">${z}: ${n} шт.</button>`).join('')+(red?` <button type="button" class="flt neg" data-gap="neg">Не хватает на складе: ${red} поз.</button>`:'')+(came?` <button type="button" class="flt" data-gap="came">Проверьте, не пришёл ли товар: ${came} поз.</button>`:'')+(rGap?' <button type="button" class="flt" data-gap="">Показать все</button>':'')+(mx?' Нажмите на число, чтобы сделать пометку или снять резерв, на пустую ячейку, чтобы поставить. Точка означает примечание.':'');
   if(mx&&rows.length){
     // Вид как в прежней таблице Excel: тренажёры по строкам, клиенты по столбцам.
     const cl=[...new Set(rows.map(x=>x.client))].sort((a,b)=>a.localeCompare(b,'ru')),g=new Map();
     rows.forEach(x=>{const k=x.akey+'|'+(baseOf(x)?'':x.name);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
     const list=[...g.values()].sort((a,b)=>a[0].article.localeCompare(b[0].article,'ru',{numeric:true}));mxRows=list;mxCl=cl;
-    box.innerHTML='<table><thead><tr><th class="c0">Артикул</th><th>Наименование</th><th class="r">На складе</th><th class="r">В резерве</th><th class="r">Свободно</th>'+cl.map(c=>`<th class="cc" title="${esc(c)}"><button type="button" data-fc="${esc(c)}">${esc(c.replace(/\s*\(.*\)$/,'')||'без клиента')}</button><i>${rows.filter(x=>x.client===c).reduce((a,x)=>a+Number(x.qty),0)}</i></th>`).join('')+'</tr></thead><tbody>'
-      +list.map((a,i)=>{const s=st(a[0]),h=heldOf(a[0].akey);return `<tr><td class="c0"><button type="button" data-fi="${esc(itKey(a[0]))}" title="Показать, у кого в резерве">${esc(a[0].article)}</button></td><td class="nm">${esc(a[0].name)} ${markTag(a[0].akey)}</td><td class="r">${s==null?'—':s}</td><td class="r"><b>${h}</b></td><td class="r ${gap(a[0].akey)}">${s==null?'—':s-h}</td>`
-        +cl.map((c,j)=>{const z=a.filter(x=>x.client===c),q=z.reduce((n,x)=>n+Number(x.qty),0),n=z.map(x=>joinN(stg(x),splitN(x).t)).filter(Boolean).join('; '),w=[...new Set(z.map(stg).filter(Boolean))].join(', ').toLowerCase();return `<td class="q"><button type="button" data-cell="${i},${j}" class="${q?'has':''}${z.some(x=>splitN(x).t)?' nt':''}${z.some(stg)?' aw':''}" title="${esc(q?(n?n+'. ':'')+'Поставил: '+z.map(x=>x.created_by+' '+day(x.created_at)).join('; '):'Поставить в резерв для «'+(c||'без клиента')+'»')}">${q||'+'}${w?`<small>${w}</small>`:''}</button></td>`}).join('')+'</tr>'}).join('')+'</tbody></table>';
+    box.innerHTML='<table><thead><tr><th class="c0">Артикул</th><th>Наименование</th><th class="r">На складе</th><th class="r">В резерве</th><th class="r">Свободно</th><th class="r">Под поставку</th>'+cl.map(c=>`<th class="cc" title="${esc(c)}"><button type="button" data-fc="${esc(c)}">${esc(c.replace(/\s*\(.*\)$/,'')||'без клиента')}</button><i>${rows.filter(x=>x.client===c).reduce((a,x)=>a+Number(x.qty),0)}</i></th>`).join('')+'</tr></thead><tbody>'
+      +list.map((a,i)=>{const s=st(a[0]),h=heldOf(a[0].akey);return `<tr><td class="c0"><button type="button" data-fi="${esc(itKey(a[0]))}" title="Показать, у кого в резерве">${esc(a[0].article)}</button></td><td class="nm">${esc(a[0].name)} ${markTag(a[0].akey)}</td><td class="r">${s==null?'—':s}</td><td class="r"><b>${h||''}</b></td><td class="r ${gap(a[0].akey)}">${s==null?'—':s-h}</td><td class="r"><b>${supOf(a[0].akey)||''}</b></td>`
+        +cl.map((c,j)=>{const z=a.filter(x=>x.client===c),q=z.reduce((n,x)=>n+Number(x.qty),0),n=z.map(x=>joinN(stg(x),splitN(x).t)).filter(Boolean).join('; '),w=[...new Set(z.map(stg).filter(Boolean))].map(t=>{const m=sumQ(z.filter(x=>stg(x)===t));return (m<q?m+' ':'')+t.toLowerCase()}).join(', ');return `<td class="q"><button type="button" data-cell="${i},${j}" class="${q?'has':''}${z.some(x=>splitN(x).t)?' nt':''}${z.some(stg)?' aw':''}" title="${esc(q?(n?n+'. ':'')+'Поставил: '+z.map(x=>x.created_by+' '+day(x.created_at)).join('; '):'Поставить в резерв для «'+(c||'без клиента')+'»')}">${q||'+'}${w?`<small>${w}</small>`:''}</button></td>`}).join('')+'</tr>'}).join('')+'</tbody></table>';
     return}
   box.innerHTML=rows.length?`<table><thead><tr><th>Артикул</th><th>Наименование</th><th class="r">В резерве</th>${hist?'':'<th class="r">На складе</th><th class="r">Свободно</th>'}<th>Для кого</th><th>Поставил</th>${hist?'<th>Снял</th>':'<th></th>'}</tr></thead><tbody>`+rows.map(x=>{const s=st(x);return `<tr><td>${esc(x.article)}</td><td class="cl">${esc(x.name)} ${markTag(x.akey)}${stg(x)?`<span class="tag aw">${stg(x).toLowerCase()}</span>`:''}${splitN(x).t?`<small>${esc(splitN(x).t)}</small>`:''}</td><td class="r">${x.qty}</td>${hist?'':`<td class="r">${s==null?'—':s}</td><td class="r">${s==null?'—':s-heldOf(x.akey)}</td>`}<td>${esc(x.client)}${x.kp_num?`<small>КП № ${x.kp_num}</small>`:''}</td><td>${esc(x.created_by)}<small>${day(x.created_at)}</small></td>${hist?`<td>${esc(x.released_by)}<small>${day(x.released_at)}${x.release_note?', '+esc(x.release_note):''}</small></td>`:`<td class="r"><button class="lnk" type="button" data-off="${x.id}">Изменить или снять</button></td>`}</tr>`}).join('')+'</tbody></table>'
     :`<div class="empty">${q?'Ничего не найдено':hist?'История пуста':'Сейчас в резерве ничего нет'}</div>`}
