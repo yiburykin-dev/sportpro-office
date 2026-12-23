@@ -253,7 +253,7 @@ td.num{cursor:grab}
 <main class="home no-print home-only">
   <div class="draft" id="draftBox" hidden><span id="draftText"></span><button class="btn pri" id="bDraft" type="button">Продолжить</button><button class="btn" id="bDraftDel" type="button">Удалить черновик</button></div>
   <div class="draft plan" id="handBox" hidden><span id="handText"></span><button class="btn pri" id="bHand" type="button">Сформировать КП</button><button class="btn" id="bHandDel" type="button">Не нужно</button></div>
-  <div class="tabs2" id="tabs"><button type="button" data-tab="kp" aria-pressed="true">Коммерческие предложения</button><button type="button" data-tab="res" aria-pressed="false">Резервы <i id="resN"></i></button></div>
+  <div class="tabs2" id="tabs"><button type="button" data-tab="kp" aria-pressed="true">Коммерческие предложения</button><button type="button" data-tab="res" aria-pressed="false">Резервы <i id="resN"></i></button><button type="button" data-tab="cl" aria-pressed="false">Клиенты <i id="clN"></i></button></div>
   <section id="tabKp">
   <div class="hh"><button class="btn pri big" id="bNew" type="button">+ Новое КП</button><input id="aQ" type="search" placeholder="Найти КП: номер, организация или менеджер" autocomplete="off"></div>
   <div class="list" id="aList"></div>
@@ -262,6 +262,11 @@ td.num{cursor:grab}
     <div class="hh"><button class="btn pri big" id="bResNew" type="button">+ Поставить в резерв</button><input id="rQ" type="search" placeholder="Найти: артикул, название, клиент или менеджер" autocomplete="off"><div class="types4" id="rMode"><button type="button" data-m="matrix" aria-pressed="true">Таблица</button><button type="button" data-m="active" aria-pressed="false">Список</button><button type="button" data-m="released" aria-pressed="false">История</button></div><button class="btn" id="bResImp" type="button">Перенести из Excel</button><input id="fResImp" type="file" accept=".xlsx" hidden></div>
     <div class="hint" id="rSum" style="margin-bottom:8px"></div>
     <div class="list" id="rList"></div>
+  </section>
+  <section id="tabCl" hidden>
+    <div class="draft plan" id="clBox" hidden><span id="clText"></span><button class="btn pri" id="bClAll" type="button">Добавить всех</button></div>
+    <div class="hh"><button class="btn pri big" id="bClNew" type="button">+ Новый клиент</button><input id="clQ" type="search" placeholder="Найти: название, контакт, телефон или город" autocomplete="off"></div>
+    <div class="list" id="clRows"></div>
   </section>
 </main>
 
@@ -292,7 +297,7 @@ td.num{cursor:grab}
   <div class="title" id="title"></div>
   <div class="meta">
     <div><b>Поставщик:</b> ИП Бурыкина Ю.С. ИНН 820504450310 Г. Петропавловск, ул. Батыр Баяна, 7</div>
-    <div><b>Предложение составлено для:</b> <input id="client" placeholder="название организации"></div>
+    <div><b>Предложение составлено для:</b> <input id="client" list="clList" placeholder="название организации" autocomplete="off"></div>
     <div><b>Валюта КП:</b> <span id="curName"></span></div>
   </div>
   <table class="items">
@@ -316,7 +321,7 @@ td.num{cursor:grab}
 
 <dialog id="dStart"><form method="dialog" class="dlg" id="fStart">
   <h2 id="sTitle">Новое коммерческое предложение</h2>
-  <label>Для кого (организация)<input id="sClient" placeholder="название контрагента"></label>
+  <label>Для кого (организация)<input id="sClient" list="clList" placeholder="начните вводить или выберите из базы" autocomplete="off"></label>
   <div class="row2">
     <div class="fld">Тип цен, можно несколько<div class="types4" id="sTypes"></div></div>
     <label>Валюта КП<select id="sCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
@@ -353,7 +358,7 @@ td.num{cursor:grab}
   <h2 id="rsTitle">Поставить в резерв</h2>
   <div class="rsadd" id="rsAdd"><input id="rsQ" type="search" placeholder="Артикул или название товара" autocomplete="off"><div class="found" id="rsFound" hidden></div></div>
   <div class="rsrows" id="rsRows"></div>
-  <label>Для кого<input id="rsClient" placeholder="клиент"></label>
+  <label>Для кого<input id="rsClient" list="clList" placeholder="начните вводить или выберите из базы" autocomplete="off"></label>
   <label>Примечание<input id="rsNote" placeholder="например, ждём предоплату до пятницы"></label>
   <div class="btns"><button type="button" class="btn" id="rsCancel">Отмена</button><button type="button" class="btn pri" id="rsOk">Поставить в резерв</button></div>
 </form></dialog>
@@ -364,6 +369,17 @@ td.num{cursor:grab}
   <label id="ofQtyL">Сколько снять, шт.<input id="ofQty" type="number" min="1" step="1"></label>
   <label>Причина<input id="ofNote" placeholder="например, отгружено" list="ofWhy"><datalist id="ofWhy"><option value="Отгружено"><option value="Клиент отказался"><option value="Передано другому клиенту"></datalist></label>
   <div class="btns"><button type="button" class="btn" id="ofCancel">Отмена</button><button type="button" class="btn pri" id="ofOk">Снять</button></div>
+</form></dialog>
+
+<datalist id="clList"></datalist>
+<dialog id="dCl"><form method="dialog" class="dlg" id="fCl">
+  <h2 id="ceTitle">Новый клиент</h2>
+  <label>Название<input id="ceName" placeholder="ТОО, ИП или короткое имя" autocomplete="off"></label>
+  <div class="row2"><label>Контактное лицо<input id="ceContact" autocomplete="off"></label><label>Телефон<input id="cePhone" type="tel" autocomplete="off"></label></div>
+  <label>Город<input id="ceCity" autocomplete="off"></label>
+  <label>Примечание<input id="ceNote" autocomplete="off"></label>
+  <div class="hint" id="ceHint"></div>
+  <div class="btns"><button type="button" class="btn" id="ceCancel">Отмена</button><button type="button" class="btn pri" id="ceOk">Сохранить</button></div>
 </form></dialog>
 
 <dialog id="dImp"><div class="dlg">
@@ -454,7 +470,7 @@ if(!St.manager){const pr=(rd('workspace-tables.userProfiles',{})||{})[(ses.email
 let sayT=0;
 const say=(t,tone='',ms)=>{const e=$('#status');clearTimeout(sayT);e.hidden=!t;e.textContent=t;e.className='toast no-print '+tone;if(t)sayT=setTimeout(()=>{e.hidden=true},ms||(tone==='err'?9000:3500))};
 const docTitle=()=>(K.num?'КП № '+K.num:'Новое КП')+(K.client?' · '+K.client:'');
-function docBar(){const home=$('#tabRes').hidden?'Коммерческие предложения':'Резервы';$('#docName').textContent=editing?docTitle():home;
+function docBar(){const home=!$('#tabRes').hidden?'Резервы':!$('#tabCl').hidden?'Клиенты':'Коммерческие предложения';$('#docName').textContent=editing?docTitle():home;
   const st=$('#docState');st.className='ed-only'+(dirty||!K.num?' dirty':'');st.textContent=saving?'Сохраняю…':dirty||!K.num?'Не сохранено':'Все изменения сохранены';
   document.title=(editing?(dirty?'* ':'')+docTitle():home)+' · SPORTPRO'}
 
@@ -853,18 +869,20 @@ $('#rsCancel').onclick=()=>$('#dRes').close();
 $('#fRes').addEventListener('submit',e=>{e.preventDefault()});$('#fOff').addEventListener('submit',e=>{e.preventDefault()});
 $('#rsOk').onclick=async()=>{
   const a=RS.filter(x=>x.qty>0);if(!a.length){say('Укажите количество хотя бы у одного товара','err');return}
+  if(!cn($('#rsClient').value)){say('Укажите, для кого резерв','err');$('#rsClient').focus();return}
   const b=$('#rsOk');b.disabled=true;
   try{
     // Перед записью перечитываем резервы: их мог только что поставить другой менеджер.
     if(!await loadRes())throw new Error(NO_RES);
     const over=a.filter(x=>x.qty>Math.max(0,x.stock-heldOf(x.akey)));rsDraw();
     if(over.length&&!confirm('Больше, чем свободно на складе: '+over.map(x=>x.article||x.name).join(', ')+'. Всё равно поставить в резерв?'))return;
-    const now=new Date().toISOString(),by=me(),client=$('#rsClient').value.trim(),note=$('#rsNote').value.trim();
+    const now=new Date().toISOString(),by=me(),client=await useCl($('#rsClient').value),note=$('#rsNote').value.trim();
+    if(client===null)return;
     const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(a.map(x=>({workspace_id:cfg.workspace,akey:x.akey,article:x.article,name:x.name,qty:x.qty,client,kp_num:rsKp,note,created_by:by,created_at:now})))});
     if(!r.ok)throw new Error('ответ '+r.status);
     $('#dRes').close();await afterRes();say('Поставлено в резерв, позиций: '+a.length,'ok')
   }catch(e){say('Не удалось поставить в резерв: '+(e.message||e),'err')}finally{b.disabled=false}};
-async function afterRes(){await loadRes();if(editing)render();else{drawRes();drawList()}}
+async function afterRes(){await loadRes();if(editing)render();else if(curTab==='cl')drawCl();else{drawRes();drawList()}}
 $('#bResv').onclick=async()=>{
   if(!K.rows.some(r=>!r.own)){say('Добавьте товары, потом ставьте в резерв','err');return}
   if((dirty||!K.num)&&!await save())return;openRes(true)};
@@ -920,8 +938,73 @@ $('#rList').addEventListener('click',e=>{const m=e.target.closest('[data-cell]')
   if(m){const [i,j]=m.dataset.cell.split(',').map(Number),a=mxRows[i],c=mxCl[j],z=a.filter(x=>x.client===c),b0=baseOf(a[0]);
     if(z.length)openOff(z);else openRes(false,{akey:a[0].akey,article:a[0].article,name:a[0].name,stock:b0?Number(b0.qty)||0:0,qty:1},c);return}
   const b=e.target.closest('[data-off]');if(b)openOff(RES.filter(x=>x.id===b.dataset.off))});
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const res=b.dataset.tab==='res';$('#tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tabKp').hidden=res;$('#tabRes').hidden=!res;$('.home').classList.toggle('wide',res&&rMode==='matrix');
-  history.replaceState(history.state,'',location.pathname+(res?'#reserves':''));docBar();if(res)showRes();else loadList()};
+let curTab='kp';
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;curTab=b.dataset.tab;const res=curTab==='res';
+  $('#tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tabKp').hidden=curTab!=='kp';$('#tabRes').hidden=!res;$('#tabCl').hidden=curTab!=='cl';
+  $('.home').classList.toggle('wide',res&&rMode==='matrix');
+  history.replaceState(history.state,'',location.pathname+({res:'#reserves',cl:'#clients'}[curTab]||''));docBar();
+  if(res)showRes();else if(curTab==='cl')showCl();else loadList()};
+
+/* ---------- клиенты: общая база для резервов и КП (таблица sportpro_clients) ----------
+   Резерв хранит название клиента, поэтому переименование сразу меняет его и в резервах. */
+const NO_CL='нет таблицы клиентов, выполните supabase/kp-clients.sql',CP='/rest/v1/sportpro_clients';
+let CL=[],clOk=false;
+const cn=v=>String(v||'').replace(/\s+/g,' ').trim(),clFind=n=>CL.find(x=>x.name.toLowerCase()===cn(n).toLowerCase());
+async function loadCl(){
+  try{const r=await sb(CP+'?workspace_id=eq.'+WS()+'&deleted_at=is.null&select=*&order=name&limit=1000');clOk=r.ok;CL=r.ok?await r.json():[]}catch(e){clOk=false}
+  $('#clN').textContent=CL.length||'';$('#clList').innerHTML=CL.map(x=>`<option value="${esc(x.name)}">${esc([x.city,x.contact].filter(Boolean).join(', '))}</option>`).join('');return clOk}
+async function addCl(list){const now=new Date().toISOString();
+  const r=await sb(CP,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(list.map(x=>Object.assign({workspace_id:cfg.workspace,contact:'',phone:'',city:'',note:'',created_by:me(),created_at:now,updated_by:me(),updated_at:now},x)))});
+  if(!r.ok)throw new Error(r.status===409?'клиент с таким названием уже есть':r.status===404?NO_CL:'ответ '+r.status)}
+// Название из поля: известного клиента пишем так, как в базе, нового предлагаем добавить (заодно видно опечатку).
+async function useCl(raw){const n=cn(raw);if(!n)return '';if(!await loadCl())return n;const c=clFind(n);if(c)return c.name;
+  if(!confirm('Клиента «'+n+'» нет в базе. Добавить его?\n\nЕсли это опечатка, нажмите «Отмена» и выберите клиента из списка.'))return null;
+  await addCl([{name:n}]);await loadCl();return n}
+const missCl=()=>[...new Set(RES.map(x=>cn(x.client)).filter(n=>n&&!clFind(n)))];
+async function showCl(){$('#clRows').innerHTML='<div class="empty">Загружаю…</div>';await Promise.all([loadCl(),loadRes()]);drawCl()}
+function drawCl(){
+  const box=$('#clRows'),m=clOk?missCl():[];$('#clBox').hidden=!m.length;
+  if(m.length)$('#clText').textContent='В резервах есть клиенты, которых нет в базе ('+m.length+'): '+m.slice(0,6).join(', ')+(m.length>6?' и другие':'');
+  if(!clOk){box.innerHTML='<div class="empty">База клиентов недоступна: '+NO_CL+'</div>';return}
+  const q=cn($('#clQ').value).toLowerCase(),rows=CL.filter(x=>!q||[x.name,x.contact,x.phone,x.city,x.note].join(' ').toLowerCase().includes(q));
+  const held=n=>RES.filter(x=>x.client.toLowerCase()===n.toLowerCase()).reduce((a,x)=>a+Number(x.qty),0),kps=n=>archRows.filter(x=>cn(x.client).toLowerCase()===n.toLowerCase()).length;
+  box.innerHTML=rows.length?'<table><thead><tr><th>Название</th><th>Контактное лицо</th><th>Телефон</th><th>Город</th><th class="r">В резерве</th><th class="r">КП</th><th></th></tr></thead><tbody>'+rows.map(x=>`<tr><td class="cl">${esc(x.name)}${x.note?`<small style="font-weight:400">${esc(x.note)}</small>`:''}</td><td>${esc(x.contact)}</td><td>${esc(x.phone)}</td><td>${esc(x.city)}</td><td class="r">${held(x.name)||''}</td><td class="r">${kps(x.name)||''}</td><td class="r"><button class="lnk" type="button" data-ce="${x.id}">Править</button><button class="lnk" type="button" data-cd="${x.id}" style="color:#b3261e">Удалить</button></td></tr>`).join('')+'</tbody></table>'
+    :`<div class="empty">${CL.length?'Ничего не найдено':'Клиентов пока нет. Нажмите «+ Новый клиент»'}</div>`}
+$('#clQ').addEventListener('input',drawCl);
+$('#bClAll').onclick=async()=>{const b=$('#bClAll');b.disabled=true;try{await showCl();const seen=new Set(),m=missCl().filter(n=>!seen.has(n.toLowerCase())&&seen.add(n.toLowerCase()));if(m.length)await addCl(m.map(name=>({name})));await showCl();say('Добавлено клиентов: '+m.length,'ok')}catch(e){say('Не удалось добавить: '+(e.message||e),'err')}finally{b.disabled=false}};
+let ceCur=null;
+function openCl(c){ceCur=c||null;$('#ceTitle').textContent=c?'Клиент':'Новый клиент';for(const [id,k] of [['Name','name'],['Contact','contact'],['Phone','phone'],['City','city'],['Note','note']])$('#ce'+id).value=c?c[k]:'';
+  $('#ceHint').textContent=c?'Новое название сразу появится в резервах. В уже сохранённых КП останется прежнее.':'';$('#dCl').showModal();$('#ceName').focus()}
+$('#bClNew').onclick=()=>{if(clOk)openCl();else say('База клиентов недоступна: '+NO_CL,'err')};
+$('#ceCancel').onclick=()=>$('#dCl').close();
+$('#fCl').addEventListener('submit',e=>e.preventDefault());
+$('#fCl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#ceOk').click()}});
+const patchCl=(id,d)=>sb(CP+'?workspace_id=eq.'+WS()+'&id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({updated_by:me(),updated_at:new Date().toISOString()},d))});
+async function moveRes(from,to){if(from===to)return;const r=await sb(RP+WS()+'&client=eq.'+encodeURIComponent(from),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({client:to})});if(!r.ok)throw new Error('название в резервах не обновилось (ответ '+r.status+')')}
+$('#ceOk').onclick=async()=>{
+  const d={name:cn($('#ceName').value),contact:cn($('#ceContact').value),phone:cn($('#cePhone').value),city:cn($('#ceCity').value),note:cn($('#ceNote').value)},b=$('#ceOk'),c=ceCur;
+  if(!d.name){say('Впишите название клиента','err');$('#ceName').focus();return}
+  b.disabled=true;
+  try{
+    if(!await loadCl())throw new Error(NO_CL);
+    const twin=clFind(d.name);
+    if(twin&&(!c||twin.id!==c.id)){
+      if(!c)throw new Error('клиент «'+twin.name+'» уже есть в базе');
+      // Переименование в уже существующего клиента — это объединение двух записей.
+      if(!confirm('Клиент «'+twin.name+'» уже есть. Объединить? Резервы «'+c.name+'» перейдут к нему, а запись «'+c.name+'» будет удалена.'))return;
+      await moveRes(c.name,twin.name);const r=await patchCl(c.id,{deleted_at:new Date().toISOString()});if(!r.ok)throw new Error('ответ '+r.status);
+    }else if(c){const r=await patchCl(c.id,d);if(!r.ok)throw new Error(r.status===409?'клиент с таким названием уже есть':'ответ '+r.status);await moveRes(c.name,d.name)}
+    else await addCl([d]);
+    $('#dCl').close();await showCl();say('Сохранено','ok')
+  }catch(e){say('Не удалось сохранить: '+(e.message||e),'err')}finally{b.disabled=false}};
+$('#clRows').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-ce]'),del=e.target.closest('[data-cd]');if(ed){openCl(CL.find(x=>x.id===ed.dataset.ce));return}if(!del)return;
+  const c=CL.find(x=>x.id===del.dataset.cd);if(!c)return;
+  try{await loadRes();const h=RES.filter(x=>x.client.toLowerCase()===c.name.toLowerCase()).reduce((a,x)=>a+Number(x.qty),0);
+    if(h){say('У клиента «'+c.name+'» в резерве '+h+' шт. Сначала снимите резерв, потом удаляйте','err');return}
+    if(!confirm('Удалить клиента «'+c.name+'»? Его КП и история резервов сохранятся.'))return;
+    const r=await patchCl(c.id,{deleted_at:new Date().toISOString()});if(!r.ok)throw new Error('ответ '+r.status);await showCl();say('Клиент удалён','ok')
+  }catch(err){say('Не удалось удалить: '+(err.message||err),'err')}});
 
 /* Перенос из прежней общей таблицы: лист, где над столбцами клиентов стоит «Резервы», а после них столбец «Рез».
    Берём только резервы: приходы, закупочные цены и продажи из файла не читаются дальше этого окна и никуда не отправляются. */
@@ -952,7 +1035,8 @@ $('#fResImp').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
 $('#imCancel').onclick=()=>$('#dImp').close();
 $('#imOk').onclick=async()=>{const b=$('#imOk'),now=new Date().toISOString();b.disabled=true;
   try{const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(IMP.map(({found,...x})=>Object.assign({workspace_id:cfg.workspace,kp_num:null,created_by:'Таблица Excel',created_at:now},x)))});
-    if(!r.ok)throw new Error('ответ '+r.status);$('#dImp').close();const n=IMP.length;IMP=[];await showRes();say('Перенесено записей: '+n,'ok')
+    if(!r.ok)throw new Error('ответ '+r.status);$('#dImp').close();const n=IMP.length;IMP=[];await showRes();
+    if(await loadCl()){const seen=new Set(),m=missCl().filter(x=>!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()));if(m.length)await addCl(m.map(name=>({name}))).then(loadCl).catch(()=>0)}say('Перенесено записей: '+n,'ok')
   }catch(e){say('Не удалось перенести: '+(e.message||e),'err');b.disabled=false}};
 
 /* ---------- связка с планом зала (передача через localStorage 'sp-handoff') ---------- */
@@ -1115,7 +1199,7 @@ window.addEventListener('beforeunload',e=>{if(editing&&dirty&&K.rows.length){kee
   if(history.state&&history.state.kp)history.replaceState(null,'');
   $('#userName').textContent=St.manager||ses.email||'';
   render();docBar();loadThumbs();await loadList();
-  const h=showHand();if(location.hash==='#reserves'&&!h)document.querySelector('[data-tab=res]').click();
+  const h=showHand();const t0={'#reserves':'res','#clients':'cl'}[location.hash];loadCl();if(t0&&!h)document.querySelector('[data-tab='+t0+']').click();
   if(h&&$('#draftBox').hidden)openStart(h)})();
 })();
 </script>
