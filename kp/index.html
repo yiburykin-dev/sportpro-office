@@ -50,6 +50,7 @@ button{font:inherit;cursor:pointer}
 .resv{max-width:1180px;margin:10px auto 0;display:flex;gap:12px;align-items:center;background:#eaf7ef;border:1px solid #a8d8ba;border-radius:10px;padding:9px 14px}
 .resv[hidden]{display:none}.resv span{flex:1}
 .tag{display:inline-block;background:#e2f4e9;color:var(--ok);border-radius:9px;padding:1px 8px;font-size:11px;font-weight:500;margin-left:6px}
+.tag.off{background:#fdeceb;color:#b3261e}.tag{white-space:nowrap}td>.tag{margin-left:0}
 .sheet.many{max-width:1420px}
 .many .items{font-size:12px}.many .items td input.n[data-f=price]{width:84px!important}
 .items .tot td{font-weight:700;text-align:right}
@@ -882,7 +883,7 @@ $('#rsOk').onclick=async()=>{
     if(!r.ok)throw new Error('ответ '+r.status);
     $('#dRes').close();await afterRes();say('Поставлено в резерв, позиций: '+a.length,'ok')
   }catch(e){say('Не удалось поставить в резерв: '+(e.message||e),'err')}finally{b.disabled=false}};
-async function afterRes(){await loadRes();if(editing)render();else if(curTab==='cl')drawCl();else{drawRes();drawList()}}
+async function afterRes(){await loadRes();if(rMode==='released')await loadHist();if(editing)render();else if(curTab==='cl')drawCl();else{drawRes();drawList()}}
 $('#bResv').onclick=async()=>{
   if(!K.rows.some(r=>!r.own)){say('Добавьте товары, потом ставьте в резерв','err');return}
   if((dirty||!K.num)&&!await save())return;openRes(true)};
@@ -910,10 +911,25 @@ $('#bResvOff').onclick=()=>openOff(RES.filter(x=>x.kp_num===K.num));
 // Вкладка «Резервы».
 let rMode='matrix',HIST=[];
 const baseOf=x=>{const b=base&&base.by.get(x.akey.split('~')[0]);return b&&b.find(z=>z.akey===x.akey)};
+/* История: два события на резерв — «поставил» и «снял». Части одного резерва, снятого в несколько приёмов,
+   складываются обратно в одну постановку; перенос из Excel показан одной строкой. */
+function histEvents(){
+  const put=new Map(),out=[],xl=new Map();
+  RES.concat(HIST).forEach(x=>{
+    if(x.created_by==='Таблица Excel'){const g=xl.get(x.created_at)||{at:x.created_at,by:x.created_by,act:'xl',qty:0,n:0,article:'',name:'',client:'',note:''};g.qty+=Number(x.qty);g.n++;xl.set(x.created_at,g)}
+    else{const k=[x.akey,x.name,x.client,x.kp_num,x.created_by,x.created_at].join('|'),g=put.get(k)||{at:x.created_at,by:x.created_by,act:'put',qty:0,article:x.article,name:x.name,client:x.client,kp:x.kp_num,note:x.note};g.qty+=Number(x.qty);put.set(k,g)}
+    if(x.status==='released')out.push({at:x.released_at,by:x.released_by,act:'off',qty:Number(x.qty),article:x.article,name:x.name,client:x.client,kp:x.kp_num,note:x.release_note})});
+  return out.concat([...put.values()],[...xl.values()]).sort((a,b)=>new Date(b.at)-new Date(a.at))}
+function drawHist(q){
+  const box=$('#rList');box.classList.remove('mx');$('.home').classList.remove('wide');$('#rSum').textContent='Кто и когда поставил или снял резерв, новые записи сверху.';
+  const rows=histEvents().filter(x=>!q||[x.article,x.name,x.client,x.by,x.note,x.kp?'№ '+x.kp:''].join(' ').toLowerCase().includes(q)||(akey(q)&&akey(x.article).includes(akey(q))));
+  box.innerHTML=rows.length?'<table><thead><tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Артикул</th><th>Наименование</th><th class="r">Кол-во</th><th>Клиент</th><th>Примечание</th></tr></thead><tbody>'+rows.slice(0,1000).map(x=>`<tr><td>${day(x.at)}</td><td>${esc(x.by)}</td><td>${x.act==='off'?'<span class="tag off">снял</span>':x.act==='xl'?'<span class="tag">перенос</span>':'<span class="tag">поставил</span>'}</td><td>${esc(x.article)}</td><td class="cl">${x.act==='xl'?'Перенесено из Excel, записей: '+x.n:esc(x.name)}</td><td class="r">${x.qty}</td><td>${esc(x.client)}${x.kp?`<small>КП № ${x.kp}</small>`:''}</td><td style="white-space:normal">${esc(x.note)}</td></tr>`).join('')+'</tbody></table>'
+    :`<div class="empty">${q?'Ничего не найдено':'История пуста'}</div>`}
 async function drawRes(){
   const box=$('#rList'),q=$('#rQ').value.trim().toLowerCase();
   if(!resOk){box.innerHTML='<div class="empty">Резервы недоступны: '+NO_RES+'</div>';return}
-  const hist=rMode==='released',src=hist?HIST:RES,rows=src.filter(x=>!q||[x.article,x.name,x.client,x.created_by,x.released_by,x.note,x.release_note,x.kp_num?'№ '+x.kp_num:''].join(' ').toLowerCase().includes(q)||akey(x.article).includes(akey(q)||'\0'));
+  if(rMode==='released'){drawHist(q);return}
+  const hist=false,src=hist?HIST:RES,rows=src.filter(x=>!q||[x.article,x.name,x.client,x.created_by,x.released_by,x.note,x.release_note,x.kp_num?'№ '+x.kp_num:''].join(' ').toLowerCase().includes(q)||akey(x.article).includes(akey(q)||'\0'));
   const st=x=>{const f=baseOf(x);return f?Number(f.qty)||0:null};
   const mx=rMode==='matrix';$('.home').classList.toggle('wide',mx);box.classList.toggle('mx',mx);
   const lack=[...resBy.keys()].filter(k=>{const s=st({akey:k});return s!=null&&s<heldOf(k)}).length;
