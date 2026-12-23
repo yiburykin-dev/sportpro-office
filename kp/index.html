@@ -41,6 +41,17 @@ button{font:inherit;cursor:pointer}
 .pg{width:100%;border-collapse:collapse}.pg>*>tr>td{padding:0}
 .items{width:100%;border-collapse:collapse;font-size:12.5px}
 .items th,.items td{border:1px solid #9aa5b5;padding:4px 6px;vertical-align:middle}
+.fld{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.types4{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.types4 button{border:0;border-right:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 11px;font-size:13px;white-space:nowrap;flex:1}
+.types4 button:last-child{border-right:0}
+.types4 button:hover{background:#f0f6ff}
+.types4 button[aria-pressed=true]{background:var(--acc);color:#fff}
+.resv{max-width:1180px;margin:10px auto 0;display:flex;gap:12px;align-items:center;background:#eaf7ef;border:1px solid #a8d8ba;border-radius:10px;padding:9px 14px}
+.resv[hidden]{display:none}.resv span{flex:1}
+.tag{display:inline-block;background:#e2f4e9;color:var(--ok);border-radius:9px;padding:1px 8px;font-size:11px;font-weight:500;margin-left:6px}
+.sheet.many{max-width:1420px}
+.many .items{font-size:12px}.many .items td input.n[data-f=price]{width:84px!important}
 .items .tot td{font-weight:700;text-align:right}
 .items th{background:#eef2f7;text-align:center;font-weight:600}
 td.c{text-align:center}td.r{text-align:right;white-space:nowrap}
@@ -164,10 +175,12 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   .meta input{border-color:transparent}
   .items{font-size:11.5px}
   .items th,.items td{padding:2px 5px}
-  .items th:nth-last-child(2),.items td:nth-last-child(2){border-right:1px solid #9aa5b5}
+  .items .lc{border-right:1px solid #9aa5b5}
   .items tr{break-inside:avoid}
   .items img.ph{width:50px;height:50px}
   .items [data-f=desc]{min-width:205px}
+  .two .items [data-f=desc]{min-width:160px}
+  .many .items{font-size:10px}.many .items [data-f=desc]{min-width:120px}.many .items th,.many .items td{padding:1px 3px}
   .tight .items img.ph{width:35px;height:35px}
   .tight .items th,.tight .items td{padding:1px 5px}
   .tight .meta{margin-bottom:5px}.tight .sums{margin:4px 0}
@@ -189,6 +202,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   <button class="btn ed-only" id="bList" type="button">Список КП</button>
   <div class="doc"><b id="docName">Коммерческие предложения</b><span class="ed-only" id="docState"></span></div>
   <span class="sp"></span>
+  <button class="btn ed-only" id="bResv" type="button">Поставить в резерв</button>
   <button class="btn ed-only" id="bPlan" type="button" title="Поставить тренажёры из этого КП на план зала">В план зала</button>
   <button class="btn ed-only" id="bCopy" type="button" title="Сохранить как новое КП с новым номером">Сделать копию</button>
   <button class="btn ed-only" id="bSave" type="button" title="Ctrl+S">Сохранить</button>
@@ -210,13 +224,14 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 
 <div class="ed-only">
 <div class="params no-print" id="params">
-  <label>Тип цен<select id="pType"><option value="opt">ОПТ</option><option value="opt1">ОПТ 1</option><option value="opt2">ОПТ 2</option><option value="opt3">ОПТ 3</option></select></label>
+  <div class="fld">Тип цен, можно несколько<div class="types4" id="pTypes"></div></div>
   <label>Валюта КП<select id="pCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
   <label>Курс, тенге за 1 $<input id="pRate" type="number" min="0" step="0.01"></label>
   <label>Округление цены<select id="pRound"><option value="1">до 1 тенге</option><option value="100">до 100 тенге</option><option value="1000">до 1 000 тенге</option><option value="10000">до 10 000 тенге</option></select></label>
-  <label>Скидка, %<input id="pDisc" type="number" min="0" max="100" step="0.5" placeholder="0" style="min-width:80px;width:90px"></label>
   <span class="hint" id="pHint"></span>
 </div>
+
+<div class="resv no-print" id="resvBox" hidden><span id="resvText"></span><button class="btn" id="bResvOff" type="button">Снять отметку</button></div>
 
 <div class="find no-print">
   <button class="btn pri" id="bCat" type="button">+ Из каталога</button>
@@ -237,7 +252,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
     <div><b>Валюта КП:</b> <span id="curName"></span></div>
   </div>
   <table class="items">
-    <thead><tr><th>№</th><th>Фото</th><th>Артикул</th><th>Наименование</th><th>Описание</th><th>Кол-во</th><th>Ед. изм.</th><th>Цена</th><th>Сумма</th><th>Наличие</th><th class="no-print"></th></tr></thead>
+    <thead id="cols"></thead>
     <tbody id="rows"></tbody><tbody id="tot"></tbody>
   </table>
   <div class="addrow no-print"><button class="btn" type="button" data-cat>+ Добавить из каталога</button></div>
@@ -259,7 +274,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   <h2 id="sTitle">Новое коммерческое предложение</h2>
   <label>Для кого (организация)<input id="sClient" placeholder="название контрагента"></label>
   <div class="row2">
-    <label>Тип цен<select id="sType"><option value="opt">ОПТ</option><option value="opt1">ОПТ 1</option><option value="opt2">ОПТ 2</option><option value="opt3">ОПТ 3</option></select></label>
+    <div class="fld">Тип цен, можно несколько<div class="types4" id="sTypes"></div></div>
     <label>Валюта КП<select id="sCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
   </div>
   <div class="row2">
@@ -353,9 +368,20 @@ const defNote='Цены на товары в данном коммерческо
 const SET_KEY=own(SET0),DRAFT_KEY=own(DRAFT0);
 const St=Object.assign({manager:'',sign:'',stamp:'',qr1:'https://sportpro.kz',qr2:'',qr3:'https://wa.me/77057563938',note:defNote,rate:0,round:1000,type:'opt3',cur:'KZT'},rd(SET_KEY,{}));
 const IG='https://www.instagram.com/sportpro.kz/';if(!St.igSet){if(!St.qr2)St.qr2=IG;St.igSet=1}
+// Виды цен. Один выбран — колонки «Цена» и «Сумма», несколько — такая пара для каждого.
+const TY=[['opt','ОПТ'],['opt1','ОПТ 1'],['opt2','ОПТ 2'],['opt3','ОПТ 3']],tyName=t=>TY.find(x=>x[0]===t)[1];
+const cleanTypes=a=>{const r=TY.map(x=>x[0]).filter(t=>(a||[]).includes(t));return r.length?r:['opt3']};
+St.types=cleanTypes(St.types||[St.type]);delete St.type;
+// КП, сохранённые до выбора нескольких цен: один вид цены, одна ручная цена, могла быть скидка.
+function norm(d){const old=d.type;d.types=cleanTypes(d.types||[old]);delete d.type;
+  d.rows=(d.rows||[]).map(r=>{const x=Object.assign({},r);if(!x.man)x.man=x.manual!=null&&x.manual!==''?{[d.types[0]]:Number(x.manual)}:{};delete x.manual;return x});return d}
+function typeBtns(el,get,set){const draw=()=>{const on=get();el.innerHTML=TY.map(([t,l])=>`<button type="button" data-ty="${t}" aria-pressed="${on.includes(t)}">${l}</button>`).join('')};
+  el.onclick=e=>{const b=e.target.closest('[data-ty]');if(!b)return;const t=b.dataset.ty,on=get();
+    if(on.length===1&&on[0]===t){say('Нужен хотя бы один вид цены');return}
+    set(cleanTypes(on.includes(t)?on.filter(x=>x!==t):on.concat(t)));draw()};return draw}
 const saveSettings=()=>localStorage.setItem(SET_KEY,JSON.stringify(St));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fresh=()=>({num:0,date:today(),client:'',type:St.type,cur:St.cur,rate:St.rate,round:St.round,disc:0,manager:St.manager,note:St.note,rows:[]});
+const fresh=()=>({num:0,date:today(),client:'',types:St.types.slice(),cur:St.cur,rate:St.rate,round:St.round,resv:null,manager:St.manager,note:St.note,rows:[]});
 let K=fresh(),dirty=false,saving=false,rev=0,ver='',editing=false;
 if(!St.manager){const pr=(rd('workspace-tables.userProfiles',{})||{})[(ses.email||'').toLowerCase()];if(pr&&(pr.displayName||pr.name))St.manager=pr.displayName||pr.name}
 let sayT=0;
@@ -378,10 +404,12 @@ function loadThumbs(){return thumbP||(thumbP=Promise.all([0,1,2,3,4].map(i=>fetc
 const roundTo=(v,s)=>Math.round(v/s)*s;
 // Все цены ровно 1 $ — заглушка в Битриксе, а не цена: считаем, что цены нет.
 const isStub=p=>{const v=['opt','opt1','opt2','opt3'].map(k=>p[k]).filter(x=>x!=null);return v.length>1&&v.every(x=>Number(x)===1)};
-const priceUsd=r=>{const v=r.p&&!isStub(r.p)?r.p[K.type]:null;return typeof v==='number'?v:null};
-function price(r){
-  if(r.manual!=null&&r.manual!=='')return Number(r.manual)||0;
-  const u=priceUsd(r);if(u==null)return 0;
+const priceUsd=(r,t)=>{const v=r.p&&!isStub(r.p)?r.p[t]:null;return typeof v==='number'?v:null};
+// Ручная цена своя у каждого вида. У товара без цен в базе одна введённая цена действует для всех видов, пока не вписали другую.
+function manOf(r,t){const m=r.man||{};if(m[t]!=null)return m[t];if(priceUsd(r,t)!=null)return null;const v=TY.map(x=>m[x[0]]).find(x=>x!=null);return v==null?null:v}
+function price(r,t){
+  const m=manOf(r,t);if(m!=null)return Number(m)||0;
+  const u=priceUsd(r,t);if(u==null)return 0;
   return K.cur==='USD'?Math.round(u*100)/100:roundTo(u*(Number(K.rate)||0),Number(K.round)||1)}
 const fmt=n=>K.cur==='USD'?Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(n||0).toLocaleString('ru-RU');
 const unitName=()=>K.cur==='USD'?'USD':'тенге';
@@ -393,29 +421,29 @@ function availText(r){
   return 'под заказ'}
 const lowStock=r=>(Number(r.qty)||0)>(Number(r.stock)||0)&&r.stock!=null;
 function totals(){
-  let sum=0,w=0,v=0,wMiss=0,vMiss=0;
-  K.rows.forEach(r=>{const q=Number(r.qty)||0;sum+=q*price(r);
+  const sums=K.types.map(()=>0);let w=0,v=0,wMiss=0,vMiss=0;
+  K.rows.forEach(r=>{const q=Number(r.qty)||0;K.types.forEach((t,i)=>{sums[i]+=q*price(r,t)});
     if(r.weight)w+=q*r.weight;else wMiss++;
     if(r.l&&r.w&&r.h)v+=q*r.l*r.w*r.h/1e9;else vMiss++});
-  const disc=Math.min(100,Math.max(0,Number(K.disc)||0)),off=K.cur==='USD'?Math.round(sum*disc)/100:Math.round(sum*disc/100);
-  return{sum,w,v,wMiss,vMiss,disc,off,pay:Math.round((sum-off)*100)/100}}
+  return{sums:sums.map(x=>Math.round(x*100)/100),w,v,wMiss,vMiss}}
+const sumText=t=>K.types.length>1?'на сумму: '+K.types.map((k,i)=>tyName(k)+' — '+fmt(t.sums[i])+' '+unitName()).join('; '):'на сумму '+fmt(t.sums[0])+' '+unitName();
 const dateLong=iso=>{try{return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00')).replace(/\s*г\.?$/,'')+' г.'}catch(e){return iso}};
 
 /* ---------- отрисовка ---------- */
 const titleText=()=>'Коммерческое предложение № '+(K.num||'—')+' от '+dateLong(K.date);
 function render(){
-  $('#pType').value=K.type;$('#pCur').value=K.cur;$('#pRate').value=K.rate||'';$('#pRound').value=String(K.round);
-  if(document.activeElement!==$('#pDisc'))$('#pDisc').value=K.disc||'';
+  drawTypes();drawResv();$('#pCur').value=K.cur;$('#pRate').value=K.rate||'';$('#pRound').value=String(K.round);
   $('#pRate').disabled=false;$('#pRound').disabled=K.cur==='USD';
   $('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0';
   $('#title').textContent=titleText();
   if(document.activeElement!==$('#client'))$('#client').value=K.client||'';
   $('#curName').textContent=K.cur==='USD'?'доллары США (USD)':'тенге (KZT)';
-  const tb=$('#rows');
-  if(!K.rows.length){tb.innerHTML='<tr><td colspan="11" class="empty">Пока нет ни одной позиции<br><button class="btn pri no-print" type="button" data-cat>+ Выбрать из каталога</button></td></tr>'}
+  const tb=$('#rows'),many=K.types.length>1,step=K.cur==='USD'?'0.01':'1';
+  $('#sheet').classList.toggle('two',K.types.length===2);$('#sheet').classList.toggle('many',K.types.length>2);
+  $('#cols').innerHTML='<tr><th>№</th><th>Фото</th><th>Артикул</th><th>Наименование</th><th>Описание</th><th>Кол-во</th><th>Ед. изм.</th>'+K.types.map(t=>many?`<th>Цена ${tyName(t).replace(' ','&nbsp;')}</th><th>Сумма ${tyName(t).replace(' ','&nbsp;')}</th>`:'<th>Цена</th><th>Сумма</th>').join('')+'<th class="lc">Наличие</th><th class="no-print"></th></tr>';
+  if(!K.rows.length){tb.innerHTML=`<tr><td colspan="${9+K.types.length*2}" class="empty">Пока нет ни одной позиции<br><button class="btn pri no-print" type="button" data-cat>+ Выбрать из каталога</button></td></tr>`}
   else tb.innerHTML=K.rows.map((r,i)=>{
-    const p=price(r),ph=thumbs.get(akey(r.article)),link='https://sportpro.kz/catalog/?q='+encodeURIComponent(r.article);
-    const hasP=priceUsd(r)!=null;
+    const ph=thumbs.get(akey(r.article)),link='https://sportpro.kz/catalog/?q='+encodeURIComponent(r.article);
     return `<tr data-i="${i}" class="${lowStock(r)?'warn':''}">
 <td class="c">${i+1}</td>
 <td class="c">${ph?`<img class="ph" src="${ph}" alt="">`:''}</td>
@@ -424,21 +452,20 @@ function render(){
 <td><div class="ed" contenteditable="plaintext-only" data-f="desc">${esc(r.desc)}</div></td>
 <td class="c"><input class="n" data-f="qty" type="number" min="0" step="1" value="${esc(r.qty)}"></td>
 <td class="c"><input class="u" data-f="unit" value="${esc(r.unit||'шт.')}"></td>
-<td class="r"><input class="n" data-f="price" type="number" min="0" step="${K.cur==='USD'?'0.01':'1'}" value="${p}" style="width:104px"><span class="pp">${fmt(p)}</span>${hasP?'':'<span class="no-print" style="color:#c0392b;font-size:11px" title="В базе нет цены этого типа (или стоит заглушка 1 $)"> нет цены</span>'}${r.manual!=null&&r.manual!==''?'<button class="auto" data-act="auto">вернуть авто</button>':''}</td>
-<td class="r" data-sum>${fmt((Number(r.qty)||0)*p)}</td>
-<td class="stk"><div class="ed" contenteditable="plaintext-only" data-f="avail">${esc(availText(r))}</div><div class="no-print left" style="font-size:11px"${lowStock(r)?'':' hidden'}>на складе: ${Number(r.stock)||0}</div></td>
+${K.types.map(t=>{const p=price(r,t),own=(r.man||{})[t]!=null;return `<td class="r"><input class="n" data-f="price" data-t="${t}" type="number" min="0" step="${step}" value="${p}" style="width:104px"><span class="pp">${fmt(p)}</span>${priceUsd(r,t)!=null?'':'<span class="no-print" style="color:#c0392b;font-size:11px;display:block" title="В базе нет цены этого вида (или стоит 1 $: распродажа)">нет цены в базе</span>'}${own?`<button class="auto" data-act="auto" data-t="${t}">вернуть авто</button>`:''}</td>
+<td class="r" data-sum="${t}">${fmt((Number(r.qty)||0)*p)}</td>`}).join('')}
+<td class="stk lc"><div class="ed" contenteditable="plaintext-only" data-f="avail">${esc(availText(r))}</div><div class="no-print left" style="font-size:11px"${lowStock(r)?'':' hidden'}>на складе: ${Number(r.stock)||0}</div></td>
 <td class="no-print c"><button class="del" data-act="del" title="Убрать строку">×</button></td></tr>`}).join('');
   renderSums();renderFoot();
 }
 function renderSums(){
   const t=totals();
-  const rows=$('#rows').querySelectorAll('tr[data-i]');rows.forEach(tr=>{const r=K.rows[tr.dataset.i];if(r)tr.querySelector('[data-sum]').textContent=fmt((Number(r.qty)||0)*price(r))});
+  const rows=$('#rows').querySelectorAll('tr[data-i]');rows.forEach(tr=>{const r=K.rows[tr.dataset.i];if(r)tr.querySelectorAll('[data-sum]').forEach(c=>{c.textContent=fmt((Number(r.qty)||0)*price(r,c.dataset.sum))})});
   const n=K.rows.length;
   $('#sheet').classList.toggle('tight',n>5&&n<9);
-  const tr=(l,v)=>`<tr class="tot"><td colspan="8">${l}</td><td style="white-space:nowrap">${v}</td><td></td><td class="no-print"></td></tr>`;
-  $('#tot').innerHTML=!n?'':t.disc?tr('Сумма без скидки:',fmt(t.sum))+tr('Скидка '+fmt2(t.disc)+'%:','−'+fmt(t.off))+tr('Итого со скидкой:',fmt(t.pay)):tr('Итого:',fmt(t.sum));
+  $('#tot').innerHTML=n?'<tr class="tot"><td colspan="8">Итого:</td>'+t.sums.map((x,i)=>(i?'<td></td>':'')+`<td style="white-space:nowrap">${fmt(x)}</td>`).join('')+'<td class="lc"></td><td class="no-print"></td></tr>':'';
   const note=(a,b)=>a?` <span class="no-print" style="color:var(--warn)">(нет данных у ${a} поз.)</span>`:'';
-  $('#sums').innerHTML=n?`<div>Всего наименований ${n} на сумму ${fmt(t.pay)} ${unitName()}</div>
+  $('#sums').innerHTML=n?`<div>Всего наименований ${n} ${sumText(t)}</div>
 <div>Общий вес товаров в КП: ${t.w?Math.round(t.w*10)/10+' кг':''}${note(t.wMiss)}</div>
 <div>Общий объем товаров в КП: ${t.v?(Math.round(t.v*100)/100).toLocaleString('ru-RU')+' м³':''}${note(t.vMiss)}</div>`:'';
   const nt=$('#note');if(document.activeElement!==nt)nt.textContent=K.note||'';
@@ -463,7 +490,7 @@ async function save(opts={}){
   saving=true;docBar();const my=rev;
   try{
     const now=new Date().toISOString(),t=totals();
-    const body=d=>({data:d,client:d.client||'',total:t.pay,currency:d.cur,manager:d.manager||'',updated_at:now});
+    const body=d=>({data:d,client:d.client||'',total:t.sums[0],currency:d.cur,manager:d.manager||'',updated_at:now});
     if(K.num&&!opts.asNew){
       // Сохраняем, только если КП за это время не изменил кто-то другой.
       const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+K.num+(ver?'&updated_at=eq.'+encodeURIComponent(ver):'')+'&select=num',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body(K))});
@@ -475,12 +502,12 @@ async function save(opts={}){
         const g=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num&order=num.desc&limit=1');
         if(!g.ok){const tx=await g.text();throw new Error(g.status===404?'таблица sportpro_kp не создана (выполните supabase/kp-docs.sql)':tx)}
         const rows=await g.json(),num=Math.max(FIRST,(rows[0]?rows[0].num:0)+1);
-        const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(Object.assign({},K,{num,date}))))});
+        const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(Object.assign({},K,{num,date,resv:opts.asNew?null:K.resv}))))});
         if(r.status===409)continue;
         if(!r.ok)throw new Error(await r.text());
         done=num}
       if(!done)throw new Error('не удалось получить номер, повторите');
-      K.num=done;K.date=date;
+      K.num=done;K.date=date;if(opts.asNew){K.resv=null;drawResv()}
     }
     ver=now;dirty=rev!==my;if(!dirty)dropDraft();
     $('#title').textContent=titleText();say('Сохранено: КП № '+K.num,'ok');return true;
@@ -491,10 +518,11 @@ async function save(opts={}){
 const FIRST=7; // номера до 6 заняты КП из прежней формы
 let skipPop=false;
 function openDoc(doc,v,isDirty=false){
-  K=Object.assign(fresh(),doc);if(!K.manager)K.manager=St.manager;ver=v||'';dirty=isDirty;rev++;
+  const had=Number(doc.disc)||0;K=norm(Object.assign(fresh(),doc,doc.types?{}:{types:null}));delete K.disc;if(!K.manager)K.manager=St.manager;ver=v||'';dirty=isDirty;rev++;
   editing=true;document.body.classList.remove('is-home');$('#q').value='';$('#client').value=K.client||'';$('#note').blur();
   if(!(history.state&&history.state.kp))history.pushState({kp:1},'');
-  render();docBar();window.scrollTo(0,0)}
+  render();docBar();window.scrollTo(0,0);
+  if(had)say('В этом КП была скидка '+had+'%. Поле скидки убрано, сумма показана без неё','err')}
 function goHome(){
   editing=false;dirty=false;K=fresh();ver='';document.body.classList.add('is-home');say('');docBar();
   if(history.state&&history.state.kp){skipPop=true;history.back()}
@@ -550,13 +578,13 @@ function descOf(x){
   if(x.weight_kg)out.push('Вес: '+Number(x.weight_kg).toLocaleString('ru-RU')+' кг');
   return out.join('\n')||p}
 const rowKey=r=>r.akey||akey(r.article);
-const rowOf=(x,qty)=>({akey:x.akey,article:x.article,name:x.name,desc:descOf(x),qty,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,manual:null});
+const rowOf=(x,qty)=>({akey:x.akey,article:x.article,name:x.name,desc:descOf(x),qty,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,man:{}});
 function addItem(x){
   const same=K.rows.find(r=>rowKey(r)===x.akey);
   if(same)same.qty=(Number(same.qty)||0)+1;
   else K.rows.push(rowOf(x,1));
   touch();render();return same?same.qty:1}
-const showPrice=x=>{const u=priceUsd({p:x});if(u==null)return null;return K.cur==='USD'?fmt(u)+' $':K.rate>0?fmt(price({p:x}))+' ₸':fmt2(u)+' $'};
+const showPrice=x=>{const a=K.types.map(t=>{const u=priceUsd({p:x},t);if(u==null)return '';return (K.types.length>1?tyName(t)+': ':'')+(K.cur==='USD'?fmt(u)+' $':K.rate>0?fmt(price({p:x},t))+' ₸':fmt2(u)+' $')}).filter(Boolean);return a.length?a.join('<br>'):null};
 const fmt2=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
 
 /* ---------- строка быстрого поиска ---------- */
@@ -651,7 +679,7 @@ $('#rows').addEventListener('input',e=>{
   else if(f==='unit')r.unit=v;
   else if(f==='desc')r.desc=v;
   else if(f==='avail')r.avail=v;
-  else if(f==='price'){r.manual=v===''?null:Number(v)}
+  else if(f==='price'){const m=r.man||(r.man={});if(v==='')delete m[e.target.dataset.t];else m[e.target.dataset.t]=Number(v)}
   touch();
   // Строку не перерисовываем: иначе при наборе «20» поле теряет вторую цифру.
   if(f==='qty')stockCell(tr,r);
@@ -662,35 +690,45 @@ $('#rows').addEventListener('change',e=>{if(e.target.dataset.f==='price')render(
 $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const tr=b.closest('tr[data-i]');const i=Number(tr.dataset.i);
   if(b.dataset.act==='del'){K.rows.splice(i,1);touch();render()}
-  if(b.dataset.act==='auto'){K.rows[i].manual=null;touch();render()}});
-$('#pDisc').addEventListener('input',e=>{K.disc=Math.min(100,Math.max(0,Number(e.target.value)||0));touch();renderSums()});
+  if(b.dataset.act==='auto'){delete K.rows[i].man[b.dataset.t];touch();render()}});
 $('#client').addEventListener('input',e=>{K.client=e.target.value;touch()});
 $('#note').addEventListener('input',e=>{K.note=e.target.textContent;touch()});
-['pType','pCur','pRate','pRound'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+const drawTypes=typeBtns($('#pTypes'),()=>K.types,v=>{K.types=v;St.types=v.slice();saveSettings();touch();render()});
+['pCur','pRate','pRound'].forEach(id=>$('#'+id).addEventListener('input',()=>{
   const was=K.cur;
-  K.type=$('#pType').value;K.cur=$('#pCur').value;K.rate=Number($('#pRate').value)||0;
+  K.cur=$('#pCur').value;K.rate=Number($('#pRate').value)||0;
   // Цены, введённые вручную, переводим в новую валюту по курсу; без курса возвращаем автоматические.
-  if(was!==K.cur)K.rows.forEach(r=>{if(r.manual==null||r.manual==='')return;
-    r.manual=!(K.rate>0)?null:K.cur==='USD'?Math.round(r.manual/K.rate*100)/100:roundTo(r.manual*K.rate,Number($('#pRound').value)||1)});K.round=Number($('#pRound').value)||1;
-  St.type=K.type;St.cur=K.cur;St.rate=K.rate;St.round=K.round;saveSettings();touch();
-  if(document.activeElement&&document.activeElement.id==='pRate'){renderSums();$('#rows').querySelectorAll('tr[data-i]').forEach(tr=>{const r=K.rows[tr.dataset.i];const inp=tr.querySelector('[data-f=price]');if(r&&inp&&document.activeElement!==inp)inp.value=price(r)});$('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0'}
+  if(was!==K.cur)K.rows.forEach(r=>{const m=r.man||{};Object.keys(m).forEach(t=>{
+    if(!(K.rate>0))delete m[t];else m[t]=K.cur==='USD'?Math.round(m[t]/K.rate*100)/100:roundTo(m[t]*K.rate,Number($('#pRound').value)||1)})});
+  K.round=Number($('#pRound').value)||1;
+  St.cur=K.cur;St.rate=K.rate;St.round=K.round;saveSettings();touch();
+  if(document.activeElement&&document.activeElement.id==='pRate'){renderSums();$('#rows').querySelectorAll('tr[data-i]').forEach(tr=>{const r=K.rows[tr.dataset.i];if(r)tr.querySelectorAll('[data-f=price]').forEach(inp=>{inp.value=price(r,inp.dataset.t)})});$('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0'}
   else render()}));
 
 /* ---------- новое КП ---------- */
 const dStart=$('#dStart');
-let fromPlan=null;
+let fromPlan=null,sSel=St.types.slice();
+const drawStart=typeBtns($('#sTypes'),()=>sSel,v=>{sSel=v});
 function openStart(h){
   fromPlan=h&&h.rows?h:null;$('#sTitle').textContent=fromPlan?'КП по плану «'+fromPlan.plan+'»':'Новое коммерческое предложение';
-  $('#sClient').value='';$('#sType').value=St.type;$('#sCur').value=St.cur;$('#sRate').value=St.rate||'';$('#sRound').value=String(St.round);
+  $('#sClient').value='';sSel=St.types.slice();drawStart();$('#sCur').value=St.cur;$('#sRate').value=St.rate||'';$('#sRound').value=String(St.round);
   dStart.showModal();setTimeout(()=>$('#sClient').focus(),50)}
 // Пока есть несохранённый черновик, другое КП не открываем: иначе черновик затрётся.
 const draftBlocks=()=>{if($('#draftBox').hidden)return false;say('Сначала продолжите или удалите несохранённый черновик','err');return true};
 $('#bNew').onclick=()=>{if(!draftBlocks())openStart(null)};
 $('#sCancel').onclick=()=>dStart.close();
 $('#fStart').addEventListener('submit',()=>{
-  St.type=$('#sType').value;St.cur=$('#sCur').value;St.rate=Number($('#sRate').value)||0;St.round=Number($('#sRound').value)||1;saveSettings();
+  St.types=sSel.slice();St.cur=$('#sCur').value;St.rate=Number($('#sRate').value)||0;St.round=Number($('#sRound').value)||1;saveSettings();
   const doc=Object.assign(fresh(),{client:$('#sClient').value.trim()});
   if(fromPlan)buildFromPlan(doc,fromPlan);else{openDoc(doc,'');$('#q').focus()}});
+
+/* ---------- резерв: пока отметка на КП, остатки не меняет. Модуль «Резервы» возьмёт отмеченные КП (data.resv) ---------- */
+function drawResv(){const r=K.resv;$('#resvBox').hidden=!r;$('#bResv').hidden=!!r;
+  if(r)$('#resvText').textContent='Отмечено для резерва '+new Date(r.at).toLocaleDateString('ru-RU')+(r.by?', '+r.by:'')+'. Остаток на складе пока не уменьшается: модуль «Резервы» ещё не подключён.'}
+async function setResv(v){const was=K.resv;if(!K.rows.length){say('Добавьте товары, потом ставьте в резерв','err');return}
+  K.resv=v;touch();drawResv();if(await save())say(v?'КП № '+K.num+' отмечено для резерва':'Отметка резерва снята','ok');else{K.resv=was;drawResv()}}
+$('#bResv').onclick=()=>setResv({at:new Date().toISOString(),by:St.manager||ses.email||''});
+$('#bResvOff').onclick=()=>setResv(null);
 
 /* ---------- связка с планом зала (передача через localStorage 'sp-handoff') ---------- */
 const HAND='sp-handoff';
@@ -704,7 +742,7 @@ async function buildFromPlan(doc,h){
     const [c,[,ic]]=await Promise.all([loadCat(),rawCat()]);const twins=[],lost=[];
     const nk=v=>skey(v).replace(/[^a-zа-я0-9]/g,'');
     h.rows.forEach(r=>{
-      if(!r.article){doc.rows.push({akey:'t:'+r.name,article:'',name:r.name,desc:'',qty:r.qty,unit:'шт.',p:{},stock:null,avail:null,manual:null});lost.push(r.name);return}
+      if(!r.article){doc.rows.push({akey:'t:'+r.name,article:'',name:r.name,desc:'',qty:r.qty,unit:'шт.',p:{},stock:null,avail:null,man:{}});lost.push(r.name);return}
       // Под артикулом два товара: берём с тем же названием, что в плане, иначе тот, которого больше на складе.
       const list=c.cards(r.article).slice().sort((a,b)=>(Number(b.qty)||0)-(Number(a.qty)||0));
       const x=list.find(x=>nk(x.name)===nk(r.name||(ic[r.article]||{}).name))||list[0];
@@ -749,27 +787,27 @@ function qrPng(u){const q=qrcode(0,'M');q.addData(u);q.make();const n=q.getModul
 async function makeXls(){
   const X=await loadXls();await loadThumbs();
   const wb=new X.Workbook(),ws=wb.addWorksheet('КП № '+K.num,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.35,right:.35,top:.35,bottom:.35,header:0,footer:0}},views:[{showGridLines:false}]});
-  const wd=[5,11,14,36,40,8,8,14,15,20];wd.forEach((w,i)=>{ws.getColumn(i+1).width=w});
+  const T=K.types,nT=T.length,many=nT>1,N=8+nT*2,A=c=>String.fromCharCode(64+c),wd=[5,11,14,nT>2?30:36,nT>2?30:40,8,8,...T.flatMap(()=>[14,15]),20];wd.forEach((w,i)=>{ws.getColumn(i+1).width=w});
   const px=wd.map(w=>Math.round(w*7+5)),line={style:'thin',color:{argb:'FF9AA5B5'}},box={top:line,left:line,bottom:line,right:line};
   // Картинки ставим по точным смещениям (1 px = 9525 EMU): x от левого края листа, y от верха строки.
   const put=(im,x,row,y,h)=>{let c=0;while(c<px.length-1&&x>=px[c]){x-=px[c];c++}
     ws.addImage(wb.addImage({base64:im.base64,extension:'png'}),{tl:{nativeCol:c,nativeColOff:Math.round(x*9525),nativeRow:row-1,nativeRowOff:Math.round(y*9525)},ext:{width:Math.round(im.w*h/im.h),height:h},editAs:'oneCell'})};
-  const total=px.reduce((a,b)=>a+b,0),wide=(r,v,o={})=>{ws.mergeCells(r,1,r,10);const c=ws.getCell(r,1);c.value=v;c.alignment={horizontal:o.c?'center':'left',vertical:'middle',wrapText:true};c.font={name:'Arial',size:o.s||10,bold:!!o.b};if(o.h)ws.getRow(r).height=o.h;return c};
+  const total=px.reduce((a,b)=>a+b,0),wide=(r,v,o={})=>{ws.mergeCells(r,1,r,N);const c=ws.getCell(r,1);c.value=v;c.alignment={horizontal:o.c?'center':'left',vertical:'middle',wrapText:true};c.font={name:'Arial',size:o.s||10,bold:!!o.b};if(o.h)ws.getRow(r).height=o.h;return c};
   const logo=await pic('../assets/kp-logo.png');ws.getRow(1).height=34;put(logo,(total-logo.w*36/logo.h)/2,1,4,36);
   wide(2,'sportpro.kz      +7 705 756 3938      info@sportpro.kz',{c:1});
   wide(3,titleText(),{c:1,b:1,s:14,h:26});
   const lab=(r,a,b)=>{wide(r,{richText:[{font:{name:'Arial',size:10,bold:true},text:a+' '},{font:{name:'Arial',size:10},text:b}]})};
   lab(4,'Поставщик:','ИП Бурыкина Ю.С. ИНН 820504450310 Г. Петропавловск, ул. Батыр Баяна, 7');lab(5,'Предложение составлено для:',K.client||'');lab(6,'Валюта КП:',K.cur==='USD'?'доллары США (USD)':'тенге (KZT)');
   const H=8,nf=K.cur==='USD'?'#,##0.00':'#,##0';
-  ['№','Фото','Артикул','Наименование','Описание','Кол-во','Ед. изм.','Цена','Сумма','Наличие'].forEach((t,i)=>{const c=ws.getCell(H,i+1);c.value=t;c.font={name:'Arial',size:10,bold:true};c.alignment={horizontal:'center',vertical:'middle'};c.border=box;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF2F7'}}});
-  for(let i=0;i<K.rows.length;i++){const r=K.rows[i],n=H+1+i,p=price(r),q=Number(r.qty)||0,desc=String(r.desc||'');
-    ws.getRow(n).height=Math.max(52,Math.ceil(desc.split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/42)),0))*13+6);
-    [i+1,'',r.article,r.name,desc,q,r.unit||'шт.',p,{formula:`F${n}*H${n}`,result:q*p},availText(r)].forEach((v,j)=>{const c=ws.getCell(n,j+1);c.value=v;c.font={name:'Arial',size:10};c.border=box;c.alignment={vertical:'middle',wrapText:true,horizontal:[3,4,9].includes(j)?'left':j===7||j===8?'right':'center'};if(j===7||j===8)c.numFmt=nf});
+  ['№','Фото','Артикул','Наименование','Описание','Кол-во','Ед. изм.',...T.flatMap(t=>many?['Цена '+tyName(t),'Сумма '+tyName(t)]:['Цена','Сумма']),'Наличие'].forEach((t,i)=>{const c=ws.getCell(H,i+1);c.value=t;c.font={name:'Arial',size:10,bold:true};c.alignment={horizontal:'center',vertical:'middle'};c.border=box;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEEF2F7'}}});
+  for(let i=0;i<K.rows.length;i++){const r=K.rows[i],n=H+1+i,q=Number(r.qty)||0,desc=String(r.desc||'');
+    ws.getRow(n).height=Math.max(52,Math.ceil(desc.split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/(nT>2?31:42))),0))*13+6);
+    [i+1,'',r.article,r.name,desc,q,r.unit||'шт.',...T.flatMap((t,k)=>{const p=price(r,t);return[p,{formula:`F${n}*${A(8+k*2)}${n}`,result:q*p}]}),availText(r)].forEach((v,j)=>{const c=ws.getCell(n,j+1);c.value=v;c.font={name:'Arial',size:10};c.border=box;c.alignment={vertical:'middle',wrapText:true,horizontal:[3,4,N-1].includes(j)?'left':j>6?'right':'center'};if(j>6&&j<N-1)c.numFmt=nf});
     const th=thumbs.get(akey(r.article));if(th)try{const im=await pic(th);put(im,px[0]+11,n,4,60)}catch(e){}}
   const a=H+1,z=H+K.rows.length,t=totals();let n=z+1;
-  const sum=(l,f,v)=>{ws.mergeCells(n,1,n,8);const x=ws.getCell(n,1),c=ws.getCell(n,9);x.value=l;c.value={formula:f,result:v};c.numFmt=nf;[x,c].forEach(k=>{k.font={name:'Arial',size:10,bold:true};k.alignment={horizontal:'right'}});c.border=box;return n++};
-  if(t.disc){const s=sum('Сумма без скидки:',`SUM(I${a}:I${z})`,t.sum),o=sum('Скидка '+fmt2(t.disc)+'%:',`-ROUND(I${s}*${t.disc}/100,${K.cur==='USD'?2:0})`,-t.off);sum('Итого со скидкой:',`I${s}+I${o}`,t.pay)}else sum('Итого:',`SUM(I${a}:I${z})`,t.sum);
-  n++;wide(n++,'Всего наименований '+K.rows.length+' на сумму '+fmt(t.pay)+' '+unitName());
+  ws.mergeCells(n,1,n,8);const it=ws.getCell(n,1);it.value='Итого:';it.font={name:'Arial',size:10,bold:true};it.alignment={horizontal:'right'};
+  T.forEach((_,k)=>{const l=A(9+k*2),c=ws.getCell(n,9+k*2);c.value={formula:`SUM(${l}${a}:${l}${z})`,result:t.sums[k]};c.numFmt=nf;c.font={name:'Arial',size:10,bold:true};c.alignment={horizontal:'right'};c.border=box});n++;
+  n++;wide(n++,'Всего наименований '+K.rows.length+' '+sumText(t));
   wide(n++,'Общий вес товаров в КП: '+(t.w?fmt2(Math.round(t.w*10)/10)+' кг':''));wide(n++,'Общий объем товаров в КП: '+(t.v?fmt2(Math.round(t.v*100)/100)+' м³':''));
   n++;String(K.note||'').split('\n').forEach(l=>wide(n++,l));
   n++;const f=n;for(let i=0;i<6;i++)ws.getRow(f+i).height=17;
@@ -779,8 +817,8 @@ async function makeXls(){
   const qs=[[St.qr1,'Наш сайт'],[St.qr2,'Instagram'],[St.qr3,'WhatsApp']].filter(x=>x[0]);qs.forEach(([u],i)=>put(qrPng(u),total-(qs.length-i)*112,f,6,96));
   ws.getCell(f+3,1).alignment={vertical:'middle'};
   // Блок с подписью не должен рваться между листами: короткое КП вписываем в один лист, в длинном переносим блок целиком.
-  const h=r=>ws.getRow(r).height||15,page=640,last=f+5;let all=0;for(let r=1;r<=last;r++)all+=h(r);
-  if(all<=page*1.15){ws.pageSetup.fitToHeight=1;ws.pageSetup.printArea='A1:J'+last}
+  const h=r=>ws.getRow(r).height||15,page=Math.round(total*.513),last=f+5;let all=0;for(let r=1;r<=last;r++)all+=h(r);
+  if(all<=page*1.15){ws.pageSetup.fitToHeight=1;ws.pageSetup.printArea='A1:'+A(N)+last}
   else{let y=0;for(let r=1;r<f;r++){y+=h(r);if(y>page)y=h(r)}if(y+6*17>page-10)ws.getRow(f-1).addPageBreak()}
   return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 $('#bXls').onclick=async()=>{if(!await ready())return;const b=$('#bXls');b.disabled=true;b.textContent='Готовлю…';
@@ -794,14 +832,14 @@ async function loadList(){
   $('#draftBox').hidden=!has;if(has)$('#draftText').textContent='Осталось несохранённое '+(dk.num?'КП № '+dk.num:'новое КП')+(dk.client?' для «'+dk.client+'»':'')+', позиций: '+dk.rows.length;
   if(!archRows.length)$('#aList').innerHTML='<div class="empty">Загружаю…</div>';
   try{
-    const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at,date:data->>date&order=num.desc&limit=500');
+    const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at,date:data->>date,resv:data->resv&order=num.desc&limit=500');
     if(!r.ok)throw new Error(r.status===404?'нет таблицы sportpro_kp, выполните supabase/kp-docs.sql':'ответ '+r.status);
     archRows=await r.json();drawList()
   }catch(e){$('#aList').innerHTML='<div class="empty">Не удалось загрузить список: '+esc(e.message)+'<br><button class="btn" type="button" data-again style="margin-top:10px">Повторить</button></div>'}}
 function drawList(){const q=$('#aQ').value.trim().toLowerCase();
   const rows=archRows.filter(x=>!q||(x.num+' '+x.client+' '+x.manager).toLowerCase().includes(q));
   const d=v=>v?new Date(v.length===10?v+'T00:00:00':v).toLocaleDateString('ru-RU'):'';
-  $('#aList').innerHTML=rows.length?'<table><thead><tr><th>№</th><th>Дата</th><th>Для кого</th><th class="r">Сумма</th><th>Менеджер</th><th>Изменено</th><th></th></tr></thead><tbody>'+rows.map(x=>`<tr data-n="${x.num}"><td>${x.num}</td><td>${d(x.date)}</td><td class="cl">${esc(x.client||'без названия')}</td><td class="r">${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</td><td>${esc(x.manager)}</td><td>${d(x.updated_at)}</td><td class="r"><button class="lnk" type="button" data-act="open">Открыть</button><button class="lnk" type="button" data-act="copy">Копия</button></td></tr>`).join('')+'</tbody></table>'
+  $('#aList').innerHTML=rows.length?'<table><thead><tr><th>№</th><th>Дата</th><th>Для кого</th><th class="r">Сумма</th><th>Менеджер</th><th>Изменено</th><th></th></tr></thead><tbody>'+rows.map(x=>`<tr data-n="${x.num}"><td>${x.num}</td><td>${d(x.date)}</td><td class="cl">${esc(x.client||'без названия')}${x.resv?'<span class="tag">для резерва</span>':''}</td><td class="r">${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</td><td>${esc(x.manager)}</td><td>${d(x.updated_at)}</td><td class="r"><button class="lnk" type="button" data-act="open">Открыть</button><button class="lnk" type="button" data-act="copy">Копия</button></td></tr>`).join('')+'</tbody></table>'
     :`<div class="empty">${archRows.length?'Ничего не найдено':'Пока нет ни одного КП. Нажмите «+ Новое КП»'}</div>`}
 $('#aQ').addEventListener('input',drawList);
 let opening=false;
@@ -811,7 +849,7 @@ $('#aList').addEventListener('click',async e=>{
   try{const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+tr.dataset.n+'&select=data,updated_at');
     if(!r.ok)throw new Error('ответ '+r.status);const a=(await r.json())[0];if(!a)throw new Error('КП не найдено');
     const btn=e.target.closest('[data-act]');
-    if(btn&&btn.dataset.act==='copy'){openDoc(Object.assign({},a.data,{num:0,date:today(),manager:St.manager||a.data.manager}),'',true);keepDraft();say('Это копия КП № '+tr.dataset.n+'. Новый номер появится после сохранения')}
+    if(btn&&btn.dataset.act==='copy'){openDoc(Object.assign({},a.data,{num:0,date:today(),resv:null,manager:St.manager||a.data.manager}),'',true);keepDraft();say('Это копия КП № '+tr.dataset.n+'. Новый номер появится после сохранения')}
     else openDoc(a.data,a.updated_at)
   }catch(err){say('Не удалось открыть: '+(err.message||err),'err')}finally{opening=false}});
 $('#bDraft').onclick=()=>{const dr=rd(DRAFT_KEY,null);if(dr)openDoc(dr.K||dr,dr.ver||'',true)};
@@ -837,7 +875,7 @@ $('#bCopy').onclick=async()=>{if(await save({asNew:true}))say('Создана к
 async function ready(){
   if(!K.rows.length){say('Добавьте хотя бы один товар','err');return}
   if(!(Number(K.rate)>0)&&K.cur==='KZT'){say('Укажите курс','err');$('#pRate').focus();return}
-  const no=K.rows.filter(r=>!(price(r)>0)).map(r=>r.article||r.name);
+  const no=K.rows.filter(r=>K.types.some(t=>!(price(r,t)>0))).map(r=>r.article||r.name);
   if(no.length){say('Нет цены: '+no.join(', ')+'. Впишите её или уберите строку','err');return}
   if(!(K.manager||St.manager)){$('#bSet').click();$('#tManager').focus();say('Укажите имя менеджера, оно печатается в КП','err');return}
   return !(dirty||!K.num)||await save()}
