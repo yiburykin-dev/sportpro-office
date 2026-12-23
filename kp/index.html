@@ -121,7 +121,41 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 .find{display:flex;gap:10px}
 .find .btn{white-space:nowrap;border-radius:10px;padding:10px 16px}
 .findbox{position:relative;flex:1}
-.addrow{margin:10px 0 0}
+.addrow{margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.tabs2{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs2 button{border:0;background:transparent;padding:10px 16px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs2 button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--acc)}
+.tabs2 i{font-style:normal;color:var(--mut);font-weight:400}
+.hh .types4{align-self:stretch}
+.mv{display:inline-flex;flex-direction:column;vertical-align:middle}
+.mv button{border:0;background:transparent;color:var(--mut);font-size:10px;line-height:1;padding:3px 5px}
+.mv button:hover{color:var(--acc)}.mv button:disabled{opacity:.25;cursor:default}
+td.num{cursor:grab}
+#rows tr.drag{opacity:.4}#rows tr.over td{border-top:3px solid var(--acc)}
+.ed[data-ph]:empty::before{content:attr(data-ph);color:#a3adba}
+.rsadd{position:relative}.rsadd input{width:100%}
+.rsrows{display:grid;max-height:42vh;overflow:auto}
+.rsr{display:grid;grid-template-columns:1fr 78px 26px;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid #eef1f5;font-size:13px}
+.rsr small{color:var(--mut);display:block}.rsr small.bad{color:#b3261e}
+.rsr input{width:78px;text-align:right}
+.list.mx{max-height:calc(100vh - 215px)}
+.home.wide{max-width:none;padding:0 18px}
+.mx table{border-collapse:separate;border-spacing:0;width:auto;min-width:100%}
+.mx th,.mx td{border-right:1px solid #eef1f5;padding:6px 8px;font-size:12.5px}
+.mx thead th{position:sticky;top:0;z-index:3;background:#f6f8fb;white-space:normal;vertical-align:bottom;color:var(--ink)}
+.mx th.cc{min-width:82px;max-width:110px;text-align:center;overflow-wrap:anywhere}
+.mx th.cc i{display:block;font-style:normal;color:var(--mut);font-weight:400}
+.mx td.c0,.mx th.c0{position:sticky;left:0;z-index:2;background:#fff;font-weight:600;min-width:92px}
+.mx th.c0{z-index:4;background:#f6f8fb}
+.mx td.nm{white-space:normal;min-width:220px;max-width:320px}
+.mx td.q{text-align:center;padding:0}
+.mx td.q button{border:0;background:transparent;width:100%;min-height:32px;padding:4px;color:transparent}
+.mx td.q button:hover{background:#eaf3ff;color:var(--acc)}
+.mx td.q button.has{background:#e2f4e9;color:#0f5c34;font-weight:700}
+.mx td.q button.has:hover{background:#cdebd9}
+.mx td.q button.nt::after{content:"•";color:var(--warn);margin-left:2px}
+.neg{color:#b3261e;font-weight:700}
+.list td small{display:block;color:var(--mut);white-space:normal}
 .empty .btn{margin-top:10px}
 #dCat{max-width:1240px;width:96vw;height:92vh;overflow:hidden}
 #dCat[open]{display:flex;flex-direction:column}
@@ -180,6 +214,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   .items img.ph{width:50px;height:50px}
   .items [data-f=desc]{min-width:205px}
   .two .items [data-f=desc]{min-width:160px}
+  .ed[data-ph]:empty::before{content:none}
   .many .items{font-size:10px}.many .items [data-f=desc]{min-width:120px}.many .items th,.many .items td{padding:1px 3px}
   .tight .items img.ph{width:35px;height:35px}
   .tight .items th,.tight .items td{padding:1px 5px}
@@ -218,12 +253,21 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 <main class="home no-print home-only">
   <div class="draft" id="draftBox" hidden><span id="draftText"></span><button class="btn pri" id="bDraft" type="button">Продолжить</button><button class="btn" id="bDraftDel" type="button">Удалить черновик</button></div>
   <div class="draft plan" id="handBox" hidden><span id="handText"></span><button class="btn pri" id="bHand" type="button">Сформировать КП</button><button class="btn" id="bHandDel" type="button">Не нужно</button></div>
+  <div class="tabs2" id="tabs"><button type="button" data-tab="kp" aria-pressed="true">Коммерческие предложения</button><button type="button" data-tab="res" aria-pressed="false">Резервы <i id="resN"></i></button></div>
+  <section id="tabKp">
   <div class="hh"><button class="btn pri big" id="bNew" type="button">+ Новое КП</button><input id="aQ" type="search" placeholder="Найти КП: номер, организация или менеджер" autocomplete="off"></div>
   <div class="list" id="aList"></div>
+  </section>
+  <section id="tabRes" hidden>
+    <div class="hh"><button class="btn pri big" id="bResNew" type="button">+ Поставить в резерв</button><input id="rQ" type="search" placeholder="Найти: артикул, название, клиент или менеджер" autocomplete="off"><div class="types4" id="rMode"><button type="button" data-m="matrix" aria-pressed="true">Таблица</button><button type="button" data-m="active" aria-pressed="false">Список</button><button type="button" data-m="released" aria-pressed="false">История</button></div><button class="btn" id="bResImp" type="button">Перенести из Excel</button><input id="fResImp" type="file" accept=".xlsx" hidden></div>
+    <div class="hint" id="rSum" style="margin-bottom:8px"></div>
+    <div class="list" id="rList"></div>
+  </section>
 </main>
 
 <div class="ed-only">
 <div class="params no-print" id="params">
+  <label>Дата КП<input id="pDate" type="date"></label>
   <div class="fld">Тип цен, можно несколько<div class="types4" id="pTypes"></div></div>
   <label>Валюта КП<select id="pCur"><option value="KZT">Тенге</option><option value="USD">USD</option></select></label>
   <label>Курс, тенге за 1 $<input id="pRate" type="number" min="0" step="0.01"></label>
@@ -231,7 +275,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   <span class="hint" id="pHint"></span>
 </div>
 
-<div class="resv no-print" id="resvBox" hidden><span id="resvText"></span><button class="btn" id="bResvOff" type="button">Снять отметку</button></div>
+<div class="resv no-print" id="resvBox" hidden><span id="resvText"></span><button class="btn" id="bResvOff" type="button">Снять резерв</button></div>
 
 <div class="find no-print">
   <button class="btn pri" id="bCat" type="button">+ Из каталога</button>
@@ -255,7 +299,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
     <thead id="cols"></thead>
     <tbody id="rows"></tbody><tbody id="tot"></tbody>
   </table>
-  <div class="addrow no-print"><button class="btn" type="button" data-cat>+ Добавить из каталога</button></div>
+  <div class="addrow no-print"><button class="btn" type="button" data-cat>+ Добавить из каталога</button><button class="btn" type="button" data-own="Доставка">+ Доставка</button><button class="btn" type="button" data-own="Монтаж">+ Монтаж</button><button class="btn" type="button" data-own="">+ Своя строка</button></div>
   <div class="sums" id="sums"></div>
   <div class="note" id="note" contenteditable="plaintext-only"></div>
   <div class="foot">
@@ -304,6 +348,29 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
   <label id="plNameL">Название нового плана<input id="plName"></label>
   <div class="btns"><button type="button" class="btn" id="plCancel">Отмена</button><button class="btn pri" id="plOk" value="ok">Открыть план</button></div>
 </form></dialog>
+
+<dialog id="dRes"><form method="dialog" class="dlg" id="fRes">
+  <h2 id="rsTitle">Поставить в резерв</h2>
+  <div class="rsadd" id="rsAdd"><input id="rsQ" type="search" placeholder="Артикул или название товара" autocomplete="off"><div class="found" id="rsFound" hidden></div></div>
+  <div class="rsrows" id="rsRows"></div>
+  <label>Для кого<input id="rsClient" placeholder="клиент"></label>
+  <label>Примечание<input id="rsNote" placeholder="например, ждём предоплату до пятницы"></label>
+  <div class="btns"><button type="button" class="btn" id="rsCancel">Отмена</button><button type="button" class="btn pri" id="rsOk">Поставить в резерв</button></div>
+</form></dialog>
+
+<dialog id="dOff"><form method="dialog" class="dlg" id="fOff">
+  <h2>Снять резерв</h2>
+  <div id="ofInfo"></div>
+  <label id="ofQtyL">Сколько снять, шт.<input id="ofQty" type="number" min="1" step="1"></label>
+  <label>Причина<input id="ofNote" placeholder="например, отгружено" list="ofWhy"><datalist id="ofWhy"><option value="Отгружено"><option value="Клиент отказался"><option value="Передано другому клиенту"></datalist></label>
+  <div class="btns"><button type="button" class="btn" id="ofCancel">Отмена</button><button type="button" class="btn pri" id="ofOk">Снять</button></div>
+</form></dialog>
+
+<dialog id="dImp"><div class="dlg">
+  <h2>Перенести резервы из Excel</h2>
+  <div id="imInfo" style="display:grid;gap:8px"></div>
+  <div class="btns"><button type="button" class="btn" id="imCancel">Отмена</button><button type="button" class="btn pri" id="imOk">Перенести</button></div>
+</div></dialog>
 
 <dialog id="dLeave"><div class="dlg">
   <h2 id="lTitle"></h2>
@@ -381,15 +448,15 @@ function typeBtns(el,get,set){const draw=()=>{const on=get();el.innerHTML=TY.map
     set(cleanTypes(on.includes(t)?on.filter(x=>x!==t):on.concat(t)));draw()};return draw}
 const saveSettings=()=>localStorage.setItem(SET_KEY,JSON.stringify(St));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fresh=()=>({num:0,date:today(),client:'',types:St.types.slice(),cur:St.cur,rate:St.rate,round:St.round,resv:null,manager:St.manager,note:St.note,rows:[]});
+const fresh=()=>({num:0,date:today(),client:'',types:St.types.slice(),cur:St.cur,rate:St.rate,round:St.round,manager:St.manager,note:St.note,rows:[]});
 let K=fresh(),dirty=false,saving=false,rev=0,ver='',editing=false;
 if(!St.manager){const pr=(rd('workspace-tables.userProfiles',{})||{})[(ses.email||'').toLowerCase()];if(pr&&(pr.displayName||pr.name))St.manager=pr.displayName||pr.name}
 let sayT=0;
 const say=(t,tone='',ms)=>{const e=$('#status');clearTimeout(sayT);e.hidden=!t;e.textContent=t;e.className='toast no-print '+tone;if(t)sayT=setTimeout(()=>{e.hidden=true},ms||(tone==='err'?9000:3500))};
 const docTitle=()=>(K.num?'КП № '+K.num:'Новое КП')+(K.client?' · '+K.client:'');
-function docBar(){$('#docName').textContent=editing?docTitle():'Коммерческие предложения';
+function docBar(){const home=$('#tabRes').hidden?'Коммерческие предложения':'Резервы';$('#docName').textContent=editing?docTitle():home;
   const st=$('#docState');st.className='ed-only'+(dirty||!K.num?' dirty':'');st.textContent=saving?'Сохраняю…':dirty||!K.num?'Не сохранено':'Все изменения сохранены';
-  document.title=(editing?(dirty?'* ':'')+docTitle():'Коммерческие предложения')+' · SPORTPRO'}
+  document.title=(editing?(dirty?'* ':'')+docTitle():home)+' · SPORTPRO'}
 
 /* ---------- ключ артикула (как в Office) ---------- */
 const LAT={А:'A',В:'B',Е:'E',Ё:'E',К:'K',М:'M',Н:'H',О:'O',Р:'P',С:'C',Т:'T',У:'Y',Х:'X'};
@@ -413,16 +480,26 @@ function price(r,t){
   return K.cur==='USD'?Math.round(u*100)/100:roundTo(u*(Number(K.rate)||0),Number(K.round)||1)}
 const fmt=n=>K.cur==='USD'?Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(n||0).toLocaleString('ru-RU');
 const unitName=()=>K.cur==='USD'?'USD':'тенге';
+/* Резервы: по каждому товару — сколько занято другими. Свой резерв этого КП наличие не уменьшает. */
+let RES=[],resOk=false,resBy=new Map();
+const resOf=(k,skip)=>(resBy.get(k)||[]).filter(x=>!skip||x.kp_num!==skip);
+const heldOf=(k,skip)=>resOf(k,skip).reduce((a,x)=>a+Number(x.qty),0);
+const freeOf=r=>Math.max(0,(Number(r.stock)||0)-heldOf(rowKey(r),K.num));
+const whoHeld=(k,skip)=>resOf(k,skip).map(x=>x.qty+' шт. '+(x.client?'для «'+x.client+'»':x.kp_num?'КП № '+x.kp_num:'')+(x.created_by?' ('+x.created_by+')':'')).join('; ');
 function availText(r){
-  if(r.avail!=null&&r.avail!=='')return r.avail;
-  const s=Number(r.stock)||0,q=Number(r.qty)||0;
-  if(s>0&&q<=s)return 'в наличии';
-  if(s>0)return 'в наличии '+s+' шт., остальное под заказ';
-  return 'под заказ'}
-const lowStock=r=>(Number(r.qty)||0)>(Number(r.stock)||0)&&r.stock!=null;
+  if(r.avail!=null&&(r.avail!==''||r.own))return r.avail;
+  if(r.own)return '';
+  const s=Number(r.stock)||0,f=freeOf(r),q=Number(r.qty)||0;
+  if(f>0&&q<=f)return 'в наличии';
+  if(f>0)return 'в наличии '+f+' шт., остальное под заказ';
+  return s>0?'в резерве':'под заказ'}
+const lowStock=r=>!r.own&&r.stock!=null&&(Number(r.qty)||0)>freeOf(r);
+const stockNote=r=>{if(r.own||r.stock==null)return '';const h=heldOf(rowKey(r),K.num);return lowStock(r)||h?'на складе: '+(Number(r.stock)||0)+(h?', в резерве: '+h:''):''};
+const stockTip=r=>r.own?'':whoHeld(rowKey(r),K.num);
 function totals(){
   const sums=K.types.map(()=>0);let w=0,v=0,wMiss=0,vMiss=0;
   K.rows.forEach(r=>{const q=Number(r.qty)||0;K.types.forEach((t,i)=>{sums[i]+=q*price(r,t)});
+    if(r.own)return;
     if(r.weight)w+=q*r.weight;else wMiss++;
     if(r.l&&r.w&&r.h)v+=q*r.l*r.w*r.h/1e9;else vMiss++});
   return{sums:sums.map(x=>Math.round(x*100)/100),w,v,wMiss,vMiss}}
@@ -432,6 +509,7 @@ const dateLong=iso=>{try{return new Intl.DateTimeFormat('ru-RU',{day:'numeric',m
 /* ---------- отрисовка ---------- */
 const titleText=()=>'Коммерческое предложение № '+(K.num||'—')+' от '+dateLong(K.date);
 function render(){
+  if(document.activeElement!==$('#pDate'))$('#pDate').value=K.date;
   drawTypes();drawResv();$('#pCur').value=K.cur;$('#pRate').value=K.rate||'';$('#pRound').value=String(K.round);
   $('#pRate').disabled=false;$('#pRound').disabled=K.cur==='USD';
   $('#pHint').textContent=K.rate?'':'Введите курс — без него цены в тенге равны 0';
@@ -445,17 +523,17 @@ function render(){
   else tb.innerHTML=K.rows.map((r,i)=>{
     const ph=thumbs.get(akey(r.article)),link='https://sportpro.kz/catalog/?q='+encodeURIComponent(r.article);
     return `<tr data-i="${i}" class="${lowStock(r)?'warn':''}">
-<td class="c">${i+1}</td>
+<td class="c num" draggable="true" title="Потяните, чтобы переставить">${i+1}</td>
 <td class="c">${ph?`<img class="ph" src="${ph}" alt="">`:''}</td>
-<td class="c" style="white-space:nowrap">${esc(r.article)}</td>
-<td><a href="${link}" target="_blank" rel="noopener" style="color:inherit">${esc(r.name)}</a></td>
-<td><div class="ed" contenteditable="plaintext-only" data-f="desc">${esc(r.desc)}</div></td>
+<td class="c" style="white-space:nowrap">${r.own?`<div class="ed" contenteditable="plaintext-only" data-f="article">${esc(r.article)}</div>`:esc(r.article)}</td>
+<td>${r.own?`<div class="ed" contenteditable="plaintext-only" data-f="name" data-ph="Название">${esc(r.name)}</div>`:`<a href="${link}" target="_blank" rel="noopener" style="color:inherit">${esc(r.name)}</a>`}</td>
+<td><div class="ed" contenteditable="plaintext-only" data-f="desc"${r.own?' data-ph="Описание"':''}>${esc(r.desc)}</div></td>
 <td class="c"><input class="n" data-f="qty" type="number" min="0" step="1" value="${esc(r.qty)}"></td>
 <td class="c"><input class="u" data-f="unit" value="${esc(r.unit||'шт.')}"></td>
-${K.types.map(t=>{const p=price(r,t),own=(r.man||{})[t]!=null;return `<td class="r"><input class="n" data-f="price" data-t="${t}" type="number" min="0" step="${step}" value="${p}" style="width:104px"><span class="pp">${fmt(p)}</span>${priceUsd(r,t)!=null?'':'<span class="no-print" style="color:#c0392b;font-size:11px;display:block" title="В базе нет цены этого вида (или стоит 1 $: распродажа)">нет цены в базе</span>'}${own?`<button class="auto" data-act="auto" data-t="${t}">вернуть авто</button>`:''}</td>
+${K.types.map(t=>{const p=price(r,t),own=(r.man||{})[t]!=null;return `<td class="r"><input class="n" data-f="price" data-t="${t}" type="number" min="0" step="${step}" value="${p}" style="width:104px"><span class="pp">${fmt(p)}</span>${r.own||priceUsd(r,t)!=null?'':'<span class="no-print" style="color:#c0392b;font-size:11px;display:block" title="В базе нет цены этого вида (или стоит 1 $: распродажа)">нет цены в базе</span>'}${own&&!r.own?`<button class="auto" data-act="auto" data-t="${t}">вернуть авто</button>`:''}</td>
 <td class="r" data-sum="${t}">${fmt((Number(r.qty)||0)*p)}</td>`}).join('')}
-<td class="stk lc"><div class="ed" contenteditable="plaintext-only" data-f="avail">${esc(availText(r))}</div><div class="no-print left" style="font-size:11px"${lowStock(r)?'':' hidden'}>на складе: ${Number(r.stock)||0}</div></td>
-<td class="no-print c"><button class="del" data-act="del" title="Убрать строку">×</button></td></tr>`}).join('');
+<td class="stk lc"><div class="ed" contenteditable="plaintext-only" data-f="avail">${esc(availText(r))}</div><div class="no-print left" style="font-size:11px" title="${esc(stockTip(r))}">${esc(stockNote(r))}</div></td>
+<td class="no-print c" style="white-space:nowrap"><span class="mv"><button type="button" data-act="up" title="Выше"${i?'':' disabled'}>▲</button><button type="button" data-act="down" title="Ниже"${i<K.rows.length-1?'':' disabled'}>▼</button></span><button class="del" data-act="del" title="Убрать строку">×</button></td></tr>`}).join('');
   renderSums();renderFoot();
 }
 function renderSums(){
@@ -502,12 +580,12 @@ async function save(opts={}){
         const g=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num&order=num.desc&limit=1');
         if(!g.ok){const tx=await g.text();throw new Error(g.status===404?'таблица sportpro_kp не создана (выполните supabase/kp-docs.sql)':tx)}
         const rows=await g.json(),num=Math.max(FIRST,(rows[0]?rows[0].num:0)+1);
-        const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(Object.assign({},K,{num,date,resv:opts.asNew?null:K.resv}))))});
+        const r=await sb('/rest/v1/sportpro_kp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(Object.assign({workspace_id:cfg.workspace,num,created_by:ses.email||''},body(Object.assign({},K,{num,date}))))});
         if(r.status===409)continue;
         if(!r.ok)throw new Error(await r.text());
         done=num}
       if(!done)throw new Error('не удалось получить номер, повторите');
-      K.num=done;K.date=date;if(opts.asNew){K.resv=null;drawResv()}
+      K.num=done;K.date=date;if(opts.asNew)render()
     }
     ver=now;dirty=rev!==my;if(!dirty)dropDraft();
     $('#title').textContent=titleText();say('Сохранено: КП № '+K.num,'ok');return true;
@@ -518,10 +596,10 @@ async function save(opts={}){
 const FIRST=7; // номера до 6 заняты КП из прежней формы
 let skipPop=false;
 function openDoc(doc,v,isDirty=false){
-  const had=Number(doc.disc)||0;K=norm(Object.assign(fresh(),doc,doc.types?{}:{types:null}));delete K.disc;if(!K.manager)K.manager=St.manager;ver=v||'';dirty=isDirty;rev++;
+  const had=Number(doc.disc)||0;K=norm(Object.assign(fresh(),doc,doc.types?{}:{types:null}));delete K.disc;delete K.resv;if(!K.manager)K.manager=St.manager;ver=v||'';dirty=isDirty;rev++;
   editing=true;document.body.classList.remove('is-home');$('#q').value='';$('#client').value=K.client||'';$('#note').blur();
   if(!(history.state&&history.state.kp))history.pushState({kp:1},'');
-  render();docBar();window.scrollTo(0,0);
+  render();docBar();window.scrollTo(0,0);loadRes().then(()=>{if(editing)render()});
   if(had)say('В этом КП была скидка '+had+'%. Поле скидки убрано, сумма показана без неё','err')}
 function goHome(){
   editing=false;dirty=false;K=fresh();ver='';document.body.classList.add('is-home');say('');docBar();
@@ -601,7 +679,7 @@ async function doFind(){
   if(seq!==qSeq)return;
   const all=match(b.all,raw);found=all.slice(0,40);
   box.innerHTML=found.length?found.map((x,i)=>{const th=thumbs.get(x.k),pr=showPrice(x);
-    return `<button type="button" data-i="${i}"><span>${th?`<img src="${th}" alt="" style="width:60px;height:44px;object-fit:contain">`:''}</span><span><b>${esc(x.article)}</b><br>${esc(x.name)}</span><span>${pr||'нет цены'}</span><small>остаток: ${x.qty==null?'—':x.qty}</small></button>`}).join('')+(all.length>40?`<div class="none">Показаны 40 из ${all.length}, уточните запрос</div>`:''):'<div class="none">Ничего не найдено в базе цен</div>'}
+    return `<button type="button" data-i="${i}"><span>${th?`<img src="${th}" alt="" style="width:60px;height:44px;object-fit:contain">`:''}</span><span><b>${esc(x.article)}</b><br>${esc(x.name)}</span><span>${pr||'нет цены'}</span><small>остаток: ${x.qty==null?'—':x.qty}${heldOf(x.akey)?', в резерве '+heldOf(x.akey):''}</small></button>`}).join('')+(all.length>40?`<div class="none">Показаны 40 из ${all.length}, уточните запрос</div>`:''):'<div class="none">Ничего не найдено в базе цен</div>'}
 function pickFound(i){const x=found[i];if(!x)return;addItem(x);$('#found').hidden=true;$('#q').value='';$('#q').focus()}
 $('#found').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pickFound(Number(b.dataset.i))});
 
@@ -635,9 +713,9 @@ async function loadCat(){
   cat={cards,tree,all,rest:b.all.filter(x=>!known.has(x.k))};catBase=b;return cat}
 const cardMap=new Map();
 function cardHtml(x){cardMap.set(x.akey,x);
-  const th=thumbs.get(x.k),pr=showPrice(x),r=K.rows.find(r=>rowKey(r)===x.akey),q=Number(x.qty)||0;
+  const th=thumbs.get(x.k),pr=showPrice(x),r=K.rows.find(r=>rowKey(r)===x.akey),q=Number(x.qty)||0,held=heldOf(x.akey);
   const size=x.length_mm&&x.width_mm?Math.round(x.length_mm/10)+' × '+Math.round(x.width_mm/10)+' см':x.size||'';
-  return `<button type="button" class="card${r?' in':''}" data-k="${esc(x.akey)}"><span class="im">${th?`<img src="${th}" alt="" loading="lazy">`:'нет фото'}</span><b>${esc(x.article)}</b><span>${esc(x.name)}</span>${pr?`<span class="pr">${pr}</span>`:'<span class="pr no">нет цены в базе</span>'}<small class="${q>0?'has':''}">${q>0?'на складе: '+q:'под заказ'}${size?' · '+size:''}</small><i class="bd"${r?'':' hidden'}>${r?'в КП: '+r.qty:''}</i></button>`}
+  return `<button type="button" class="card${r?' in':''}" data-k="${esc(x.akey)}"><span class="im">${th?`<img src="${th}" alt="" loading="lazy">`:'нет фото'}</span><b>${esc(x.article)}</b><span>${esc(x.name)}</span>${pr?`<span class="pr">${pr}</span>`:'<span class="pr no">нет цены в базе</span>'}<small class="${q>held?'has':''}">${q>0?'на складе: '+q+(held?', в резерве: '+held:''):'под заказ'}${size?' · '+size:''}</small><i class="bd"${r?'':' hidden'}>${r?'в КП: '+r.qty:''}</i></button>`}
 const tally=(l,f)=>l.reduce((m,x)=>m.set(x[f],(m.get(x[f])||0)+1),new Map());
 function drawCat(top=true){
   if(!cat)return;const raw=$('#cQ').value.trim(),find=raw.length>1,t=cat.tree[C.cat]||cat.tree[0],u=C.sub>=0?t.subs[C.sub]:null;
@@ -659,7 +737,7 @@ const HINT='Нажмите на карточку, товар добавится 
 async function openCat(){
   const d=$('#dCat');$('#cQ').value='';C.kind='';C.brand='';$('#cHint').textContent=HINT;if(!d.open)d.showModal();$('#cQ').focus();
   if(!cat)$('#cGrid').innerHTML='<div class="none">Загружаю каталог…</div>';
-  try{await Promise.all([loadCat(),loadThumbs()]);drawCat()}catch(e){$('#cGrid').innerHTML='<div class="none">Не удалось загрузить каталог: '+esc(e.message||e)+'</div>'}}
+  try{await Promise.all([loadCat(),loadThumbs(),loadRes()]);drawCat()}catch(e){$('#cGrid').innerHTML='<div class="none">Не удалось загрузить каталог: '+esc(e.message||e)+'</div>'}}
 document.addEventListener('click',e=>{if(e.target.closest('#bCat,[data-cat]'))openCat();if(e.target.closest('[data-catclose]'))$('#dCat').close()});
 let cT=0;$('#cQ').addEventListener('input',()=>{clearTimeout(cT);cT=setTimeout(()=>{C.kind='';C.brand='';drawCat()},200)});
 $('#dCat').addEventListener('click',e=>{
@@ -678,6 +756,7 @@ $('#rows').addEventListener('input',e=>{
   if(f==='qty')r.qty=Math.max(0,Number(v)||0);
   else if(f==='unit')r.unit=v;
   else if(f==='desc')r.desc=v;
+  else if(f==='name'||f==='article')r[f]=v.replace(/\s+/g,' ').trim();
   else if(f==='avail')r.avail=v;
   else if(f==='price'){const m=r.man||(r.man={});if(v==='')delete m[e.target.dataset.t];else m[e.target.dataset.t]=Number(v)}
   touch();
@@ -685,12 +764,26 @@ $('#rows').addEventListener('input',e=>{
   if(f==='qty')stockCell(tr,r);
   renderSums()});
 function stockCell(tr,r){const low=lowStock(r);tr.classList.toggle('warn',low);
-  tr.querySelector('[data-f=avail]').textContent=availText(r);const n=tr.querySelector('.left');n.hidden=!low;n.textContent='на складе: '+(Number(r.stock)||0)}
+  tr.querySelector('[data-f=avail]').textContent=availText(r);tr.querySelector('.left').textContent=stockNote(r)}
 $('#rows').addEventListener('change',e=>{if(e.target.dataset.f==='price')render()});
 $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const tr=b.closest('tr[data-i]');const i=Number(tr.dataset.i);
+  if(b.dataset.act==='up'&&i>0)moveRow(i,i-1);
+  if(b.dataset.act==='down'&&i<K.rows.length-1)moveRow(i,i+1);
   if(b.dataset.act==='del'){K.rows.splice(i,1);touch();render()}
   if(b.dataset.act==='auto'){delete K.rows[i].man[b.dataset.t];touch();render()}});
+function moveRow(a,b){const [r]=K.rows.splice(a,1);K.rows.splice(b,0,r);touch();render()}
+// Перетаскивание строки за номер.
+let dragI=-1;const overOff=()=>$('#rows').querySelectorAll('.over,.drag').forEach(x=>x.classList.remove('over','drag'));
+$('#rows').addEventListener('dragstart',e=>{const td=e.target.closest&&e.target.closest('td.num');if(!td)return;const tr=td.closest('tr');dragI=Number(tr.dataset.i);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');tr.classList.add('drag')});
+$('#rows').addEventListener('dragover',e=>{const tr=e.target.closest('tr[data-i]');if(dragI<0||!tr)return;e.preventDefault();$('#rows').querySelectorAll('.over').forEach(x=>x.classList.remove('over'));tr.classList.add('over')});
+$('#rows').addEventListener('drop',e=>{const tr=e.target.closest('tr[data-i]');if(dragI<0||!tr)return;e.preventDefault();const a=dragI,to=Number(tr.dataset.i);dragI=-1;overOff();if(a!==to)moveRow(a,to>a?to-1:to)});
+$('#rows').addEventListener('dragend',()=>{dragI=-1;overOff()});
+// Своя строка: доставка, монтаж, товар не из базы. Цена вводится вручную, на план и в резерв не идёт.
+document.addEventListener('click',e=>{const b=e.target.closest('[data-own]');if(!b)return;const n=b.dataset.own;
+  K.rows.push({akey:'own:'+Date.now().toString(36)+K.rows.length,own:1,article:'',name:n,desc:'',qty:1,unit:n?'усл.':'шт.',p:{},stock:null,avail:'',man:{}});touch();render();
+  const tr=$('#rows').lastElementChild,f=tr.querySelector(n?'[data-f=price]':'[data-f=name]');f.focus();if(f.select)f.select()});
+$('#pDate').addEventListener('change',e=>{if(!/^\d{4}-\d\d-\d\d$/.test(e.target.value)){e.target.value=K.date;return}K.date=e.target.value;touch();$('#title').textContent=titleText()});
 $('#client').addEventListener('input',e=>{K.client=e.target.value;touch()});
 $('#note').addEventListener('input',e=>{K.note=e.target.textContent;touch()});
 const drawTypes=typeBtns($('#pTypes'),()=>K.types,v=>{K.types=v;St.types=v.slice();saveSettings();touch();render()});
@@ -722,13 +815,145 @@ $('#fStart').addEventListener('submit',()=>{
   const doc=Object.assign(fresh(),{client:$('#sClient').value.trim()});
   if(fromPlan)buildFromPlan(doc,fromPlan);else{openDoc(doc,'');$('#q').focus()}});
 
-/* ---------- резерв: пока отметка на КП, остатки не меняет. Модуль «Резервы» возьмёт отмеченные КП (data.resv) ---------- */
-function drawResv(){const r=K.resv;$('#resvBox').hidden=!r;$('#bResv').hidden=!!r;
-  if(r)$('#resvText').textContent='Отмечено для резерва '+new Date(r.at).toLocaleDateString('ru-RU')+(r.by?', '+r.by:'')+'. Остаток на складе пока не уменьшается: модуль «Резервы» ещё не подключён.'}
-async function setResv(v){const was=K.resv;if(!K.rows.length){say('Добавьте товары, потом ставьте в резерв','err');return}
-  K.resv=v;touch();drawResv();if(await save())say(v?'КП № '+K.num+' отмечено для резерва':'Отметка резерва снята','ok');else{K.resv=was;drawResv()}}
-$('#bResv').onclick=()=>setResv({at:new Date().toISOString(),by:St.manager||ses.email||''});
-$('#bResvOff').onclick=()=>setResv(null);
+/* ---------- резервы: таблица sportpro_reserves, внутренний документ менеджеров ---------- */
+const NO_RES='нет таблицы резервов, выполните supabase/kp-reserves.sql';
+const RP='/rest/v1/sportpro_reserves?workspace_id=eq.';
+const me=()=>St.manager||ses.email||'';
+async function loadRes(){
+  try{const r=await sb(RP+WS()+'&status=eq.active&select=*&order=created_at.desc&limit=1000');resOk=r.ok;RES=r.ok?await r.json():[]}catch(e){resOk=false}
+  resBy=new Map();RES.forEach(x=>{if(!resBy.has(x.akey))resBy.set(x.akey,[]);resBy.get(x.akey).push(x)});
+  $('#resN').textContent=RES.length||'';return resOk}
+const day=v=>v?new Date(v).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+new Date(v).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
+function drawResv(){const a=K.num?RES.filter(x=>x.kp_num===K.num):[];$('#resvBox').hidden=!a.length;$('#bResv').textContent=a.length?'Добавить в резерв':'Поставить в резерв';
+  if(a.length)$('#resvText').textContent='В резерве по этому КП: '+a.map(x=>(x.article||x.name)+' — '+x.qty+' шт.').join(', ')+'. Поставил(а): '+[...new Set(a.map(x=>x.created_by+' '+day(x.created_at)))].join('; ')}
+
+// Окно «Поставить в резерв»: из КП (строки этого КП) или вручную с вкладки «Резервы».
+let RS=[],rsKp=null,rsFind=[];
+const rsDraw=()=>{$('#rsRows').innerHTML=RS.length?RS.map((x,i)=>{const f=Math.max(0,x.stock-heldOf(x.akey)),h=whoHeld(x.akey),bad=x.qty>f;
+  return `<div class="rsr"><span><b>${esc(x.article)}</b> ${esc(x.name)}<small class="${bad?'bad':''}">на складе: ${x.stock}${h?', уже в резерве: '+esc(h):''}. Свободно: ${f}</small></span><input type="number" min="0" step="1" value="${x.qty}" data-i="${i}" aria-label="Количество"><button type="button" class="del" data-x="${i}" title="Убрать">×</button></div>`}).join(''):'<div class="hint">Найдите товар в строке выше</div>'};
+async function openRes(kp,preset,client){
+  if(!await loadRes()){say('Резервы недоступны: '+NO_RES,'err');return}
+  rsKp=kp?K.num:null;RS=[];$('#rsAdd').hidden=!!kp;$('#rsQ').value='';$('#rsFound').hidden=true;
+  $('#rsTitle').textContent=kp?'Поставить в резерв по КП № '+K.num:'Поставить в резерв';
+  $('#rsClient').value=kp?K.client||'':client||'';if(preset)RS.push(preset);$('#rsNote').value='';
+  if(kp)K.rows.filter(r=>!r.own&&!rowKey(r).startsWith('t:')).forEach(r=>{const k=rowKey(r),mine=RES.filter(x=>x.kp_num===K.num&&x.akey===k).reduce((a,x)=>a+Number(x.qty),0),st=Number(r.stock)||0;
+    // По умолчанию предлагаем столько, сколько ещё не поставлено по этому КП и реально свободно.
+    RS.push({akey:k,article:r.article,name:r.name,stock:st,qty:Math.max(0,Math.min((Number(r.qty)||0)-mine,st-heldOf(k)))})});
+  rsDraw();$('#dRes').showModal()}
+$('#rsRows').addEventListener('input',e=>{const x=RS[e.target.dataset.i];if(!x)return;x.qty=Math.max(0,Math.floor(Number(e.target.value)||0));
+  e.target.closest('.rsr').querySelector('small').classList.toggle('bad',x.qty>Math.max(0,x.stock-heldOf(x.akey)))});
+$('#rsRows').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){RS.splice(b.dataset.x,1);rsDraw()}});
+let rsT=0;$('#rsQ').addEventListener('input',()=>{clearTimeout(rsT);rsT=setTimeout(async()=>{const raw=$('#rsQ').value.trim(),box=$('#rsFound');if(raw.length<2){box.hidden=true;return}
+  try{rsFind=match((await loadBase()).all,raw).slice(0,20)}catch(e){rsFind=[]}
+  box.hidden=false;box.innerHTML=rsFind.length?rsFind.map((x,i)=>`<button type="button" data-i="${i}" style="grid-template-columns:1fr auto"><span><b>${esc(x.article)}</b> ${esc(x.name)}</span><small>на складе: ${Number(x.qty)||0}${heldOf(x.akey)?', в резерве '+heldOf(x.akey):''}</small></button>`).join(''):'<div class="none">Ничего не найдено</div>'},200)});
+$('#rsQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('#rsFound').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=rsFind[b.dataset.i];
+  if(!RS.some(r=>r.akey===x.akey))RS.push({akey:x.akey,article:x.article,name:x.name,stock:Number(x.qty)||0,qty:1});$('#rsQ').value='';$('#rsFound').hidden=true;rsDraw()});
+$('#rsCancel').onclick=()=>$('#dRes').close();
+$('#fRes').addEventListener('submit',e=>{e.preventDefault()});$('#fOff').addEventListener('submit',e=>{e.preventDefault()});
+$('#rsOk').onclick=async()=>{
+  const a=RS.filter(x=>x.qty>0);if(!a.length){say('Укажите количество хотя бы у одного товара','err');return}
+  const b=$('#rsOk');b.disabled=true;
+  try{
+    // Перед записью перечитываем резервы: их мог только что поставить другой менеджер.
+    if(!await loadRes())throw new Error(NO_RES);
+    const over=a.filter(x=>x.qty>Math.max(0,x.stock-heldOf(x.akey)));rsDraw();
+    if(over.length&&!confirm('Больше, чем свободно на складе: '+over.map(x=>x.article||x.name).join(', ')+'. Всё равно поставить в резерв?'))return;
+    const now=new Date().toISOString(),by=me(),client=$('#rsClient').value.trim(),note=$('#rsNote').value.trim();
+    const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(a.map(x=>({workspace_id:cfg.workspace,akey:x.akey,article:x.article,name:x.name,qty:x.qty,client,kp_num:rsKp,note,created_by:by,created_at:now})))});
+    if(!r.ok)throw new Error('ответ '+r.status);
+    $('#dRes').close();await afterRes();say('Поставлено в резерв, позиций: '+a.length,'ok')
+  }catch(e){say('Не удалось поставить в резерв: '+(e.message||e),'err')}finally{b.disabled=false}};
+async function afterRes(){await loadRes();if(editing)render();else{drawRes();drawList()}}
+$('#bResv').onclick=async()=>{
+  if(!K.rows.some(r=>!r.own)){say('Добавьте товары, потом ставьте в резерв','err');return}
+  if((dirty||!K.num)&&!await save())return;openRes(true)};
+$('#bResNew').onclick=()=>openRes(false);
+
+// Снятие: запись не удаляется, а уходит в историю с именем, датой и причиной.
+let OF=[];
+function openOff(a){OF=a;const one=a.length===1;$('#ofInfo').innerHTML=a.map(x=>`<div><b>${esc(x.article)}</b> ${esc(x.name)} — ${x.qty} шт.</div>`).join('')+(a.some(x=>x.created_by&&x.created_by!==me())?`<div class="hint" style="margin-top:6px">Резерв ставил другой менеджер: ${esc([...new Set(a.map(x=>x.created_by))].join(', '))}</div>`:'');
+  $('#ofQtyL').hidden=!one||Number(a[0].qty)<=1;$('#ofQty').value=one?a[0].qty:'';$('#ofQty').max=one?a[0].qty:'';$('#ofNote').value='';$('#dOff').showModal()}
+$('#ofCancel').onclick=()=>$('#dOff').close();
+$('#ofOk').onclick=async()=>{
+  const b=$('#ofOk'),now=new Date().toISOString(),by=me(),why=$('#ofNote').value.trim(),one=OF.length===1,full=Number(OF[0].qty),q=one&&!$('#ofQtyL').hidden?Number($('#ofQty').value):full;
+  if(one&&!(q>0&&q<=full&&Number.isInteger(q))){say('Укажите число от 1 до '+full,'err');return}
+  b.disabled=true;let gone=0;
+  try{
+    for(const x of OF){const part=one&&q<full;
+      // Условие на прежнее количество: если резерв уже сняли или изменили, ничего не портим.
+      const r=await sb(RP+WS()+'&id=eq.'+x.id+'&status=eq.active&qty=eq.'+x.qty+'&select=id',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(part?{qty:full-q}:{status:'released',released_by:by,released_at:now,release_note:why})});
+      if(!r.ok)throw new Error('ответ '+r.status);if(!(await r.json()).length){gone++;continue}
+      if(part){const c=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{workspace_id:cfg.workspace,akey:x.akey,article:x.article,name:x.name,qty:q,client:x.client,kp_num:x.kp_num,note:x.note,created_by:x.created_by,created_at:x.created_at,status:'released',released_by:by,released_at:now,release_note:why}])});if(!c.ok)throw new Error('резерв уменьшен, но запись в историю не попала (ответ '+c.status+')')}}
+    $('#dOff').close();say(gone?'Часть резервов уже изменил другой менеджер, список обновлён':'Резерв снят',gone?'err':'ok')
+  }catch(e){say('Не удалось снять резерв: '+(e.message||e),'err')}finally{b.disabled=false;await afterRes()}};
+$('#bResvOff').onclick=()=>openOff(RES.filter(x=>x.kp_num===K.num));
+
+// Вкладка «Резервы».
+let rMode='matrix',HIST=[];
+const baseOf=x=>{const b=base&&base.by.get(x.akey.split('~')[0]);return b&&b.find(z=>z.akey===x.akey)};
+async function drawRes(){
+  const box=$('#rList'),q=$('#rQ').value.trim().toLowerCase();
+  if(!resOk){box.innerHTML='<div class="empty">Резервы недоступны: '+NO_RES+'</div>';return}
+  const hist=rMode==='released',src=hist?HIST:RES,rows=src.filter(x=>!q||[x.article,x.name,x.client,x.created_by,x.released_by,x.note,x.release_note,x.kp_num?'№ '+x.kp_num:''].join(' ').toLowerCase().includes(q)||akey(x.article).includes(akey(q)||'\0'));
+  const st=x=>{const f=baseOf(x);return f?Number(f.qty)||0:null};
+  const mx=rMode==='matrix';$('.home').classList.toggle('wide',mx);box.classList.toggle('mx',mx);
+  const lack=[...resBy.keys()].filter(k=>{const s=st({akey:k});return s!=null&&s<heldOf(k)}).length;
+  $('#rSum').innerHTML=hist?'':'В резерве '+RES.reduce((a,x)=>a+Number(x.qty),0)+' шт., записей: '+RES.length+(lack?'. <span class="neg">Больше, чем есть на складе: '+lack+' поз.</span>':'')+(mx?' Нажмите на число, чтобы снять резерв, или на пустую ячейку, чтобы поставить. Точка означает примечание.':'');
+  if(mx&&rows.length){
+    // Вид как в прежней таблице Excel: тренажёры по строкам, клиенты по столбцам.
+    const cl=[...new Set(rows.map(x=>x.client))].sort((a,b)=>a.localeCompare(b,'ru')),g=new Map();
+    rows.forEach(x=>{const k=x.akey+'|'+(baseOf(x)?'':x.name);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
+    const list=[...g.values()].sort((a,b)=>a[0].article.localeCompare(b[0].article,'ru',{numeric:true}));mxRows=list;mxCl=cl;
+    box.innerHTML='<table><thead><tr><th class="c0">Артикул</th><th>Наименование</th><th class="r">На складе</th><th class="r">В резерве</th><th class="r">Свободно</th>'+cl.map(c=>`<th class="cc" title="${esc(c)}">${esc(c.replace(/\s*\(.*\)$/,'')||'без клиента')}<i>${rows.filter(x=>x.client===c).reduce((a,x)=>a+Number(x.qty),0)}</i></th>`).join('')+'</tr></thead><tbody>'
+      +list.map((a,i)=>{const s=st(a[0]),h=heldOf(a[0].akey);return `<tr><td class="c0">${esc(a[0].article)}</td><td class="nm">${esc(a[0].name)}</td><td class="r">${s==null?'—':s}</td><td class="r"><b>${h}</b></td><td class="r${s!=null&&s-h<0?' neg':''}">${s==null?'—':s-h}</td>`
+        +cl.map((c,j)=>{const z=a.filter(x=>x.client===c),q=z.reduce((n,x)=>n+Number(x.qty),0),n=z.map(x=>x.note).filter(Boolean).join('; ');return `<td class="q"><button type="button" data-cell="${i},${j}" class="${q?'has':''}${n?' nt':''}" title="${esc(q?(n?n+'. ':'')+'Поставил: '+z.map(x=>x.created_by+' '+day(x.created_at)).join('; '):'Поставить в резерв для «'+(c||'без клиента')+'»')}">${q||'+'}</button></td>`}).join('')+'</tr>'}).join('')+'</tbody></table>';
+    return}
+  box.innerHTML=rows.length?`<table><thead><tr><th>Артикул</th><th>Наименование</th><th class="r">В резерве</th>${hist?'':'<th class="r">На складе</th><th class="r">Свободно</th>'}<th>Для кого</th><th>Поставил</th>${hist?'<th>Снял</th>':'<th></th>'}</tr></thead><tbody>`+rows.map(x=>{const s=st(x);return `<tr><td>${esc(x.article)}</td><td class="cl">${esc(x.name)}${x.note?`<small>${esc(x.note)}</small>`:''}</td><td class="r">${x.qty}</td>${hist?'':`<td class="r">${s==null?'—':s}</td><td class="r">${s==null?'—':s-heldOf(x.akey)}</td>`}<td>${esc(x.client)}${x.kp_num?`<small>КП № ${x.kp_num}</small>`:''}</td><td>${esc(x.created_by)}<small>${day(x.created_at)}</small></td>${hist?`<td>${esc(x.released_by)}<small>${day(x.released_at)}${x.release_note?', '+esc(x.release_note):''}</small></td>`:`<td class="r"><button class="lnk" type="button" data-off="${x.id}">Снять</button></td>`}</tr>`}).join('')+'</tbody></table>'
+    :`<div class="empty">${q?'Ничего не найдено':hist?'История пуста':'Сейчас в резерве ничего нет'}</div>`}
+async function loadHist(){const r=await sb(RP+WS()+'&status=eq.released&select=*&order=released_at.desc&limit=1000');HIST=r.ok?await r.json():[]}
+async function showRes(){$('#rList').innerHTML='<div class="empty">Загружаю…</div>';try{await Promise.all([loadRes(),loadBase().catch(()=>0),rMode==='released'?loadHist():0]);drawRes()}catch(e){$('#rList').innerHTML='<div class="empty">Не удалось загрузить: '+esc(e.message||e)+'</div>'}}
+$('#rQ').addEventListener('input',drawRes);
+$('#rMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;rMode=b.dataset.m;$('#rMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));showRes()};
+let mxRows=[],mxCl=[];
+$('#rList').addEventListener('click',e=>{const m=e.target.closest('[data-cell]');
+  if(m){const [i,j]=m.dataset.cell.split(',').map(Number),a=mxRows[i],c=mxCl[j],z=a.filter(x=>x.client===c),b0=baseOf(a[0]);
+    if(z.length)openOff(z);else openRes(false,{akey:a[0].akey,article:a[0].article,name:a[0].name,stock:b0?Number(b0.qty)||0:0,qty:1},c);return}
+  const b=e.target.closest('[data-off]');if(b)openOff(RES.filter(x=>x.id===b.dataset.off))});
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const res=b.dataset.tab==='res';$('#tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tabKp').hidden=res;$('#tabRes').hidden=!res;$('.home').classList.toggle('wide',res&&rMode==='matrix');
+  history.replaceState(history.state,'',location.pathname+(res?'#reserves':''));docBar();if(res)showRes();else loadList()};
+
+/* Перенос из прежней общей таблицы: лист, где над столбцами клиентов стоит «Резервы», а после них столбец «Рез».
+   Берём только резервы: приходы, закупочные цены и продажи из файла не читаются дальше этого окна и никуда не отправляются. */
+let IMP=[];
+const cellText=c=>{let v=c.value;if(v&&typeof v==='object'){if(v.richText)v=v.richText.map(x=>x.text).join('');else if('result' in v)v=v.result;else if(v.text)v=v.text}return v==null?'':String(v).replace(/\s+/g,' ').trim()};
+const cellNote=c=>{const n=c.note;if(!n)return '';const t=typeof n==='string'?n:(n.texts||[]).map(x=>x.text).join('');return t.replace(/^\s*[^\n:]{1,30}:\s*\n/,'').split(/\n+/).map(x=>x.trim()).filter(Boolean).join('; ')};
+async function readRes(file){
+  const X=await loadXls(),b=await loadBase(),wb=new X.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+  for(const ws of wb.worksheets)for(let r=1;r<=10;r++){
+    let c0=0;ws.getRow(r).eachCell((c,n)=>{if(!c0&&/^резервы$/i.test(cellText(c)))c0=n});if(!c0)continue;
+    const cols=[];let end=0;for(let c=c0;c<c0+80;c++){const t=cellText(ws.getCell(r+1,c));if(/^рез$/i.test(t)){end=c;break}if(t){const n=cellNote(ws.getCell(r+1,c));cols.push([c,t+(n&&!/^общий$/i.test(n)?' ('+n+')':'')])}}
+    if(!end)continue;const out=[];
+    for(let i=r+2;i<=ws.rowCount;i++){const art=cellText(ws.getCell(i,2));if(!art||/^=/.test(art))continue;
+      for(const [c,client] of cols){const cell=ws.getCell(i,c),q=Number(cellText(cell));if(!(q>0))continue;
+        const k=akey(art),v=(b.by.get(k)||[]).slice().sort((x,y)=>(Number(y.qty)||0)-(Number(x.qty)||0))[0];
+        out.push({akey:v?v.akey:k,article:v?v.article:art,name:v?v.name:cellText(ws.getCell(i,3)),qty:q,client,note:cellNote(cell),found:!!v})}}
+    return out}
+  throw new Error('не нашёл столбцы «Резервы … Рез». Проверьте, тот ли это файл')}
+$('#bResImp').onclick=()=>$('#fResImp').click();
+$('#fResImp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=$('#bResImp');b.disabled=true;b.textContent='Читаю файл…';
+  try{if(!await loadRes())throw new Error(NO_RES);const all=await readRes(f);
+    // Повторный перенос не создаёт дублей: такая же запись уже есть, значит, пропускаем.
+    const key=x=>[x.akey,x.name,x.client].join('|'),have=new Set(RES.map(key));IMP=all.filter(x=>!have.has(key(x)));
+    const miss=[...new Set(IMP.filter(x=>!x.found).map(x=>x.article))];
+    $('#imInfo').innerHTML=`<div>В файле резервов: <b>${all.length}</b> на ${all.reduce((a,x)=>a+x.qty,0)} шт., клиентов: ${new Set(all.map(x=>x.client)).size}.</div>`+(all.length-IMP.length?`<div>Уже перенесены раньше: ${all.length-IMP.length}, их пропустим.</div>`:'')+(miss.length?`<div>Нет в базе цен, перенесём с названием из файла: ${esc(miss.join(', '))}.</div>`:'')+'<div class="hint">Переносятся артикул, количество, клиент и примечание. Приходы, закупочные цены и продажи из файла не загружаются.</div>';
+    $('#imOk').disabled=!IMP.length;$('#dImp').showModal()
+  }catch(err){say('Не удалось прочитать файл: '+(err.message||err),'err')}finally{b.disabled=false;b.textContent='Перенести из Excel'}});
+$('#imCancel').onclick=()=>$('#dImp').close();
+$('#imOk').onclick=async()=>{const b=$('#imOk'),now=new Date().toISOString();b.disabled=true;
+  try{const r=await sb('/rest/v1/sportpro_reserves',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(IMP.map(({found,...x})=>Object.assign({workspace_id:cfg.workspace,kp_num:null,created_by:'Таблица Excel',created_at:now},x)))});
+    if(!r.ok)throw new Error('ответ '+r.status);$('#dImp').close();const n=IMP.length;IMP=[];await showRes();say('Перенесено записей: '+n,'ok')
+  }catch(e){say('Не удалось перенести: '+(e.message||e),'err');b.disabled=false}};
 
 /* ---------- связка с планом зала (передача через localStorage 'sp-handoff') ---------- */
 const HAND='sp-handoff';
@@ -761,7 +986,7 @@ $('#plCancel').onclick=()=>dPlan.close();
 $('#bPlan').onclick=async()=>{
   if(!K.rows.length){say('Добавьте товары, потом переносите их в план','err');return}
   let ic;try{[,ic]=await rawCat()}catch(e){say('Каталог планировщика не загрузился: '+e.message,'err');return}
-  const keys=new Set(Object.keys(ic).filter(k=>!k.startsWith('type:')).map(akey)),yes=K.rows.filter(r=>r.article&&keys.has(akey(r.article))&&Number(r.qty)>0),no=K.rows.filter(r=>!yes.includes(r));
+  const keys=new Set(Object.keys(ic).filter(k=>!k.startsWith('type:')).map(akey)),yes=K.rows.filter(r=>r.article&&keys.has(akey(r.article))&&Number(r.qty)>0),no=K.rows.filter(r=>!r.own&&!yes.includes(r));
   if(!yes.length){say('В этом КП нет тренажёров из каталога планировщика, ставить на план нечего','err');return}
   $('#plInfo').textContent='На план попадут '+countOf(yes.reduce((s,r)=>s+Math.max(1,Math.round(Number(r.qty)||1)),0))+'.'+(no.length?' Без иконки в планировщике, не попадут: '+no.map(r=>r.article||r.name).join(', ')+'.':'');
   $('#plName').value=(K.client||'Новый зал')+(K.num?', КП № '+K.num:'');$('#plW').value='';$('#plD').value='';
@@ -773,7 +998,7 @@ $('#bPlan').onclick=async()=>{
   planUi()};
 $('#fPlan').addEventListener('submit',async()=>{
   const mode=planMode(),name=$('#plName').value.trim()||'Новый зал',planId=mode==='empty'?null:$('#plSrc').value,W=Number($('#plW').value)||0,D=Number($('#plD').value)||0;
-  const rows=K.rows.filter(r=>Number(r.qty)>0).map(r=>({article:r.article,name:r.name,qty:Number(r.qty)}));
+  const rows=K.rows.filter(r=>!r.own&&Number(r.qty)>0).map(r=>({article:r.article,name:r.name,qty:Number(r.qty)}));
   if(!await askLeave())return;
   const title=(K.num?'КП № '+K.num:'КП')+(K.client?' для «'+K.client+'»':'');
   localStorage.setItem(HAND,JSON.stringify({to:'plan',mode,name,planId,W,D,title,rows}));
@@ -832,14 +1057,14 @@ async function loadList(){
   $('#draftBox').hidden=!has;if(has)$('#draftText').textContent='Осталось несохранённое '+(dk.num?'КП № '+dk.num:'новое КП')+(dk.client?' для «'+dk.client+'»':'')+', позиций: '+dk.rows.length;
   if(!archRows.length)$('#aList').innerHTML='<div class="empty">Загружаю…</div>';
   try{
-    const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at,date:data->>date,resv:data->resv&order=num.desc&limit=500');
+    const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at,date:data->>date&order=num.desc&limit=500');
     if(!r.ok)throw new Error(r.status===404?'нет таблицы sportpro_kp, выполните supabase/kp-docs.sql':'ответ '+r.status);
-    archRows=await r.json();drawList()
+    archRows=await r.json();await loadRes();drawList()
   }catch(e){$('#aList').innerHTML='<div class="empty">Не удалось загрузить список: '+esc(e.message)+'<br><button class="btn" type="button" data-again style="margin-top:10px">Повторить</button></div>'}}
 function drawList(){const q=$('#aQ').value.trim().toLowerCase();
   const rows=archRows.filter(x=>!q||(x.num+' '+x.client+' '+x.manager).toLowerCase().includes(q));
   const d=v=>v?new Date(v.length===10?v+'T00:00:00':v).toLocaleDateString('ru-RU'):'';
-  $('#aList').innerHTML=rows.length?'<table><thead><tr><th>№</th><th>Дата</th><th>Для кого</th><th class="r">Сумма</th><th>Менеджер</th><th>Изменено</th><th></th></tr></thead><tbody>'+rows.map(x=>`<tr data-n="${x.num}"><td>${x.num}</td><td>${d(x.date)}</td><td class="cl">${esc(x.client||'без названия')}${x.resv?'<span class="tag">для резерва</span>':''}</td><td class="r">${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</td><td>${esc(x.manager)}</td><td>${d(x.updated_at)}</td><td class="r"><button class="lnk" type="button" data-act="open">Открыть</button><button class="lnk" type="button" data-act="copy">Копия</button></td></tr>`).join('')+'</tbody></table>'
+  $('#aList').innerHTML=rows.length?'<table><thead><tr><th>№</th><th>Дата</th><th>Для кого</th><th class="r">Сумма</th><th>Менеджер</th><th>Изменено</th><th></th></tr></thead><tbody>'+rows.map(x=>`<tr data-n="${x.num}"><td>${x.num}</td><td>${d(x.date)}</td><td class="cl">${esc(x.client||'без названия')}${RES.some(z=>z.kp_num===x.num)?'<span class="tag">в резерве</span>':''}</td><td class="r">${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</td><td>${esc(x.manager)}</td><td>${d(x.updated_at)}</td><td class="r"><button class="lnk" type="button" data-act="open">Открыть</button><button class="lnk" type="button" data-act="copy">Копия</button></td></tr>`).join('')+'</tbody></table>'
     :`<div class="empty">${archRows.length?'Ничего не найдено':'Пока нет ни одного КП. Нажмите «+ Новое КП»'}</div>`}
 $('#aQ').addEventListener('input',drawList);
 let opening=false;
@@ -849,7 +1074,7 @@ $('#aList').addEventListener('click',async e=>{
   try{const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&num=eq.'+tr.dataset.n+'&select=data,updated_at');
     if(!r.ok)throw new Error('ответ '+r.status);const a=(await r.json())[0];if(!a)throw new Error('КП не найдено');
     const btn=e.target.closest('[data-act]');
-    if(btn&&btn.dataset.act==='copy'){openDoc(Object.assign({},a.data,{num:0,date:today(),resv:null,manager:St.manager||a.data.manager}),'',true);keepDraft();say('Это копия КП № '+tr.dataset.n+'. Новый номер появится после сохранения')}
+    if(btn&&btn.dataset.act==='copy'){openDoc(Object.assign({},a.data,{num:0,date:today(),manager:St.manager||a.data.manager}),'',true);keepDraft();say('Это копия КП № '+tr.dataset.n+'. Новый номер появится после сохранения')}
     else openDoc(a.data,a.updated_at)
   }catch(err){say('Не удалось открыть: '+(err.message||err),'err')}finally{opening=false}});
 $('#bDraft').onclick=()=>{const dr=rd(DRAFT_KEY,null);if(dr)openDoc(dr.K||dr,dr.ver||'',true)};
@@ -875,7 +1100,8 @@ $('#bCopy').onclick=async()=>{if(await save({asNew:true}))say('Создана к
 async function ready(){
   if(!K.rows.length){say('Добавьте хотя бы один товар','err');return}
   if(!(Number(K.rate)>0)&&K.cur==='KZT'){say('Укажите курс','err');$('#pRate').focus();return}
-  const no=K.rows.filter(r=>K.types.some(t=>!(price(r,t)>0))).map(r=>r.article||r.name);
+  const no=K.rows.filter(r=>K.types.some(t=>r.own?manOf(r,t)==null:!(price(r,t)>0))).map(r=>r.article||r.name||'своя строка');
+  if(K.rows.some(r=>r.own&&!r.name)){say('Впишите название в свою строку или уберите её','err');return}
   if(no.length){say('Нет цены: '+no.join(', ')+'. Впишите её или уберите строку','err');return}
   if(!(K.manager||St.manager)){$('#bSet').click();$('#tManager').focus();say('Укажите имя менеджера, оно печатается в КП','err');return}
   return !(dirty||!K.num)||await save()}
@@ -889,7 +1115,8 @@ window.addEventListener('beforeunload',e=>{if(editing&&dirty&&K.rows.length){kee
   if(history.state&&history.state.kp)history.replaceState(null,'');
   $('#userName').textContent=St.manager||ses.email||'';
   render();docBar();loadThumbs();await loadList();
-  const h=showHand();if(h&&$('#draftBox').hidden)openStart(h)})();
+  const h=showHand();if(location.hash==='#reserves'&&!h)document.querySelector('[data-tab=res]').click();
+  if(h&&$('#draftBox').hidden)openStart(h)})();
 })();
 </script>
 </body>

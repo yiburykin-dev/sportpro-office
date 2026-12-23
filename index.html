@@ -4802,6 +4802,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 2H6v16h12V8h-4V4Zm-6 7h8v2H8v-2Zm0 4h8v2H8v-2Zm0-8h4v2H8V7Z"/></svg>
           <span class="nav-label">КП</span>
         </button>
+        <button type="button" data-view="reserves" title="Резервы тренажёров">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h12a1 1 0 0 1 1 1v19l-7-4-7 4V3a1 1 0 0 1 1-1Zm1 2v14.6l5-2.9 5 2.9V4H7Zm4 7.2 4-4 1.4 1.4L11 14l-3.2-3.2 1.4-1.4 1.8 1.8Z"/></svg>
+          <span class="nav-label">Резервы</span>
+        </button>
         <button type="button" data-view="wholesale" title="Поставки и оплаты">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v4H3V5Zm2 2h14V7H5Zm-1 5h6v7H4v-7Zm2 2v3h2v-3H6Zm7-2h7v2h-7v-2Zm0 4h7v2h-7v-2Zm0 4h7v2h-7v-2Z"/></svg>
           <span class="nav-label">Поставки и оплаты</span>
@@ -8383,9 +8387,9 @@
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => {
         // Коммерческие предложения — отдельная страница; раздел здесь хранит базу цен и старые КП.
-        if (button.dataset.view === "proposal") {
+        if (button.dataset.view === "proposal" || button.dataset.view === "reserves") {
           persistNavigationState();
-          window.location.href = "kp/index.html";
+          window.location.href = button.dataset.view === "reserves" ? "kp/index.html#reserves" : "kp/index.html";
           return;
         }
         activateMainView(button.dataset.view);
