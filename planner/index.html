@@ -1,36 +1,34 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Планировщик залов SportPro</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: рабочий инструмент проектировщика — спокойный, точный, без украшений.
    IDEA: лист архитектурного чертежа на кульмане: план, штамп, спецификация.
    PICTURE: сам план зала в масштабе — он занимает почти весь экран.
-   COLOUR and TYPE: белая калька, графитовые стены, синий SportPro, красный только для ошибок; Libre Franklin.
+   COLOUR and TYPE: белая калька, графитовые стены, синий SportPro, красный только для ошибок; системный шрифт, как в КП.
    LAYOUT: панель инструментов сверху, слева палитра типов, по центру план, справа свойства и проверка. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121418);--paper:light-dark(#ffffff,#1b1e24);--ink:light-dark(#16181d,#e8eaee);--mut:light-dark(#5d6470,#9aa1ad);--line:light-dark(#d9dde3,#2c3139);--blue:light-dark(#0b4aa2,#6ea2ff);--red:#d7262e;--amber:#d98a00;--ok:#1f8a4c}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Те же цвета, что в КП, Резервах и Office. */
+:root{color-scheme:light;--bg:#eef1f5;--paper:#fff;--ink:#1d2530;--mut:#6b7686;--line:#d6dce5;--blue:#1b5fb4;--red:#b3261e;--amber:#d98a00;--ok:#1a7f4b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Libre Franklin",system-ui,sans-serif;height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
-header h1{font-size:16px;font-weight:800;margin:0 8px 0 0;white-space:nowrap}
+header h1{font-size:16px;font-weight:600;margin:0 8px 0 0;white-space:nowrap}
 header h1 b{color:var(--blue)}
 select,input,textarea,button{font:inherit;color:inherit}
-select,input[type=text],input[type=number],textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:14px}
+select,input[type=text],input[type=search],input[type=number],textarea{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px}
 #pname{width:min(300px,60vw)}
-button{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;min-height:36px}
-button:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{background:#f4f7fb}button.pri:hover{background:#174f95}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .sep{flex:1}
 #status{font-size:12px;color:var(--mut)}
 main{display:grid;grid-template-columns:210px minmax(0,1fr) 300px;min-height:0}
 aside{background:var(--paper);overflow:auto;padding:10px;border-right:1px solid var(--line)}
 aside.r{border-right:0;border-left:1px solid var(--line)}
-h2{font-size:13px;font-weight:800;margin:12px 0 6px;color:var(--mut)}
+h2{font-size:13px;font-weight:600;margin:12px 0 6px;color:var(--mut)}
 h2:first-child{margin-top:0}
 .pal button{display:flex;width:100%;text-align:left;margin:0 0 4px;gap:8px;align-items:center;min-height:32px;padding:5px 8px;font-size:13px}
 .sw{width:12px;height:12px;border-radius:3px;flex:none}
@@ -68,6 +66,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 2px;bord
 
 /* каталог как на сайте: верхнее меню разделов и панель с фото моделей */
 body{grid-template-rows:auto auto 1fr}
+html.emb header h1{display:none}
 #cnav{display:flex;flex-wrap:wrap;gap:2px;padding:0 12px;background:var(--paper);border-bottom:1px solid var(--line);position:relative;z-index:20}
 #cnav .top{position:relative}
 #cnav .top>button{border:0;border-radius:0;background:none;padding:9px 12px;font-weight:600;min-height:38px;border-bottom:2px solid transparent}
@@ -99,9 +98,9 @@ body{grid-template-rows:auto auto 1fr}
 #v3 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#121418}
 #v3 .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#9ca3af;pointer-events:none}
 #v3 .msg.err{color:#f87171;pointer-events:auto}
-dialog.dlg{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:18px 20px;width:min(440px,92vw);box-shadow:0 16px 48px rgba(0,0,0,.25)}
+dialog.dlg{border:0;border-radius:12px;background:var(--paper);color:var(--ink);padding:18px 20px;width:min(440px,92vw);box-shadow:0 16px 48px rgba(0,0,0,.25)}
 dialog.dlg::backdrop{background:rgba(10,12,16,.45)}
-dialog.dlg h3{margin:0 0 10px;font-size:16px}dialog.dlg p{margin:0 0 12px;color:var(--mut);font-size:13px}
+dialog.dlg h3{margin:0 0 10px;font-size:18px;font-weight:600}dialog.dlg p{margin:0 0 12px;color:var(--mut);font-size:13px}
 dialog.dlg label{display:block;font-size:13px;margin:8px 0 4px}dialog.dlg input[type=text]{width:100%}
 dialog.dlg .opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px}dialog.dlg .opt input[type=number]{width:72px;padding:4px 6px}
 dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
@@ -115,6 +114,7 @@ dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;ma
 </style>
 </head>
 <body>
+<script>if(window.self!==window.top)document.documentElement.classList.add('emb')</script>
 <header>
   <h1><img src="../assets/logo-blue.png" alt="SportPro" style="height:18px;vertical-align:-3px;margin-right:8px" onerror="this.remove()">планировщик залов</h1>
   <select id="plist" aria-label="Проекты"></select>
