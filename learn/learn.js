@@ -13,7 +13,11 @@ const uid = () => crypto.randomUUID(), plural = (n, a, b, c) => n + ' ' + (n % 1
 const cfg = Object.assign({}, DEF, rd(CFG_KEY, {})); cfg.url = String(cfg.url).replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
 const NOSES = { accessToken: '', refreshToken: '', expiresAt: 0, userId: '', email: '' };
 let ses = Object.assign({}, NOSES, rd(SES_KEY, {})), loginP = null, refP = null;
-const saveSes = s => { ses = s; wr(SES_KEY, s) };
+const rawSes = () => { try { return localStorage.getItem(SES_KEY) || '' } catch (e) { return '' } };
+let sesRaw = rawSes(); const saveSes = s => { ses = s; wr(SES_KEY, s); sesRaw = rawSes() };
+// Вход общий на все вкладки. Его могли обновить или закрыть в другой вкладке: берём свежий, иначе старый ключ сбросит вход везде.
+function syncSes() { const r = rawSes(); if (r === sesRaw) return false; sesRaw = r; const was = ses.userId; ses = Object.assign({}, NOSES, rd(SES_KEY, {}));
+  if (was && ses.userId && ses.userId !== was) location.reload(); return true }
 const fromAuth = (r, email) => ({ accessToken: r.access_token || '', refreshToken: r.refresh_token || '', expiresAt: Date.now() + (Number(r.expires_in) || 3600) * 1000, userId: (r.user && r.user.id) || '', email: (r.user && r.user.email) || email || '' });
 async function auth(path, body) { const r = await fetch(cfg.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const t = await r.text(); if (!r.ok) throw new Error(t || r.status); return t ? JSON.parse(t) : null }
 function loginUI() {
@@ -25,17 +29,18 @@ function loginUI() {
       try { const r = await auth('token?grant_type=password', { email: f.e.value.trim(), password: f.p.value }); saveSes(fromAuth(r, f.e.value.trim())); d.remove(); loginP = null; ok() }
       catch (e) { $('.er', f).textContent = e instanceof TypeError ? 'Нет связи с сервером' : 'Не удалось войти: проверьте email и пароль'; b.disabled = false } } })) }
 async function token() {
+  syncSes();
   // Одно обновление входа на все запросы сразу: повторный запрос с тем же ключом сбросил бы вход.
   if (ses.accessToken && ses.refreshToken && ses.expiresAt && Date.now() > ses.expiresAt - 60000) await (refP || (refP = (async () => {
     try { const r = await auth('token?grant_type=refresh_token', { refresh_token: ses.refreshToken }); saveSes(fromAuth(r, ses.email)) }
-    catch (e) { if (e instanceof TypeError) throw new Error('нет связи с сервером'); saveSes(Object.assign({}, NOSES)) } })().finally(() => { refP = null })));
+    catch (e) { if (e instanceof TypeError) throw new Error('нет связи с сервером'); if (!syncSes()) saveSes(Object.assign({}, NOSES)) } })().finally(() => { refP = null })));
   if (!ses.accessToken) await loginUI();
   return ses.accessToken }
 async function sb(path, opt = {}) {
   for (let t = 0; t < 2; t++) {
     const tk = await token(); let r;
     try { r = await fetch(cfg.url + path, Object.assign({}, opt, { headers: Object.assign({ apikey: cfg.key, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, opt.headers || {}) })) } catch (e) { throw new Error('Нет связи с сервером. Проверьте интернет и повторите') }
-    if (r.status === 401 && t === 0) { saveSes(Object.assign({}, NOSES)); continue }
+    if (r.status === 401 && t === 0) { if (!syncSes()) saveSes(Object.assign({}, NOSES)); continue }
     const x = await r.text(); let j = null; try { j = x ? JSON.parse(x) : null } catch (e) { /* не JSON */ }
     if (!r.ok) { const e = new Error((j && j.message) || 'Ошибка сервера ' + r.status); e.code = j && j.code; e.status = r.status; throw e }
     return j } }
@@ -301,7 +306,7 @@ function paneCourse(c) {
   $('#bSave').onclick = async () => { const title = $('#cT').value.trim(); if (!title) return say('Введите название курса', 'err'); if (await doSave(() => send('PATCH', 'courses', 'id=eq.' + c.id, { title, descr: $('#cD').value.trim(), cert: $('#cC').checked, updated_at: new Date().toISOString() }))) route() };
   $('#bDel').onclick = async () => { if (!confirm(`Удалить курс «${c.title}»? Ученики потеряют к нему доступ.`)) return; try { await send('PATCH', 'courses', 'id=eq.' + c.id, { deleted_at: new Date().toISOString(), published: false }); const its = await all('items', 'select=kind,body&course_id=eq.' + c.id + '&order=pos,id'); await dropFiles(its.flatMap(i => filesOf(i.kind, i.body))); dirty = false; go('#/courses') } catch (e) { oops(e) } } }
 function paneBlock(i) {
-  $('#pane').innerHTML = `<div class="dlg" style="padding:0"><label class="f">Название блока<input id="cT" maxlength="160" value="${esc(i.title)}"></label>${saveBar}</div>`; $('#pane').oninput = mark;
+  $('#pane').innerHTML = `<div class="dlg" style="padding:0"><label class="f">Название блока<input id="cT" maxlength="160" value="${esc(i.title)}"></label>${saveBar.replace('btns', 'btns lft')}</div>`; $('#pane').oninput = mark;
   $('#bSave').onclick = async () => { if (await doSave(() => send('PATCH', 'items', 'id=eq.' + i.id, { title: $('#cT').value.trim() || 'Блок', updated_at: new Date().toISOString() }))) route() } }
 
 /* загрузка файлов */

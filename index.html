@@ -8353,6 +8353,7 @@
     let deletedSalesClients = loadDeletedRecords(deletedSalesClientsKey);
     let cloudConfig = loadCloudConfig();
     let cloudRefreshPromise = null;
+    let cloudSessionRaw = localStorage.getItem(cloudSessionKey) || "";
     let cloudSession = loadCloudSession();
     let memoryData = loadMemoryData();
     let autoSyncTimer = null;
@@ -13523,6 +13524,7 @@
     // Счётчик у пункта «Обучение»: сколько курсов не пройдено (красный — есть просрочка), у владельца ещё ответы на проверку.
     async function refreshLearnBadge() {
       const badge = document.querySelector("#learnBadge");
+      syncCloudSession();
       if (!cloudSession.accessToken || !isCloudConfigured()) { badge.hidden = true; return; }
       try {
         const info = await cloudRpc("sportpro_lms_badge", { ws: cloudConfig.workspace });
@@ -13541,6 +13543,7 @@
       cloudSession = session;
       if (userChanged) window.setTimeout(refreshLearnBadge, 0);
       localStorage.setItem(cloudSessionKey, JSON.stringify(cloudSession));
+      cloudSessionRaw = localStorage.getItem(cloudSessionKey) || "";
       updateCloudAuthStatus();
       if (memoryProfileLabel) refreshMemoryProfile();
     }
@@ -13548,6 +13551,7 @@
     function clearCloudSession() {
       cloudSession = { accessToken: "", refreshToken: "", expiresAt: 0, userId: "", email: "" };
       localStorage.removeItem(cloudSessionKey);
+      cloudSessionRaw = "";
       refreshLearnBadge();
       updateCloudAuthStatus();
       if (memoryProfileLabel) refreshMemoryProfile();
@@ -13615,7 +13619,19 @@
     }
 
     // Одно обновление входа на все одновременные запросы: второй запрос с тем же ключом сбросил бы вход.
+    // Вход общий на все вкладки. Его могли обновить или закрыть в другой вкладке: берём свежий, иначе старый ключ сбросит вход везде.
+    function syncCloudSession() {
+      const raw = localStorage.getItem(cloudSessionKey) || "";
+      if (raw === cloudSessionRaw) return;
+      const previousUserId = cloudSession.userId;
+      cloudSessionRaw = raw;
+      cloudSession = loadCloudSession();
+      if (previousUserId && cloudSession.userId && cloudSession.userId !== previousUserId) window.location.reload();
+      updateCloudAuthStatus();
+    }
+
     async function ensureCloudSession() {
+      syncCloudSession();
       if (!cloudSession.accessToken) {
         throw new Error("Войдите в облако по email и паролю");
       }
