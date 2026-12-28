@@ -6,7 +6,10 @@ const DEF={url:'https://urzfbbtmkombzsmbmusw.supabase.co',key:'sb_publishable_B8
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 let cfg=Object.assign({},DEF,rd(CFG_KEY)||{});cfg.url=String(cfg.url).replace(/\/+$/,'').replace(/\/rest\/v1$/i,'');
 let ses=Object.assign({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''},rd(SES_KEY)||{});
-const saveSes=s=>{ses=s;localStorage.setItem(SES_KEY,JSON.stringify(s))};
+const rawSes=()=>{try{return localStorage.getItem(SES_KEY)||''}catch(e){return ''}};let sesRaw=rawSes();
+const saveSes=s=>{ses=s;localStorage.setItem(SES_KEY,JSON.stringify(s));sesRaw=rawSes()};
+// Вход общий на все вкладки. Его могли обновить или закрыть в другой вкладке: берём свежий, иначе старый ключ сбросит вход везде.
+function syncSes(){const r=rawSes();if(r===sesRaw)return false;sesRaw=r;const was=ses.userId;ses=Object.assign({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''},rd(SES_KEY)||{});if(was&&ses.userId&&ses.userId!==was)location.reload();return true}
 const fromAuth=(r,email)=>({accessToken:r.access_token||'',refreshToken:r.refresh_token||'',expiresAt:Date.now()+(Number(r.expires_in)||3600)*1000,userId:(r.user&&r.user.id)||'',email:(r.user&&r.user.email)||email||''});
 async function auth(path,body){const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const t=await r.text();if(!r.ok)throw new Error(t||r.status);return t?JSON.parse(t):null}
@@ -17,15 +20,15 @@ function loginUI(){return loginP||(loginP=new Promise(ok=>{
   d.innerHTML='<form style="background:#fff;padding:24px;border-radius:12px;width:min(340px,92vw);display:grid;gap:12px;font:14px/1.45 system-ui,sans-serif"><img src="../assets/kp-logo.png" alt="SPORTPRO" style="width:200px;margin:0 auto"><b style="font-size:17px;font-weight:600;text-align:center">Вход в Office</b><input name=e type=email autocomplete="username" placeholder="Email" required style="'+inp+'"><input name=p type=password autocomplete="current-password" placeholder="Пароль" required style="'+inp+'"><div class=er style="color:#b3261e;min-height:1em;font-size:12px"></div><button style="padding:10px;background:#1b5fb4;color:#fff;border:0;border-radius:8px;cursor:pointer">Войти</button></form>';
   document.body.appendChild(d);const f=d.querySelector('form');
   f.onsubmit=async ev=>{ev.preventDefault();try{const r=await auth('token?grant_type=password',{email:f.e.value.trim(),password:f.p.value});saveSes(fromAuth(r,f.e.value.trim()));d.remove();loginP=null;ok()}catch(e){f.querySelector('.er').textContent='Не удалось войти: проверьте email и пароль'}}}))}
-async function token(){
+async function token(){syncSes();
   if(ses.accessToken&&ses.refreshToken&&ses.expiresAt&&Date.now()>ses.expiresAt-60000){
-    try{const r=await auth('token?grant_type=refresh_token',{refresh_token:ses.refreshToken});saveSes(fromAuth(r,ses.email))}catch(e){saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''})}}
+    try{const r=await auth('token?grant_type=refresh_token',{refresh_token:ses.refreshToken});saveSes(fromAuth(r,ses.email))}catch(e){if(e instanceof TypeError)throw e;if(!syncSes())saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''})}}
   if(!ses.accessToken){await loginUI()}
   return ses.accessToken}
 async function sb(path,opt={}){
   for(let t=0;t<2;t++){const tk=await token();
     const r=await fetch(cfg.url+path,Object.assign({},opt,{headers:Object.assign({apikey:cfg.key,Authorization:'Bearer '+tk,'Content-Type':'application/json'},opt.headers||{})}));
-    if(r.status===401&&t===0){saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''});continue}
+    if(r.status===401&&t===0){if(!syncSes())saveSes({accessToken:'',refreshToken:'',expiresAt:0,userId:'',email:''});continue}
     return r}}
 const WS=()=>cfg.workspace,T='/rest/v1/sportpro_floor_plans';
 let force=false;const ver={};   // id → последняя известная версия
