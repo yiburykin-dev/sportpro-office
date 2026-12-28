@@ -4669,6 +4669,11 @@
     .nav { gap: 2px; align-content: start; }
     .nav button { min-height: 38px; padding: 0 10px; }
     .nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-badge { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; text-align: center; }
+    .nav-badge.late { background: #fde4e1; color: var(--danger); }
+    .nav-badge[hidden] { display: none; }
+    body.sidebar-collapsed .nav button { position: relative; }
+    body.sidebar-collapsed .nav-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 4px; font-size: 10px; }
     .sidebar-toggle { width: 24px; height: 44px; right: -12px; border-color: var(--line); color: var(--muted); }
     .sidebar-toggle:hover { color: var(--accent); }
 
@@ -4843,6 +4848,7 @@
         <button type="button" data-view="learn" title="Обучение: курсы, уроки, тесты">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm0 2.3L18.8 9 12 12.7 5.2 9 12 5.3ZM5 13.2V17c0 1.7 3.1 4 7 4s7-2.3 7-4v-3.8l-2 1.1V17c0 .5-1.9 2-5 2s-5-1.5-5-2v-2.7l-2-1.1Z"/></svg>
           <span class="nav-label">Обучение</span>
+          <span class="nav-badge" id="learnBadge" hidden></span>
         </button>
         <button type="button" data-view="clientSources" title="Источники клиентов">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 1 10 10h-2a8 8 0 1 0-8 8v2A10 10 0 0 1 12 2Zm1 5v6l5 3-.9 1.6-6.1-3.6V7h2Zm6 10h3v2h-3v3h-2v-3h-3v-2h3v-3h2v3Z"/></svg>
@@ -8346,6 +8352,7 @@
     let deletedContentIdeas = loadDeletedRecords(deletedContentIdeasKey);
     let deletedSalesClients = loadDeletedRecords(deletedSalesClientsKey);
     let cloudConfig = loadCloudConfig();
+    let cloudRefreshPromise = null;
     let cloudSession = loadCloudSession();
     let memoryData = loadMemoryData();
     let autoSyncTimer = null;
@@ -8392,6 +8399,9 @@
     loadLeadDraft();
     startCloudAutoLoad();
     showAuthOnFirstOpen();
+    window.setTimeout(refreshLearnBadge, 1500);
+    window.setInterval(refreshLearnBadge, 5 * 60 * 1000);
+    window.addEventListener("focus", refreshLearnBadge);
 
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -13510,8 +13520,26 @@
       }, 350);
     }
 
+    // Счётчик у пункта «Обучение»: сколько курсов не пройдено (красный — есть просрочка), у владельца ещё ответы на проверку.
+    async function refreshLearnBadge() {
+      const badge = document.querySelector("#learnBadge");
+      if (!cloudSession.accessToken || !isCloudConfigured()) { badge.hidden = true; return; }
+      try {
+        const info = await cloudRpc("sportpro_lms_badge", { ws: cloudConfig.workspace });
+        const count = (info.todo || 0) + (info.check || 0);
+        badge.hidden = !count;
+        badge.textContent = count;
+        badge.classList.toggle("late", info.late > 0);
+        badge.title = [info.late ? `просрочено курсов: ${info.late}` : "", info.todo ? `не пройдено курсов: ${info.todo}` : "", info.check ? `ответов на проверку: ${info.check}` : ""].filter(Boolean).join(", ");
+      } catch (error) {
+        badge.hidden = true;
+      }
+    }
+
     function saveCloudSession(session) {
+      const userChanged = session.userId !== cloudSession.userId;
       cloudSession = session;
+      if (userChanged) window.setTimeout(refreshLearnBadge, 0);
       localStorage.setItem(cloudSessionKey, JSON.stringify(cloudSession));
       updateCloudAuthStatus();
       if (memoryProfileLabel) refreshMemoryProfile();
@@ -13520,6 +13548,7 @@
     function clearCloudSession() {
       cloudSession = { accessToken: "", refreshToken: "", expiresAt: 0, userId: "", email: "" };
       localStorage.removeItem(cloudSessionKey);
+      refreshLearnBadge();
       updateCloudAuthStatus();
       if (memoryProfileLabel) refreshMemoryProfile();
     }
@@ -13585,24 +13614,30 @@
       updateCloudStatus("Вы вышли из облака");
     }
 
+    // Одно обновление входа на все одновременные запросы: второй запрос с тем же ключом сбросил бы вход.
     async function ensureCloudSession() {
       if (!cloudSession.accessToken) {
         throw new Error("Войдите в облако по email и паролю");
       }
       if (cloudSession.refreshToken && cloudSession.expiresAt && Date.now() > cloudSession.expiresAt - 60000) {
-        const refreshed = await authRequest("token?grant_type=refresh_token", {
-          method: "POST",
-          body: JSON.stringify({ refresh_token: cloudSession.refreshToken }),
-        });
-        saveCloudSession({
-          accessToken: refreshed.access_token || "",
-          refreshToken: refreshed.refresh_token || cloudSession.refreshToken,
-          expiresAt: Date.now() + (Number(refreshed.expires_in) || 3600) * 1000,
-          userId: refreshed.user?.id || cloudSession.userId || "",
-          email: refreshed.user?.email || cloudSession.email,
-        });
+        cloudRefreshPromise = cloudRefreshPromise || refreshCloudSession().finally(() => { cloudRefreshPromise = null; });
+        await cloudRefreshPromise;
       }
       return cloudSession.accessToken;
+    }
+
+    async function refreshCloudSession() {
+      const refreshed = await authRequest("token?grant_type=refresh_token", {
+        method: "POST",
+        body: JSON.stringify({ refresh_token: cloudSession.refreshToken }),
+      });
+      saveCloudSession({
+        accessToken: refreshed.access_token || "",
+        refreshToken: refreshed.refresh_token || cloudSession.refreshToken,
+        expiresAt: Date.now() + (Number(refreshed.expires_in) || 3600) * 1000,
+        userId: refreshed.user?.id || cloudSession.userId || "",
+        email: refreshed.user?.email || cloudSession.email,
+      });
     }
 
     function renderPermissionPresetOptions() {
