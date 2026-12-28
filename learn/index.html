@@ -59,6 +59,17 @@ h1{font-size:22px;margin:0 0 4px;line-height:1.25}h2{font-size:18px;margin:0}.mu
 .tb [contenteditable]{min-width:90px;outline-offset:-2px}
 .add{display:flex;gap:8px;flex-wrap:wrap;border:1px dashed #b9c4d3;border-radius:10px;padding:12px;margin-bottom:14px;align-items:center}
 .op{display:flex;gap:8px;align-items:center;margin-bottom:7px}.op input[type=checkbox]{width:18px;height:18px;flex:none}
+.op.pr .in{flex:1;min-width:0}.eb>header select{border:1px solid var(--line);border-radius:8px;padding:2px 6px;background:#fff;font-size:13px;color:var(--ink)}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:7px;overflow-wrap:anywhere}.mt select{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;width:100%;min-width:0}
+.od{counter-reset:n}.od .o{counter-increment:n;align-items:center}.od .no::before{content:counter(n) "."}
+.note{background:var(--soft);border-radius:8px;padding:9px 12px;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
+.ckd{display:flex;gap:12px;align-items:center;justify-content:space-between}.ckd .ck{flex:1;min-width:0}.ckd>.in{width:155px;padding:6px 8px}.days{white-space:nowrap;color:var(--mut);font-size:13px}.days .in{width:74px;padding:6px 8px}
+.an{border-top:1px solid #edf0f4;margin-top:14px;padding-top:14px}
+.cert{position:relative;background:#fff;border:3px solid var(--acc);outline:1px solid var(--line);outline-offset:-12px;border-radius:4px;aspect-ratio:297/210;width:100%;container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5% 9%;color:var(--ink)}
+.cert img{width:27cqw;margin-bottom:3.4cqw}.c1{font-size:5.4cqw;font-weight:600;color:var(--acc);line-height:1.1;margin-bottom:1.6cqw}.c2{font-size:1.75cqw;color:var(--mut);margin:.5cqw 0}.c3{font-size:3.7cqw;font-weight:600;margin:.4cqw 0;overflow-wrap:anywhere}.c4{font-size:2.6cqw;font-weight:600;margin:.4cqw 0;overflow-wrap:anywhere}
+.c5{position:absolute;left:9%;right:9%;bottom:8%;display:flex;justify-content:space-between;align-items:flex-end;font-size:1.5cqw;color:var(--mut);text-align:left}.sg{border-top:1px solid var(--mut);padding-top:.5cqw;width:24cqw;text-align:center}
+#dCert{width:min(860px,96vw)}#dAi{width:min(720px,96vw)}#print{display:none}
+@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff}body>*{display:none!important}#print{display:block!important}#print .cert{width:281mm;height:192mm;aspect-ratio:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .mv{display:none;gap:2px}.it[aria-current]+.mv{display:flex;padding:0 8px 6px 34px}
 dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(10,20,40,.3)}dialog::backdrop{background:rgba(20,28,40,.5)}
 .dlg{display:grid;gap:14px;padding:22px}.dlg .btns{justify-content:flex-end}#dDet{width:min(860px,96vw)}#dImg{width:auto;max-width:96vw;background:none;box-shadow:none}#dImg img{max-width:96vw;max-height:88vh;display:block}
@@ -78,6 +89,9 @@ dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:90
 <dialog id="dIns"><form method="dialog" class="dlg"><h2>Вставить вопросы списком</h2><div class="mut small">Каждый вопрос с новой строки, под ним варианты. Верный начинается с «+», неверный с «-». Между вопросами пустая строка.</div>
 <textarea class="in" id="insT" rows="12" placeholder="Какой максимальный вес пользователя у дорожки?&#10;- 120 кг&#10;+ 180 кг&#10;- 200 кг"></textarea><div class="btns"><button class="btn" type="button" data-close>Отмена</button><button class="btn pri" type="button" id="insOk">Добавить</button></div></form></dialog>
 <dialog id="dImg"><img alt=""></dialog>
+<dialog id="dAi"><form method="dialog" class="dlg"></form></dialog>
+<dialog id="dCert"><div class="dlg"><div class="cbox"></div><div class="btns"><span class="mut small" style="flex:1">В окне печати выберите «Сохранить как PDF»</span><button class="btn" type="button" data-close>Закрыть</button><button class="btn pri" type="button" id="cPrint">Печать или PDF</button></div></div></dialog>
+<div id="print"></div>
 <input type="file" id="fUp" hidden>
 <script src="learn.js"></script>
 <script src="../version-check.js" data-also="learn.js"></script>
