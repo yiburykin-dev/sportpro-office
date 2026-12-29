@@ -22,6 +22,8 @@ create table if not exists public.sportpro_price_sync (
   note text not null default '',
   alerts jsonb not null default '[]'
 );
+-- Какие товары появились и пропали: [{ a: артикул, n: название, k: new | gone }]
+alter table public.sportpro_price_sync add column if not exists items jsonb not null default '[]';
 create index if not exists sportpro_price_sync_ws on public.sportpro_price_sync (workspace_id, id desc);
 alter table public.sportpro_price_sync enable row level security;
 revoke all on public.sportpro_price_sync from anon, authenticated;
@@ -92,7 +94,7 @@ create or replace function public.sportpro_prices_push(key text, payload jsonb) 
 language plpgsql security definer set search_path = '' as $$
 declare
   ws text; is_test boolean := coalesce((payload->>'test')::boolean, false); at_site timestamptz := nullif(payload->>'site_at', '')::timestamptz;
-  n_new int; n_old int; s_new int; s_old int; c_add int; c_price int; c_stock int; c_card int; c_gone int; why text := ''; al jsonb;
+  n_new int; n_old int; s_new int; s_old int; c_add int; c_price int; c_stock int; c_card int; c_gone int; why text := ''; al jsonb; it jsonb;
 begin
   select k.workspace_id into ws from public.sportpro_sync_keys k where k.hash = encode(sha256(convert_to(coalesce(key, ''), 'UTF8')), 'hex');
   if ws is null then raise exception 'Ключ не подходит' using errcode = '28000'; end if;
@@ -109,8 +111,12 @@ begin
   good as (select *, public.sportpro_px_key(name) nk from raw where k <> '' and coalesce(opt, opt1, opt2, opt3) is not null),
   -- одинаковые артикул и название: берём карточку, где больше остаток
   one as (select distinct on (k, nk) * from good order by k, nk, coalesce(qty, 0) desc, i desc)
-  -- один артикул у разных товаров (DHZ и DHZ Brown): храним отдельно, ключ «артикул~название»
-  select case when count(*) over (partition by k) = 1 then k else k || '~' || nk end akey,
+  -- Один артикул у разных товаров (DHZ и DHZ Brown): храним отдельно, ключ «артикул~название».
+  -- Товар, который уже есть в базе, сохраняет свой ключ, даже если у артикула появился или исчез второй товар: на ключ ссылаются КП, резервы и пометки.
+  select case
+      when exists (select 1 from public.sportpro_prices o where o.workspace_id = ws and o.akey = k and public.sportpro_px_key(o.name) = nk) then k
+      when exists (select 1 from public.sportpro_prices o where o.workspace_id = ws and o.akey = k || '~' || nk) then k || '~' || nk
+      when count(*) over (partition by k) = 1 then k else k || '~' || nk end akey,
     article, name, preview, opt, opt1, opt2, opt3, qty, weight_kg, d[1] length_mm, d[2] width_mm, d[3] height_mm from one;
   create unique index on pg_temp.px (akey);
 
@@ -125,6 +131,13 @@ begin
     into c_add, c_price, c_stock, c_card
     from pg_temp.px n left join public.sportpro_prices o on o.workspace_id = ws and o.akey = n.akey;
   select count(*) into c_gone from public.sportpro_prices o where o.workspace_id = ws and o.gone_at is null and not exists (select 1 from pg_temp.px n where n.akey = o.akey);
+
+  select coalesce(jsonb_agg(x), '[]') into it from (
+    (select jsonb_build_object('a', n.article, 'n', n.name, 'k', 'new') x from pg_temp.px n
+      where not exists (select 1 from public.sportpro_prices o where o.workspace_id = ws and o.akey = n.akey and o.gone_at is null) order by n.article limit 50)
+    union all
+    (select jsonb_build_object('a', o.article, 'n', o.name, 'k', 'gone') from public.sportpro_prices o
+      where o.workspace_id = ws and o.gone_at is null and not exists (select 1 from pg_temp.px n where n.akey = o.akey) order by o.article limit 50)) t;
 
   -- Что стоит проверить глазами: цена изменилась больше чем на 30% или порядок цен нарушен (ОПТ3 должна быть самой низкой).
   select coalesce(jsonb_agg(x order by x->>'a'), '[]') into al from (
@@ -143,8 +156,8 @@ begin
   elsif s_old >= 50 and s_new < 0.5 * s_old then why := format('в наличии %s товаров вместо %s', s_new, s_old); end if;
 
   if is_test or why <> '' then
-    insert into public.sportpro_price_sync (workspace_id, site_at, status, total, added, price, stock, gone, note, alerts)
-      values (ws, at_site, case when is_test then 'test' else 'rejected' end, n_new, c_add, c_price, c_stock, c_gone, why, al);
+    insert into public.sportpro_price_sync (workspace_id, site_at, status, total, added, price, stock, gone, note, alerts, items)
+      values (ws, at_site, case when is_test then 'test' else 'rejected' end, n_new, c_add, c_price, c_stock, c_gone, why, al, it);
   elsif c_add + c_price + c_stock + c_card + c_gone = 0 and exists (select 1 from public.sportpro_price_sync s where s.workspace_id = ws and s.status = 'ok') then
     update public.sportpro_price_sync s set checked_at = now(), site_at = coalesce(at_site, s.site_at)
       where s.id = (select max(z.id) from public.sportpro_price_sync z where z.workspace_id = ws and z.status = 'ok');
@@ -158,8 +171,8 @@ begin
         (excluded.article, excluded.name, excluded.preview, excluded.opt, excluded.opt1, excluded.opt2, excluded.opt3, excluded.qty, excluded.weight_kg, excluded.length_mm, excluded.width_mm, excluded.height_mm, null);
     update public.sportpro_prices o set gone_at = now(), qty = 0, updated_at = now()
       where o.workspace_id = ws and o.gone_at is null and not exists (select 1 from pg_temp.px n where n.akey = o.akey);
-    insert into public.sportpro_price_sync (workspace_id, site_at, status, total, added, price, stock, gone, alerts)
-      values (ws, at_site, 'ok', n_new, c_add, c_price, c_stock, c_gone, al);
+    insert into public.sportpro_price_sync (workspace_id, site_at, status, total, added, price, stock, gone, alerts, items)
+      values (ws, at_site, 'ok', n_new, c_add, c_price, c_stock, c_gone, al, it);
   end if;
   delete from public.sportpro_price_sync s where s.workspace_id = ws and s.id < (select min(z.id) from (select id from public.sportpro_price_sync where workspace_id = ws order by id desc limit 100) z);
   return jsonb_build_object('status', case when is_test then 'test' when why <> '' then 'rejected' when c_add + c_price + c_stock + c_card + c_gone = 0 then 'same' else 'ok' end,
