@@ -137,6 +137,9 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 .list .r{text-align:right}
 .lnk{border:0;background:transparent;color:var(--acc);padding:4px 6px}
 .lnk:hover{text-decoration:underline}
+.mont{display:block;padding:2px 0;font-size:11.5px;text-align:left}
+.mnl{display:grid;gap:6px;max-height:46vh;overflow:auto}.mnl button{display:flex;gap:14px;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:9px 12px}
+.mnl button:hover{background:var(--hover)}.mnl button:disabled{opacity:.55;cursor:default}.mnl small{display:block;color:var(--mut)}.mnl button>b{white-space:nowrap}.mnl .none{color:var(--mut);padding:6px 0}
 .hint{font-size:12px;color:var(--mut)}.stock{margin:0 0 10px}.stock:empty{display:none}.stock.old{color:var(--warn)}.cf .stock{margin:0 0 0 auto}.stock button{border:0;background:none;padding:0 2px;margin-left:6px;font:inherit;font-weight:600;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 .find{display:flex;gap:10px}
@@ -424,6 +427,14 @@ td.num{cursor:grab}
   <div class="btns"><button type="button" class="btn" id="mkCancel">Отмена</button><button type="button" class="btn pri" id="mkOk">Сохранить</button></div>
 </form></dialog>
 
+<dialog id="dMn"><div class="dlg">
+  <h2>Расчёт монтажа</h2>
+  <input id="mnQ" type="search" placeholder="Найти: клуб, город или контрагент" autocomplete="off">
+  <div class="mnl" id="mnRows"></div>
+  <div class="hint">В КП подставится «Общий бюджет» расчёта. Сумму потом можно изменить вручную.</div>
+  <div class="btns"><button type="button" class="btn" id="mnCancel">Отмена</button></div>
+</div></dialog>
+
 <dialog id="dImp"><div class="dlg">
   <h2>Перенести резервы из Excel</h2>
   <div id="imInfo" style="display:grid;gap:8px"></div>
@@ -539,6 +550,7 @@ function price(r,t){
   const m=manOf(r,t);if(m!=null)return Number(m)||0;
   const u=priceUsd(r,t);if(u==null)return 0;
   return K.cur==='USD'?Math.round(u*100)/100:roundTo(u*(Number(K.rate)||0),Number(K.round)||1)}
+const kzt=n=>Math.round(Number(n)||0).toLocaleString('ru-RU');
 const fmt=n=>K.cur==='USD'?Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(n||0).toLocaleString('ru-RU');
 const unitName=()=>K.cur==='USD'?'USD':'тенге';
 /* Резервы: по каждому товару — сколько занято другими. Свой резерв этого КП наличие не уменьшает. */
@@ -594,7 +606,7 @@ function render(){
 <td class="c num" draggable="true" title="Потяните, чтобы переставить">${i+1}</td>
 <td class="c">${ph?`<img class="ph" src="${ph}" alt="">`:''}</td>
 <td class="c" style="white-space:nowrap">${r.own?`<div class="ed" contenteditable="plaintext-only" data-f="article">${esc(r.article)}</div>`:esc(r.article)}</td>
-<td>${r.own?`<div class="ed" contenteditable="plaintext-only" data-f="name" data-ph="Название">${esc(r.name)}</div>`:`<a href="${link}" target="_blank" rel="noopener" style="color:inherit">${esc(r.name)}</a>`}</td>
+<td>${r.own?`<div class="ed" contenteditable="plaintext-only" data-f="name" data-ph="Название">${esc(r.name)}</div>${r.mont||/монтаж/i.test(r.name)?`<button class="lnk mont no-print" type="button" data-mont title="Сумма «Общий бюджет» из раздела «Монтаж». Клиент этой строки не видит">${r.mont?'расчёт: '+esc(r.mont.name)+', '+kzt(r.mont.total)+' ₸':'взять сумму из расчёта монтажа'}</button>`:''}`:`<a href="${link}" target="_blank" rel="noopener" style="color:inherit">${esc(r.name)}</a>`}</td>
 <td><div class="ed" contenteditable="plaintext-only" data-f="desc"${r.own?' data-ph="Описание"':''}>${esc(r.desc)}</div></td>
 <td class="c"><input class="n" data-f="qty" type="number" min="0" step="1" value="${esc(r.qty)}"></td>
 <td class="c"><input class="u" data-f="unit" value="${esc(r.unit||'шт.')}"></td>
@@ -865,6 +877,9 @@ $('#rows').addEventListener('input',e=>{
 function stockCell(tr,r){const low=lowStock(r);tr.classList.toggle('warn',low);
   tr.querySelector('[data-f=avail]').textContent=availText(r);tr.querySelector('.left').textContent=stockNote(r)}
 $('#rows').addEventListener('change',e=>{if(e.target.dataset.f==='price')render()});
+// После правки цены таблица перерисовывается. Не уводим фокус раньше времени, иначе первое нажатие на кнопку в строке теряется.
+$('#rows').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#rows').addEventListener('click',e=>{const f=document.activeElement;if(e.target.closest('button')&&f&&f.matches('#rows input'))f.blur()},true);
 $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const tr=b.closest('tr[data-i]');const i=Number(tr.dataset.i);
   if(b.dataset.act==='up'&&i>0)moveRow(i,i-1);
@@ -882,6 +897,24 @@ $('#rows').addEventListener('dragend',()=>{dragI=-1;overOff()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-own]');if(!b)return;const n=b.dataset.own;
   K.rows.push({akey:'own:'+Date.now().toString(36)+K.rows.length,own:1,article:'',name:n,desc:'',qty:1,unit:n?'усл.':'шт.',p:{},stock:null,avail:'',man:{}});touch();render();
   const tr=$('#rows').lastElementChild,f=tr.querySelector(n?'[data-f=price]':'[data-f=name]');f.focus();if(f.select)f.select()});
+// Сумма монтажа из готового расчёта: раздел «Монтаж» в Office, таблица sportpro_installations (supabase/installations.sql).
+let MN=[],mnRow=null;
+$('#rows').addEventListener('click',async e=>{const b=e.target.closest('[data-mont]');if(!b)return;
+  mnRow=K.rows[b.closest('tr[data-i]').dataset.i];MN=[];$('#mnQ').value='';$('#mnQ').hidden=true;$('#mnRows').innerHTML='<div class="none">Загружаю…</div>';$('#dMn').showModal();
+  try{const r=await sb('/rest/v1/sportpro_installations?workspace_id=eq.'+WS()+'&deleted_at=is.null&archived_at=is.null&select=id,name,city,contractor,date_from,total,updated_at&order=updated_at.desc&limit=1000');
+    if(!r.ok)throw new Error(r.status===404?'раздел ещё не подключён к общей базе, администратору нужно выполнить supabase/installations.sql':'ответ '+r.status);
+    MN=await r.json();$('#mnQ').hidden=MN.length<6;mnDraw()}
+  catch(x){$('#mnRows').innerHTML='<div class="none">Не удалось загрузить расчёты: '+esc(x.message||x)+'</div>'}});
+function mnDraw(){const q=cn($('#mnQ').value).toLowerCase(),me0=fkey(K.client),mine=x=>me0!=='-'&&[x.contractor,x.name].some(v=>v&&fkey(v)===me0);
+  const a=MN.filter(x=>!q||[x.name,x.city,x.contractor].join(' ').toLowerCase().includes(q)).sort((x,y)=>mine(y)-mine(x));
+  $('#mnRows').innerHTML=a.length?a.map(x=>`<button type="button" data-id="${esc(x.id)}"${Number(x.total)>0?'':' disabled'}><span>${esc(x.name||'Без названия')}${mine(x)?' <span class="tag">этот клиент</span>':''}<small>${esc([x.city,x.contractor,x.date_from?'с '+new Date(x.date_from+'T00:00:00').toLocaleDateString('ru-RU'):'','изменён '+new Date(x.updated_at).toLocaleDateString('ru-RU')].filter(Boolean).join(' · '))}</small></span><b>${Number(x.total)>0?kzt(x.total)+' ₸':'нет суммы'}</b></button>`).join('')
+    :`<div class="none">${MN.length?'Ничего не найдено':'Готовых расчётов пока нет. Создайте проект в Office → «Монтаж» и нажмите «Сохранить».'}</div>`}
+$('#mnQ').addEventListener('input',mnDraw);$('#mnCancel').onclick=()=>$('#dMn').close();
+$('#mnRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]'),x=b&&MN.find(z=>z.id===b.dataset.id);if(!x||!K.rows.includes(mnRow))return;
+  const sum=Math.round(Number(x.total));if(K.cur==='USD'&&!(K.rate>0)){say('КП в долларах: сначала введите курс, расчёт монтажа в тенге','err');$('#dMn').close();return}
+  mnRow.man={};K.types.forEach(t=>{mnRow.man[t]=K.cur==='USD'?Math.round(sum/K.rate*100)/100:sum});mnRow.qty=1;
+  mnRow.mont={id:x.id,name:x.name||'без названия',total:sum,at:x.updated_at};
+  $('#dMn').close();touch();render();say('Монтаж: '+kzt(sum)+' ₸ из расчёта «'+mnRow.mont.name+'»','ok')});
 $('#pDate').addEventListener('change',e=>{if(!/^\d{4}-\d\d-\d\d$/.test(e.target.value)){e.target.value=K.date;return}K.date=e.target.value;touch();$('#title').textContent=titleText()});
 $('#client').addEventListener('input',e=>{K.client=e.target.value;touch()});
 $('#note').addEventListener('input',e=>{K.note=e.target.textContent;touch()});
