@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Планировщик залов SportPro</title>
+<link rel="stylesheet" href="../theme.css">
+<script src="../theme.js"></script>
 <style>
 /* VOICE: рабочий инструмент проектировщика — спокойный, точный, без украшений.
    IDEA: лист архитектурного чертежа на кульмане: план, штамп, спецификация.
@@ -11,18 +13,19 @@
    COLOUR and TYPE: белая калька, графитовые стены, синий SportPro, красный только для ошибок; системный шрифт, как в КП.
    LAYOUT: панель инструментов сверху, слева палитра типов, по центру план, справа свойства и проверка. */
 /* Те же цвета, что в КП, Резервах и Office. */
-:root{color-scheme:light;--bg:#eef1f5;--paper:#fff;--ink:#1d2530;--mut:#6b7686;--line:#d6dce5;--blue:#1b5fb4;--red:#b3261e;--amber:#d98a00;--ok:#1a7f4b}
+:root{--paper:var(--card);--blue:var(--acc);--red:var(--bad);--amber:#d98a00}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 header h1{font-size:16px;font-weight:600;margin:0 8px 0 0;white-space:nowrap}
 header h1 b{color:var(--blue)}
+@media screen{[data-theme=dark] header h1 img{content:url(../assets/logo-white.png)}}
 select,input,textarea,button{font:inherit;color:inherit}
-select,input[type=text],input[type=search],input[type=number],textarea{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px}
+select,input[type=text],input[type=search],input[type=number],textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px}
 #pname{width:min(300px,60vw)}
 button{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
-button:hover{background:#f4f7fb}button.pri:hover{background:#174f95}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:hover{background:var(--hover)}button.pri:hover{background:var(--acc2)}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
 .sep{flex:1}
 #status{font-size:12px;color:var(--mut)}
 main{display:grid;grid-template-columns:210px minmax(0,1fr) 300px;min-height:0}
@@ -42,12 +45,12 @@ h2:first-child{margin-top:0}
 #refp .rbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
 #rsvg{flex:1 1 0;min-height:0;width:100%;background:var(--bg);touch-action:none;cursor:grab}
 #rsvg.band{cursor:crosshair}
-#rband.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+#rband.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
 #stage{position:relative;overflow:hidden;background:var(--bg);touch-action:none}
 #svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 #svg.panning{cursor:grabbing}
 .zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}
-.zoom button{min-width:40px;background:var(--paper)}.zoom button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.zoom button{min-width:40px;background:var(--paper)}.zoom button.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:24px;pointer-events:none}
 .prop label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 .prop .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -71,16 +74,16 @@ html.emb header h1{display:none}
 #cnav .top{position:relative}
 #cnav .top>button{border:0;border-radius:0;background:none;padding:9px 12px;font-weight:600;min-height:38px;border-bottom:2px solid transparent}
 #cnav .top>button:hover,#cnav .top.open>button{border-bottom-color:var(--blue);color:var(--blue)}
-#cnav .dd{position:absolute;top:100%;left:0;min-width:280px;background:var(--paper);border:1px solid var(--line);border-radius:0 0 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:none}
+#cnav .dd{position:absolute;top:100%;left:0;min-width:280px;background:var(--paper);border:1px solid var(--line);border-radius:0 0 8px 8px;box-shadow:0 8px 24px var(--shade);padding:6px;display:none}
 #cnav .top.open .dd{display:block}
 #cnav .dd button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;text-align:left;min-height:34px;font-size:13px}
 #cnav .dd button:hover{background:var(--bg)}#cnav .dd i{font-style:normal;color:var(--mut)}
 #cnav .srch{margin-left:auto;display:flex;align-items:center;padding:4px 0}#cnav .srch input{width:min(240px,50vw);padding:6px 9px}
-#cat{position:absolute;left:0;right:0;top:0;max-height:62%;display:flex;flex-direction:column;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:10}
+#cat{position:absolute;left:0;right:0;top:0;max-height:62%;display:flex;flex-direction:column;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 10px 30px var(--shade);z-index:10}
 #cat .ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
 #cat .ch b{font-size:14px}#cat .ch .crumb{color:var(--mut);font-size:13px}
 #cat .chips{display:flex;flex-wrap:wrap;gap:4px}#cat .chips button{min-height:28px;padding:3px 9px;font-size:12px;border-radius:14px}
-#cat .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#cat .chips button.on{background:var(--blue);border-color:var(--blue);color:var(--on)}
 #cat .grid{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 12px;display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 #cat .card{flex:none;height:auto;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;text-align:left;min-height:0;border-radius:8px}
 #cat .card img,#cat .card .ph{flex:none;height:auto;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}
@@ -98,8 +101,8 @@ html.emb header h1{display:none}
 #v3 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#121418}
 #v3 .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#9ca3af;pointer-events:none}
 #v3 .msg.err{color:#f87171;pointer-events:auto}
-dialog.dlg{border:0;border-radius:12px;background:var(--paper);color:var(--ink);padding:18px 20px;width:min(440px,92vw);box-shadow:0 16px 48px rgba(0,0,0,.25)}
-dialog.dlg::backdrop{background:rgba(10,12,16,.45)}
+dialog.dlg{border:0;border-radius:12px;background:var(--paper);color:var(--ink);padding:18px 20px;width:min(440px,92vw);box-shadow:0 16px 48px var(--shade)}
+dialog.dlg::backdrop{background:var(--veil)}
 dialog.dlg h3{margin:0 0 10px;font-size:18px;font-weight:600}dialog.dlg p{margin:0 0 12px;color:var(--mut);font-size:13px}
 dialog.dlg label{display:block;font-size:13px;margin:8px 0 4px}dialog.dlg input[type=text]{width:100%}
 dialog.dlg .opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px}dialog.dlg .opt input[type=number]{width:72px;padding:4px 6px}
@@ -453,7 +456,7 @@ function rmUp(){const d=drag;drag=null;svg.classList.remove('panning');if(!d)ret
 function draw(exp){
   if(!P)return'';const B=bounds(),{st}=check();let s='';
   const R=(r,a)=>`<rect x="${r.x1}" y="${r.y1}" width="${r.x2-r.x1}" height="${r.y2-r.y1}" ${a}/>`;
-  const dark=!exp&&matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'&&!exp;
+  const dark=false; // чертёж всегда на белом листе: так его видит клиент, и подложки со сканами остаются читаемыми
   const C=dark?{fl:'#1b1e24',gr:'#262a32',wa:'#8c939e',tx:'#e8eaee',mu:'#9aa1ad',room:'#2a2e36'}:{fl:'#ffffff',gr:'#eceef2',wa:'#3a3f47',tx:'#16181d',mu:'#5d6470',room:'#eef0f3'};
   s+=`<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feOffset dx="28" dy="36"/><feGaussianBlur stdDeviation="22"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter><pattern id="h" width="200" height="200" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="200" stroke="${C.mu}" stroke-width="18" opacity=".35"/></pattern></defs>`;
   s+=R({x1:B.x1,y1:B.y1,x2:B.x2,y2:B.y2},`fill="${C.fl}"`);

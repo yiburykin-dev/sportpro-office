@@ -22,7 +22,7 @@ const fromAuth = (r, email) => ({ accessToken: r.access_token || '', refreshToke
 async function auth(path, body) { const r = await fetch(cfg.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const t = await r.text(); if (!r.ok) throw new Error(t || r.status); return t ? JSON.parse(t) : null }
 function loginUI() {
   return loginP || (loginP = new Promise(ok => {
-    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:#e9edf3;display:grid;place-items:center;z-index:150;padding:14px';
+    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:var(--page);display:grid;place-items:center;z-index:150;padding:14px';
     d.innerHTML = '<form class="dlg card" style="width:min(370px,100%)"><img src="../assets/kp-logo.png" alt="SPORTPRO" style="width:210px;margin:4px auto"><h2 style="text-align:center">Обучение</h2><label class="f">Email<input name="e" type="email" autocomplete="username" required></label><label class="f">Пароль<input name="p" type="password" autocomplete="current-password" required></label><div class="er small" style="color:var(--bad)" role="alert"></div><button class="btn pri">Войти</button></form>';
     document.body.appendChild(d); const f = $('form', d);
     f.onsubmit = async ev => { ev.preventDefault(); const b = $('button', f); b.disabled = true;
@@ -56,11 +56,11 @@ const oops = e => say(e.message || String(e), 'err');
 const dur = s => s < 60 ? (s ? 'меньше минуты' : '—') : s < 3600 ? Math.round(s / 60) + ' мин' : Math.floor(s / 3600) + ' ч ' + Math.round(s % 3600 / 60) + ' мин';
 const when = d => d ? new Date(d).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 const IC = {
-  done: '<svg viewBox="0 0 24 24" aria-label="пройдено"><circle cx="12" cy="12" r="11" fill="#1a7f4b"/><path d="m7 12.5 3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
-  open: '<svg viewBox="0 0 24 24" aria-label="доступен"><circle cx="12" cy="12" r="9.8" fill="#fff" stroke="#1b5fb4" stroke-width="2.4"/><circle cx="12" cy="12" r="4.4" fill="#1b5fb4"/></svg>',
-  locked: '<svg viewBox="0 0 24 24" aria-label="закрыт"><path fill="#98a2b0" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2ZM9 7a3 3 0 0 1 6 0v2H9V7Z"/></svg>',
-  lesson: '<svg viewBox="0 0 24 24" aria-label="урок"><path fill="#6b7686" d="M5 2h10l5 5v15H5V2Zm2 2v16h11V8h-4V4H7Zm2 7h7v2H9v-2Zm0 4h7v2H9v-2Z"/></svg>',
-  test: '<svg viewBox="0 0 24 24" aria-label="тест"><path fill="#1b5fb4" d="M4 3h16v18H4V3Zm2 2v14h12V5H6Zm2 3.6 1-1 1.2 1.2 2.4-2.4 1 1-3.4 3.4L8 8.6ZM8 13h8v2H8v-2Zm0 3h5v1.6H8V16Z"/></svg>' };
+  done: '<svg viewBox="0 0 24 24" aria-label="пройдено"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="m7 12.5 3.4 3.4L17 9" fill="none" stroke="var(--on)" stroke-width="2.4"/></svg>',
+  open: '<svg viewBox="0 0 24 24" aria-label="доступен"><circle cx="12" cy="12" r="9.8" fill="var(--card)" stroke="var(--acc)" stroke-width="2.4"/><circle cx="12" cy="12" r="4.4" fill="var(--acc)"/></svg>',
+  locked: '<svg viewBox="0 0 24 24" aria-label="закрыт"><path fill="var(--faint)" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2ZM9 7a3 3 0 0 1 6 0v2H9V7Z"/></svg>',
+  lesson: '<svg viewBox="0 0 24 24" aria-label="урок"><path fill="var(--mut)" d="M5 2h10l5 5v15H5V2Zm2 2v16h11V8h-4V4H7Zm2 7h7v2H9v-2Zm0 4h7v2H9v-2Z"/></svg>',
+  test: '<svg viewBox="0 0 24 24" aria-label="тест"><path fill="var(--acc)" d="M4 3h16v18H4V3Zm2 2v14h12V5H6Zm2 3.6 1-1 1.2 1.2 2.4-2.4 1 1-3.4 3.4L8 8.6ZM8 13h8v2H8v-2Zm0 3h5v1.6H8V16Z"/></svg>' };
 // Из текста оставляем только простое оформление: вставка из Word и с сайтов приносит чужие стили и скрипты.
 const TAGS = { P: 'p', DIV: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', H1: 'h3', H2: 'h3', H3: 'h3', H4: 'h4', H5: 'h4', UL: 'ul', OL: 'ol', LI: 'li', A: 'a', TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TR: 'tr', TD: 'td', TH: 'th', BLOCKQUOTE: 'blockquote' };
 function clean(html) {
@@ -152,7 +152,7 @@ async function fin(c) {
   const show = t => { app.innerHTML = `<div class="empty"><h1 style="color:var(--ink)">Курс пройден</h1><p>${esc(c.title)}</p><div class="btns" style="justify-content:center">${t ? '<button class="btn pri" type="button" id="bCert">Сертификат</button>' : ''}<a class="btn ${t ? '' : 'pri'}" href="#/">К списку курсов</a></div></div>`; if (t) $('#bCert').onclick = () => showCert(t) };
   show(c.cert); if (!c.cert) try { const h = await rpc('home', { ws: WS }), t = (h.courses.find(x => x.id === c.id) || {}).cert; if (t && my === seq) { c.cert = t; show(t) } } catch (e) { /* сертификат откроется из списка курсов */ } }
 const certNo = t => 'SP-' + String(t.num).padStart(5, '0');
-const certHtml = t => `<div class="cert"><img src="../assets/kp-logo.png" alt="SPORTPRO"><div class="c1">Сертификат</div><div class="c2">получает</div><div class="c3">${esc(t.name)}</div><div class="c2">за успешное прохождение курса</div><div class="c4">${esc(t.title)}</div>${t.score != null ? `<div class="c2">Результат тестирования: ${t.score}%</div>` : ''}<div class="c5"><span>№ ${certNo(t)}<br>${day(t.at)}</span><span class="sg">Подпись</span></div></div>`;
+const certHtml = t => `<div class="cert paper"><img src="../assets/kp-logo.png" alt="SPORTPRO"><div class="c1">Сертификат</div><div class="c2">получает</div><div class="c3">${esc(t.name)}</div><div class="c2">за успешное прохождение курса</div><div class="c4">${esc(t.title)}</div>${t.score != null ? `<div class="c2">Результат тестирования: ${t.score}%</div>` : ''}<div class="c5"><span>№ ${certNo(t)}<br>${day(t.at)}</span><span class="sg">Подпись</span></div></div>`;
 function showCert(t) { const d = $('#dCert'); $('.cbox', d).innerHTML = certHtml(t); $('#cPrint').onclick = () => { const o = document.title; document.title = `Сертификат ${certNo(t)} ${t.name}`; $('#print').innerHTML = certHtml(t); window.print(); document.title = o }; d.showModal() }
 
 function blocks(list, url) {
