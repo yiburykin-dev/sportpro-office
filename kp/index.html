@@ -183,6 +183,7 @@ td.num{cursor:grab}
 .empty .btn{margin-top:10px}
 #dCat{max-width:1240px;width:96vw;height:92vh;overflow:hidden}
 #dCat[open]{display:flex;flex-direction:column}
+body.pick>*:not(#dCat):not(#status){display:none!important}body.pick #dCat{width:100vw;max-width:none;height:100vh;max-height:none;margin:0;border-radius:0}body.pick #dCat .stock{display:none}
 #dCat button{font:inherit}
 .ch{display:flex;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
 .ch h2{margin:0;font-size:18px;white-space:nowrap}
@@ -768,7 +769,11 @@ function descOf(x){
   return out.join('\n')||p}
 const rowKey=r=>r.akey||akey(r.article);
 const rowOf=(x,qty)=>({akey:x.akey,article:x.article,name:x.name,desc:descOf(x),qty,unit:'шт.',p:{opt:x.opt,opt1:x.opt1,opt2:x.opt2,opt3:x.opt3},stock:x.qty==null?null:Number(x.qty),weight:x.weight_kg,l:x.length_mm,w:x.width_mm,h:x.height_mm,avail:null,man:{}});
+// Режим выбора (kp/index.html?pick=1): каталог открыт внутри раздела «Монтаж», выбранное уходит туда, само КП и черновики не трогаем.
+const PICK=/[?&]pick=1/.test(location.search)&&parent!==window,PICKED=new Map();
+const pickSay=m=>parent.postMessage(Object.assign({type:'sportpro-pick'},m),location.origin);
 function addItem(x){
+  if(PICK){const n=(PICKED.get(x.akey)||0)+1;PICKED.set(x.akey,n);pickSay({item:{akey:x.akey,article:x.article,name:x.name}});return n}
   const same=K.rows.find(r=>rowKey(r)===x.akey);
   if(same)same.qty=(Number(same.qty)||0)+1;
   else K.rows.push(rowOf(x,1));
@@ -824,9 +829,9 @@ async function loadCat(){
   cat={cards,tree,all,rest:b.all.filter(x=>!known.has(x.k))};catBase=b;return cat}
 const cardMap=new Map();
 function cardHtml(x){cardMap.set(x.akey,x);
-  const th=thumbs.get(x.k),pr=showPrice(x),r=K.rows.find(r=>rowKey(r)===x.akey),q=Number(x.qty)||0,held=heldOf(x.akey);
+  const th=thumbs.get(x.k),pr=PICK?'':showPrice(x),r=PICK?(PICKED.has(x.akey)?{qty:PICKED.get(x.akey)}:null):K.rows.find(r=>rowKey(r)===x.akey),q=Number(x.qty)||0,held=heldOf(x.akey);
   const size=x.length_mm&&x.width_mm?Math.round(x.length_mm/10)+' × '+Math.round(x.width_mm/10)+' см':x.size||'';
-  return `<button type="button" class="card${r?' in':''}" data-k="${esc(x.akey)}"><span class="im">${th?`<img src="${th}" alt="" loading="lazy">`:'нет фото'}</span><b>${esc(x.article)}</b><span>${esc(x.name)}</span>${pr?`<span class="pr">${pr}</span>`:'<span class="pr no">нет цены в базе</span>'}<small class="${q>held?'has':''}">${(q>0?'на складе: '+q:'под заказ')+heldTxt(x.akey)}${size?' · '+size:''}</small>${markTag(x.akey)}<i class="bd"${r?'':' hidden'}>${r?'в КП: '+r.qty:''}</i></button>`}
+  return `<button type="button" class="card${r?' in':''}" data-k="${esc(x.akey)}"><span class="im">${th?`<img src="${th}" alt="" loading="lazy">`:'нет фото'}</span><b>${esc(x.article)}</b><span>${esc(x.name)}</span>${PICK?`<small>${size}</small>`:(pr?`<span class="pr">${pr}</span>`:'<span class="pr no">нет цены в базе</span>')+`<small class="${q>held?'has':''}">${(q>0?'на складе: '+q:'под заказ')+heldTxt(x.akey)}${size?' · '+size:''}</small>${markTag(x.akey)}`}<i class="bd"${r?'':' hidden'}>${r?(PICK?'на сборку: ':'в КП: ')+r.qty:''}</i></button>`}
 const tally=(l,f)=>l.reduce((m,x)=>m.set(x[f],(m.get(x[f])||0)+1),new Map());
 function drawCat(top=true){
   if(!cat)return;const raw=$('#cQ').value.trim(),find=raw.length>1,t=cat.tree[C.cat]||cat.tree[0],u=C.sub>=0?t.subs[C.sub]:null;
@@ -844,7 +849,7 @@ function drawCat(top=true){
   const cut=vis.slice(0,400);
   $('#cGrid').innerHTML=cut.length?cut.map(cardHtml).join('')+(vis.length>400?`<div class="none">Показаны 400 из ${vis.length}, уточните запрос</div>`:''):'<div class="none">Ничего не нашлось</div>';
   if(top)$('#cGrid').scrollTop=0}
-const HINT='Нажмите на карточку, товар добавится в КП. Повторное нажатие прибавит количество.';
+const HINT=PICK?'Нажмите на карточку, позиция встанет в «Сборку оборудования». Повторное нажатие прибавит количество.':'Нажмите на карточку, товар добавится в КП. Повторное нажатие прибавит количество.';
 async function openCat(){
   const d=$('#dCat');$('#cQ').value='';C.kind='';C.brand='';$('#cHint').textContent=HINT;if(!d.open)d.showModal();$('#cQ').focus();
   if(!cat)$('#cGrid').innerHTML='<div class="none">Загружаю каталог…</div>';
@@ -858,7 +863,7 @@ $('#dCat').addEventListener('click',e=>{
   else if(d.s!=null){C.sub=+d.s;C.kind='';C.brand='';drawCat()}
   else if(d.t!=null){C.kind=d.t;drawCat()}
   else if(d.b!=null){C.brand=d.b;drawCat()}
-  else if(d.k!=null){const x=cardMap.get(d.k);if(!x)return;const n=addItem(x);b.classList.add('in');const bd=b.querySelector('.bd');bd.hidden=false;bd.textContent='в КП: '+n;$('#cHint').innerHTML='Добавлено: <b>'+esc(x.article)+'</b> '+esc(x.name)+', в КП '+n+' шт. Всего позиций: '+K.rows.length}});
+  else if(d.k!=null){const x=cardMap.get(d.k);if(!x)return;const n=addItem(x);b.classList.add('in');const bd=b.querySelector('.bd');bd.hidden=false;bd.textContent=(PICK?'на сборку: ':'в КП: ')+n;$('#cHint').innerHTML='Добавлено: <b>'+esc(x.article)+'</b> '+esc(x.name)+(PICK?', на сборку '+n+' шт.':', в КП '+n+' шт. Всего позиций: '+K.rows.length)}});
 
 /* ---------- события таблицы и параметров ---------- */
 $('#rows').addEventListener('input',e=>{
@@ -1440,6 +1445,12 @@ $('#bPrint').onclick=async()=>{
 window.addEventListener('beforeunload',e=>{if(editing&&dirty&&K.rows.length){keepDraft();e.preventDefault();e.returnValue=''}});
 
 (async()=>{
+  if(PICK){
+    document.body.classList.add('pick');
+    $('#dCat').addEventListener('close',()=>pickSay({close:1}));
+    window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.type!=='sportpro-pick-open')return;
+      PICKED.clear();(e.data.have||[]).forEach(([k,n])=>PICKED.set(k,n));openCat()});
+    pickSay({ready:1});return}
   if(!ses.accessToken){await loginUI();location.reload();return}
   if(history.state&&history.state.kp)history.replaceState(null,'');
   $('#userName').textContent=St.manager||ses.email||'';

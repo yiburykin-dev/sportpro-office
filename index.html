@@ -2219,6 +2219,27 @@
       font-weight: 600;
     }
 
+    .assembly-add { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .assembly-find { position: relative; flex: 1 1 320px; min-width: 0; }
+    .assembly-find input { width: 100%; }
+    .assembly-found { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; max-height: 420px; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px var(--shade); }
+    .assembly-found button, .assembly-kp-list button { display: flex; gap: 12px; align-items: center; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .assembly-found button:hover, .assembly-kp-list button:hover { background: var(--hover); }
+    .assembly-found .im { flex: 0 0 64px; height: 46px; display: grid; place-items: center; }
+    .assembly-found img { max-width: 64px; max-height: 46px; object-fit: contain; }
+    .assembly-found .none, .assembly-kp-list .none { padding: 14px; color: var(--muted); }
+    .assembly-kp-list { max-height: 50vh; overflow: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .assembly-kp-list button:last-child { border-bottom: 0; }
+    .assembly-kp-list b { flex: 0 0 64px; }
+    .assembly-kp-list small { display: block; color: var(--muted); }
+    .installation-subsection.assembly { overflow: visible; }
+    .assembly .installation-table td { vertical-align: middle; }
+    .assembly .installation-table td:first-child { min-width: 320px; }
+    .assembly .installation-table td:nth-child(2) { min-width: 130px; }
+    #assemblyKpModal .auth-modal-body { display: block; }
+    #assemblyKpFind { width: 100%; }
+    #assemblyCatalogModal iframe { width: min(1240px, 96vw); height: 92vh; border: 0; border-radius: 12px; background: var(--card); }
+
     .installation-dashboard-grid {
       display: grid;
       grid-template-columns: 1.1fr .9fr;
@@ -7456,6 +7477,26 @@
     </div>
   </div>
 
+  <div class="auth-modal hidden" id="assemblyCatalogModal" role="dialog" aria-modal="true" aria-label="Каталог">
+    <iframe title="Каталог товаров"></iframe>
+  </div>
+
+  <div class="auth-modal hidden" id="assemblyKpModal" role="dialog" aria-modal="true" aria-labelledby="assemblyKpTitle">
+    <div class="auth-modal-card kp-dialog-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="assemblyKpTitle">Позиции из КП</h3>
+          <p>Перенесутся наименование, артикул и количество. Цену сборки проставите сами.</p>
+        </div>
+        <button class="btn icon" type="button" data-assembly-kp-close title="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="auth-modal-body">
+        <input id="assemblyKpFind" type="search" placeholder="Найти КП: номер, организация или менеджер" autocomplete="off">
+        <div class="assembly-kp-list" id="assemblyKpRows"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="auth-modal hidden" id="kpBaseModal" role="dialog" aria-modal="true" aria-labelledby="kpBaseTitle">
     <div class="auth-modal-card kp-dialog-card">
       <div class="auth-modal-head">
@@ -7536,7 +7577,6 @@
     const wholesaleSafetySnapshotsKey = "workspace-tables.wholesale.safetySnapshots";
     const installationStorageKey = "workspace-tables.installation.data";
     const installationProjectsStorageKey = "workspace-tables.installation.projects";
-    const installationAssemblyRatesKey = "workspace-tables.installation.assemblyRates";
     const installationDeletedKey = "workspace-tables.installation.deleted";
     let installationSyncTimer = 0;
     let installationSyncBusy = false;
@@ -8168,7 +8208,6 @@
     let contentPlanItems = loadContentPlanItems();
     let contentIdeas = loadContentIdeas();
     let wholesaleData = loadWholesaleData();
-    let installationAssemblyRates = loadInstallationAssemblyRates();
     let installationData = loadInstallationData();
     let installationProjects = loadInstallationProjects();
     let wholesaleSyncHistory = loadWholesaleSyncHistory();
@@ -15233,25 +15272,6 @@
         transferType: ["Поезд", "Самолет", "Автомобиль"],
         lodgingType: ["Квартира", "Хостел", "Гостиница"],
         technicalType: ["Инструмент", "Расходники", "Работа"],
-        assemblyEquipmentType: [
-          "Беговая дорожка",
-          "Велотренажер",
-          "Эллипсоид",
-          "Гребной тренажер",
-          "Аэробайк",
-          "Сайкл",
-          "Степпер",
-          "Тренажер с грузоблоком",
-          "Свободнонагружаемый тренажер",
-          "Мультифункциональный тренажер",
-          "Силовая стойка",
-          "Силовая скамья",
-          "Силовая рама",
-          "Тренажер для кросс тренинга",
-          "Стойка для хранения",
-          "Стойка многофункциональная",
-          "Иное",
-        ],
         workerType: ["Грузчик", "Дополнительный работник"],
       };
     }
@@ -15375,19 +15395,13 @@
           key: "equipmentAssembly",
           title: "Оборудование для сборки",
           fields: [
-            selectField("equipmentType", "Тип тренажера", fieldTypes.assemblyEquipmentType),
-            numberField("price", "Стоимость сборки"),
+            lineField("name", "Наименование"),
+            lineField("article", "Артикул"),
             numberField("quantity", "Количество"),
+            numberField("price", "Цена сборки за шт."),
             computedField("total", "Сумма"),
           ],
-          create: () => {
-            const equipmentType = fieldTypes.assemblyEquipmentType[0];
-            return {
-              equipmentType,
-              price: installationAssemblyRate(equipmentType),
-              quantity: 1,
-            };
-          },
+          create: () => ({ name: "", article: "", quantity: 1, price: "" }),
           calc: (row) => ({ total: money(row.price) * numberValue(row.quantity || 1) }),
         },
         {
@@ -15496,6 +15510,10 @@
       return { key, label, type: "time" };
     }
 
+    function lineField(key, label) {
+      return { key, label, type: "line" };
+    }
+
     function textField(key, label) {
       return { key, label, type: "text" };
     }
@@ -15504,26 +15522,18 @@
       return { key, label, type: "computed" };
     }
 
-    function installationAssemblyRate(type) {
-      const key = String(type || "");
-      const savedRate = Number(installationAssemblyRates[key]) || 0;
-      if (savedRate) return savedRate;
-      const sources = [installationData, ...(Array.isArray(installationProjects) ? installationProjects : [])];
+    const installationAssemblyKey = (row) => String(row.akey || row.article || row.name || "").trim().toLowerCase();
+
+    // Цена сборки этой же позиции из других проектов, самая свежая. Проекты общие, поэтому цену помнит вся команда.
+    function installationAssemblyRate(item) {
+      const key = installationAssemblyKey(item);
+      if (!key) return 0;
+      const sources = [installationData, ...installationProjects.slice().sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""))];
       for (const source of sources) {
-        const rows = source?.sections?.equipmentAssembly || [];
-        const match = rows.find((row) => row.equipmentType === key && money(row.price) > 0);
+        const match = (source?.sections?.equipmentAssembly || []).find((row) => installationAssemblyKey(row) === key && money(row.price) > 0);
         if (match) return money(match.price);
       }
       return 0;
-    }
-
-    function loadInstallationAssemblyRates() {
-      const saved = readStorage(installationAssemblyRatesKey);
-      return saved && !Array.isArray(saved) && typeof saved === "object" ? saved : {};
-    }
-
-    function saveInstallationAssemblyRates() {
-      localStorage.setItem(installationAssemblyRatesKey, JSON.stringify(installationAssemblyRates));
     }
 
     function renderInstallation() {
@@ -15733,18 +15743,38 @@
       });
     }
 
-    function installationSubsectionHtml(schema) {
+    function installationSectionNote(schema) {
       const rows = installationData.sections[schema.key] || [];
       const total = rows.reduce((value, row) => value + installationRowCalculated(schema, row).total, 0);
+      if (schema.key !== "equipmentAssembly") return `${rows.length} строк · ${formatMoney(total)}`;
+      const units = rows.reduce((value, row) => value + numberValue(row.quantity), 0);
+      const empty = rows.filter((row) => !(money(row.price) > 0)).length;
+      return `Позиций: ${rows.length}, штук: ${formatNumber(units)} · ${formatMoney(total)}${empty ? ` · без цены сборки: ${empty}` : ""}`;
+    }
+
+    function installationSubsectionHtml(schema) {
+      const rows = installationData.sections[schema.key] || [];
+      const assembly = schema.key === "equipmentAssembly";
+      const addRow = `<button class="btn ${assembly ? "" : "primary"}" type="button" data-installation-action="add-row" data-section-key="${escapeHtml(schema.key)}">${assembly ? "Своя строка" : "Добавить строку"}</button>`;
       return `
-        <section class="installation-subsection" data-installation-section="${escapeHtml(schema.key)}">
+        <section class="installation-subsection${assembly ? " assembly" : ""}" data-installation-section="${escapeHtml(schema.key)}">
           <div class="installation-subsection-head">
             <div>
               <h3>${escapeHtml(schema.title)}</h3>
-              <span>${rows.length} строк · ${formatMoney(total)}</span>
+              <span data-installation-note>${escapeHtml(installationSectionNote(schema))}</span>
             </div>
-            <button class="btn primary" type="button" data-installation-action="add-row" data-section-key="${escapeHtml(schema.key)}">Добавить строку</button>
+            ${assembly ? "" : addRow}
           </div>
+          ${assembly ? `
+          <div class="assembly-add">
+            <button class="btn primary" type="button" data-installation-action="assembly-catalog">+ Из каталога</button>
+            <div class="assembly-find">
+              <input id="assemblyFind" type="search" placeholder="Быстрый поиск: артикул или название (например, SH-T860)" autocomplete="off">
+              <div class="assembly-found hidden" id="assemblyFound"></div>
+            </div>
+            <button class="btn" type="button" data-installation-action="assembly-kp">Из КП</button>
+            ${addRow}
+          </div>` : ""}
           <div class="table-wrap">
             <table class="installation-table">
               <thead>
@@ -15789,10 +15819,10 @@
       if (field.type === "checkbox") {
         return `<td><input data-installation-field="${escapeHtml(field.key)}" type="checkbox" ${value ? "checked" : ""}></td>`;
       }
-      const rememberedPrice = schema.key === "equipmentAssembly" && field.key === "price" && row.equipmentType
-        ? installationAssemblyRate(row.equipmentType)
-        : 0;
-      const placeholder = rememberedPrice ? ` placeholder="Последняя: ${formatNumber(rememberedPrice)}"` : "";
+      const placeholder = schema.key === "equipmentAssembly" && field.key === "price" ? ' placeholder="цена"' : "";
+      if (field.type === "line") {
+        return `<td><input data-installation-field="${escapeHtml(field.key)}" type="text" value="${escapeHtml(value || "")}"></td>`;
+      }
       return `<td><input data-installation-field="${escapeHtml(field.key)}" type="${field.type}" value="${escapeHtml(value ?? "")}" ${field.type === "number" ? "step=\"0.01\"" : ""}${placeholder}></td>`;
     }
 
@@ -16031,7 +16061,11 @@
       if (button.dataset.installationAction === "add-row") {
         addInstallationRow(sectionKey);
       }
-      if (button.dataset.installationAction === "delete-row" && confirm("Удалить строку расходов?")) {
+      if (button.dataset.installationAction === "assembly-catalog") openAssemblyCatalog();
+      if (button.dataset.installationAction === "assembly-kp") openAssemblyKp();
+      const target = (installationData.sections[sectionKey] || []).find((row) => row.id === button.dataset.rowId);
+      const free = sectionKey === "equipmentAssembly" && target && !(money(target.price) > 0);   // цены ещё нет, терять нечего
+      if (button.dataset.installationAction === "delete-row" && (free || confirm("Удалить строку расходов?"))) {
         installationData.sections[sectionKey] = (installationData.sections[sectionKey] || []).filter((row) => row.id !== button.dataset.rowId);
         saveInstallationData();
         renderInstallation();
@@ -16047,23 +16081,248 @@
       const row = (installationData.sections[sectionKey] || []).find((item) => item.id === rowEl.dataset.rowId);
       if (!row) return;
       row[input.dataset.installationField] = input.type === "checkbox" ? input.checked : input.value;
-      if (sectionKey === "equipmentAssembly") {
-        if (input.dataset.installationField === "equipmentType") {
-          const rememberedPrice = installationAssemblyRate(input.value);
-          if (rememberedPrice) row.price = rememberedPrice;
-        }
-        if (input.dataset.installationField === "price" && row.equipmentType) {
-          const price = money(input.value);
-          if (price > 0) {
-            installationAssemblyRates[row.equipmentType] = price;
-            saveInstallationAssemblyRates();
-          }
-        }
-      }
       row.updatedAt = new Date().toISOString();
+      saveInstallationData();
+      // Обновляем только суммы, без перерисовки таблицы: иначе после Tab теряется следующее поле.
+      const schema = installationSchemas().find((item) => item.key === sectionKey);
+      const calculated = installationRowCalculated(schema, row);
+      schema.fields.forEach((field, index) => {
+        if (field.type === "computed") rowEl.cells[index].outerHTML = installationCellHtml(schema, field, row, calculated);
+      });
+      rowEl.closest("[data-installation-section]").querySelector("[data-installation-note]").textContent = installationSectionNote(schema);
+      renderInstallationProjectsList();
+      renderInstallationSummary();
+      renderInstallationDashboard();
+    }
+
+    // Сборка оборудования: позиции из каталога, быстрого поиска или готового КП.
+    function addAssemblyItem(item) {
+      const rows = installationData.sections.equipmentAssembly || [];
+      const key = installationAssemblyKey(item);
+      const same = rows.find((row) => installationAssemblyKey(row) === key);
+      if (same) {
+        same.quantity = numberValue(same.quantity) + 1;
+        same.updatedAt = new Date().toISOString();
+      } else {
+        installationData.sections.equipmentAssembly = [...rows, normalizeInstallationRow({ akey: item.akey || "", article: item.article || "", name: item.name || "", quantity: 1, price: installationAssemblyRate(item) || "" })];
+      }
       saveInstallationData();
       renderInstallation();
     }
+
+    const assemblyCatalogModal = document.querySelector("#assemblyCatalogModal");
+    const assemblyCatalogFrame = assemblyCatalogModal.querySelector("iframe");
+
+    function openAssemblyCatalog() {
+      assemblyCatalogModal.classList.remove("hidden");
+      // Каталог один на всю программу: та же страница, что в КП, в режиме выбора.
+      if (!assemblyCatalogFrame.dataset.ready) assemblyCatalogFrame.src = "kp/index.html?pick=1";
+      else showAssemblyCatalog();
+    }
+
+    function showAssemblyCatalog() {
+      const have = (installationData.sections.equipmentAssembly || []).filter((row) => row.akey).map((row) => [row.akey, numberValue(row.quantity)]);
+      assemblyCatalogFrame.contentWindow.postMessage({ type: "sportpro-pick-open", have }, window.location.origin);
+      assemblyCatalogFrame.focus();
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin || event.source !== assemblyCatalogFrame.contentWindow || event.data?.type !== "sportpro-pick") return;
+      if (event.data.ready) {
+        assemblyCatalogFrame.dataset.ready = "1";
+        if (!assemblyCatalogModal.classList.contains("hidden")) showAssemblyCatalog();
+      }
+      if (event.data.item && installationEditMode) addAssemblyItem(event.data.item);
+      if (event.data.close) assemblyCatalogModal.classList.add("hidden");
+    });
+
+    // Быстрый поиск по той же базе цен, что в КП. Кириллица и латиница в артикулах не различаются.
+    const assemblyLetters = { а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x" };
+    const assemblyText = (value) => String(value || "").toLowerCase().replace(/ё/g, "е").replace(/[авекмнорстух]/g, (letter) => assemblyLetters[letter]);
+    const assemblyCode = (value) => assemblyText(value).replace(/[\s\-_./]/g, "");
+    let assemblyBase = null;
+    let assemblyFound = [];
+    let assemblyFindTimer = 0;
+    const assemblyThumbs = new Map();
+
+    function loadAssemblyBase() {
+      assemblyBase = assemblyBase || (async () => {
+        const rows = [];
+        for (;;) {
+          const part = await cloudRequest(`${cloudEndpoint("sportpro_prices")}?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}&select=*&order=akey&limit=1000&offset=${rows.length}`);
+          rows.push(...part);
+          if (part.length < 1000) break;
+        }
+        Promise.all([0, 1, 2, 3, 4].map((index) => fetch(`planner/th/${index}.json`).then((response) => (response.ok ? response.json() : {})).catch(() => ({})))).then((parts) => {
+          parts.forEach((part) => Object.entries(part).forEach(([article, src]) => {
+            if (typeof src === "string" && src.startsWith("data:image/")) assemblyThumbs.set(assemblyCode(article), src);
+          }));
+          renderAssemblyFound();
+        });
+        return rows.filter((row) => !row.gone_at).map((row) => ({ akey: row.akey, article: row.article, name: row.name, code: assemblyCode(row.article), text: assemblyText(`${row.article} ${row.name}`) }));
+      })().catch((error) => {
+        assemblyBase = null;
+        throw error;
+      });
+      return assemblyBase;
+    }
+
+    async function findAssembly() {
+      const input = document.querySelector("#assemblyFind");
+      const box = document.querySelector("#assemblyFound");
+      if (!input || !box) return;
+      const raw = input.value.trim();
+      assemblyFound = [];
+      box.classList.toggle("hidden", raw.length < 2);
+      if (raw.length < 2) return;
+      box.innerHTML = '<div class="none">Ищу…</div>';
+      try {
+        const base = await loadAssemblyBase();
+        if (document.querySelector("#assemblyFind")?.value.trim() !== raw) return;
+        const words = assemblyText(raw).split(/\s+/).filter(Boolean);
+        const code = assemblyCode(raw);
+        const rank = (row) => (row.code === code ? 0 : row.code.startsWith(code) ? 1 : 2);
+        assemblyFound = base.filter((row) => words.every((word) => row.text.includes(word)) || (code.length > 1 && row.code.includes(code)))
+          .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "ru")).slice(0, 40);
+        renderAssemblyFound();
+      } catch (error) {
+        box.innerHTML = `<div class="none">Не удалось загрузить базу товаров: ${escapeHtml(cloudErrorMessage(error))}</div>`;
+      }
+    }
+
+    function renderAssemblyFound() {
+      const box = document.querySelector("#assemblyFound");
+      const raw = document.querySelector("#assemblyFind")?.value.trim() || "";
+      if (!box || raw.length < 2) return;
+      box.innerHTML = assemblyFound.length
+        ? assemblyFound.map((row, index) => `<button type="button" data-assembly-found="${index}"><span class="im">${assemblyThumbs.has(row.code) ? `<img src="${assemblyThumbs.get(row.code)}" alt="">` : ""}</span><span><b>${escapeHtml(row.article)}</b><br>${escapeHtml(row.name)}</span></button>`).join("")
+        : '<div class="none">Ничего не найдено. Нажмите «Своя строка», чтобы вписать вручную.</div>';
+    }
+
+    function pickAssemblyFound(index) {
+      const item = assemblyFound[index];
+      if (!item || !installationEditMode) return;
+      assemblyFound = [];
+      addAssemblyItem(item);
+      document.querySelector("#assemblyFind")?.focus();
+    }
+
+    const assemblyBlock = document.querySelector('[data-installation-block="block7"]');
+    assemblyBlock.addEventListener("input", (event) => {
+      if (event.target.id !== "assemblyFind") return;
+      clearTimeout(assemblyFindTimer);
+      assemblyFindTimer = setTimeout(findAssembly, 200);
+    });
+    assemblyBlock.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-assembly-found]");
+      if (button) pickAssemblyFound(Number(button.dataset.assemblyFound));
+    });
+    assemblyBlock.addEventListener("keydown", (event) => {
+      if (event.target.id === "assemblyFind") {
+        if (event.key === "Escape") document.querySelector("#assemblyFound").classList.add("hidden");
+        if (event.key === "Enter" && assemblyFound.length === 1) pickAssemblyFound(0);
+        return;
+      }
+      // Enter в цене или количестве переводит на строку ниже: так быстрее проставить цены подряд.
+      const field = event.target.dataset?.installationField;
+      if (event.key !== "Enter" || !field) return;
+      event.preventDefault();
+      const next = event.target.closest("tr").nextElementSibling?.querySelector(`[data-installation-field="${field}"]`);
+      if (next) {
+        next.focus();
+        next.select();
+      } else {
+        event.target.blur();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".assembly-find")) document.querySelector("#assemblyFound")?.classList.add("hidden");
+    });
+
+    // Позиции из готового КП: наименование, артикул, количество. Доставка и монтаж не переносятся.
+    const assemblyKpModal = document.querySelector("#assemblyKpModal");
+    const assemblyKpFind = document.querySelector("#assemblyKpFind");
+    const assemblyKpRows = document.querySelector("#assemblyKpRows");
+    let assemblyKpList = [];
+
+    async function openAssemblyKp() {
+      assemblyKpModal.classList.remove("hidden");
+      assemblyKpFind.value = "";
+      assemblyKpFind.focus();
+      assemblyKpList = [];
+      assemblyKpRows.innerHTML = '<div class="none">Загружаю…</div>';
+      try {
+        for (;;) {
+          const part = await cloudRequest(`${cloudEndpoint("sportpro_kp")}?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}&select=num,client,manager,updated_at,date:data->>date&order=num.desc&limit=1000&offset=${assemblyKpList.length}`);
+          assemblyKpList.push(...part);
+          if (part.length < 1000) break;
+        }
+        renderAssemblyKpList();
+      } catch (error) {
+        assemblyKpRows.innerHTML = `<div class="none">Не удалось загрузить КП: ${escapeHtml(cloudErrorMessage(error))}</div>`;
+      }
+    }
+
+    function renderAssemblyKpList() {
+      const words = assemblyKpFind.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const rows = assemblyKpList.filter((row) => words.every((word) => `${row.num} ${row.client} ${row.manager}`.toLowerCase().includes(word)));
+      assemblyKpRows.innerHTML = rows.length
+        ? rows.slice(0, 200).map((row) => `<button type="button" data-assembly-kp="${Number(row.num)}"><b>№ ${Number(row.num)}</b><span>${escapeHtml(row.client || "Без названия")}<small>${escapeHtml([row.date ? formatDate(row.date) : "", row.manager].filter(Boolean).join(" · "))}</small></span></button>`).join("")
+        : `<div class="none">${assemblyKpList.length ? "Ничего не найдено" : "Сохранённых КП пока нет"}</div>`;
+    }
+
+    async function importAssemblyKp(num) {
+      assemblyKpRows.innerHTML = '<div class="none">Переношу позиции…</div>';
+      try {
+        const [saved] = await cloudRequest(`${cloudEndpoint("sportpro_kp")}?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}&num=eq.${num}&select=data,client`);
+        const items = (saved?.data?.rows || []).filter((row) => numberValue(row.qty) > 0 && !(row.own && (!String(row.name || "").trim() || /доставк|монтаж|сборк/i.test(row.name))));
+        if (!items.length) {
+          assemblyKpRows.innerHTML = '<div class="none">В этом КП нет товаров.</div>';
+          return;
+        }
+        const now = new Date().toISOString();
+        const rows = (installationData.sections.equipmentAssembly || []).slice();
+        let added = 0;
+        let changed = 0;
+        items.forEach((item) => {
+          const akey = item.own ? "" : item.akey || "";
+          const key = installationAssemblyKey({ ...item, akey });
+          const same = rows.find((row) => row.kp === num && installationAssemblyKey(row) === key);
+          if (same) {
+            // Повторный перенос того же КП обновляет количество, цена сборки остаётся.
+            if (numberValue(same.quantity) !== numberValue(item.qty)) {
+              same.quantity = numberValue(item.qty);
+              same.updatedAt = now;
+              changed += 1;
+            }
+            return;
+          }
+          rows.push(normalizeInstallationRow({ kp: num, akey, article: item.article || "", name: item.name || "", quantity: numberValue(item.qty), price: installationAssemblyRate({ ...item, akey }) || "" }));
+          added += 1;
+        });
+        installationData.sections.equipmentAssembly = rows;
+        if (!String(installationData.project.contractor || "").trim() && saved.client) installationData.project.contractor = saved.client;
+        saveInstallationData();
+        renderInstallation();
+        assemblyKpModal.classList.add("hidden");
+        installationSaveStatus.textContent = `КП № ${num}: добавлено позиций ${added}${changed ? `, изменено количество у ${changed}` : ""}. Проставьте цену сборки.`;
+        [...assemblyBlock.querySelectorAll('[data-installation-field="price"]')].find((input) => !input.value)?.focus();
+      } catch (error) {
+        assemblyKpRows.innerHTML = `<div class="none">Не удалось перенести позиции: ${escapeHtml(cloudErrorMessage(error))}</div>`;
+      }
+    }
+
+    assemblyKpFind.addEventListener("input", renderAssemblyKpList);
+    assemblyKpRows.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-assembly-kp]");
+      if (button) importAssemblyKp(Number(button.dataset.assemblyKp));
+    });
+    assemblyKpModal.addEventListener("click", (event) => {
+      if (event.target === assemblyKpModal || event.target.closest("[data-assembly-kp-close]")) assemblyKpModal.classList.add("hidden");
+    });
+    assemblyKpModal.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") assemblyKpModal.classList.add("hidden");
+    });
 
     function addInstallationRow(sectionKey) {
       const schema = installationSchemas().find((item) => item.key === sectionKey);
@@ -19488,6 +19747,8 @@
           ? data.sections[key].map(normalizeInstallationRow)
           : [];
       });
+      // Раньше вместо позиции выбирали тип тренажёра: в старых проектах показываем его как наименование.
+      sections.equipmentAssembly = sections.equipmentAssembly.map((row) => ({ ...row, name: row.name ?? row.equipmentType ?? "", article: row.article || "" }));
       return {
         id: data.id || createId(),
         project: {
