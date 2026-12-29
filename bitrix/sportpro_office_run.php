@@ -3,6 +3,8 @@
 /*
  Отправляет цены ОПТ–ОПТ3 (USD), остаток, вес и размеры товаров sportpro.kz в программу SPORTPRO OFFICE (Supabase).
  На сайте только читает: товары не меняет, файлов не создаёт. Программа сама сравнивает данные со своими и обновляет только изменившееся.
+ По расписанию сначала спрашивает программу, пора ли отправлять (закончился обмен 1С, нажали «Обновить», прошли сутки). Если нет, ничего не читает и не отправляет.
+ Кнопка «Экспортировать» в админке отправляет данные сразу.
  Место файла: /bitrix/php_interface/include/catalog_export/ (рядом с sportpro_office_setup.php).
  Секретный ключ хранится в профиле экспорта, в этом файле его нет.
 */
@@ -10,8 +12,8 @@
 /** @global string $OFFICE_TEST */
 /** @global string $strExportErrorMessage */
 
-$officeError = (static function ($key, $test) {
-	$url = 'https://urzfbbtmkombzsmbmusw.supabase.co/rest/v1/rpc/sportpro_prices_push';
+$officeError = (static function ($key, $test, $byHand) {
+	$url = 'https://urzfbbtmkombzsmbmusw.supabase.co/rest/v1/rpc/';
 	$public = 'sb_publishable_B8lkp9aldgRNOl2ptdSPew_xrWCtx-n'; // открытый ключ программы, секретом не является
 	$iblock = 250;                                   // «Основной каталог товаров» sportpro.kz
 	$types = array(27 => 0, 24 => 1, 25 => 2, 26 => 3); // ОПТ, ОПТ1, ОПТ2, ОПТ3
@@ -22,6 +24,30 @@ $officeError = (static function ($key, $test) {
 	$key = trim((string)$key);
 	if (!preg_match('/^[0-9a-f]{64}$/', $key))
 		return 'не указан секретный ключ. Откройте профиль и вставьте ключ из Supabase';
+
+	// Когда 1С последний раз обновляла сайт: по этой дате менеджер видит, насколько свежие остатки.
+	$siteAt = 0;
+	foreach ((array)glob($_SERVER['DOCUMENT_ROOT'].'/upload/1c_catalog/{*,.htaccess}', GLOB_BRACE) as $file)
+		$siteAt = max($siteAt, (int)@filemtime($file));
+	$siteAt = $siteAt ? gmdate('Y-m-d\TH:i:s\Z', $siteAt) : null;
+
+	$send = static function ($name, $body, $wait) use ($url, $public) {
+		$http = new \Bitrix\Main\Web\HttpClient(array('socketTimeout' => min($wait, 15), 'streamTimeout' => $wait, 'redirect' => false));
+		$http->setHeader('Content-Type', 'application/json');
+		$http->setHeader('apikey', $public);
+		$text = (string)$http->post($url.$name, $body);
+		return array((int)$http->getStatus(), json_decode($text, true), $http->getError());
+	};
+
+	if (!$byHand)
+	{
+		list($status, $answer) = $send('sportpro_prices_ask', json_encode(array('key' => $key, 'site' => $siteAt)), 6);
+		// 404: в базе ещё нет prices-now.sql, работаем по-старому. Нет связи или не подошёл ключ: молчим, чтобы не засорять журнал
+		// каждые 5 минут. В программе видно, что сайт не выходит на связь, а причину покажет «Экспортировать» в админке.
+		if ($status !== 404 && ($status !== 200 || !is_array($answer) || empty($answer['go'])))
+			return '';
+	}
+
 	if (!\Bitrix\Main\Loader::includeModule('iblock') || !\Bitrix\Main\Loader::includeModule('catalog'))
 		return 'не подключились модули каталога';
 
@@ -64,34 +90,28 @@ $officeError = (static function ($key, $test) {
 		}
 	}
 
-	// Когда 1С последний раз обновляла сайт: по этой дате менеджер видит, насколько свежие остатки.
-	$siteAt = 0;
-	foreach ((array)glob($_SERVER['DOCUMENT_ROOT'].'/upload/1c_catalog/{*,.htaccess}', GLOB_BRACE) as $file)
-		$siteAt = max($siteAt, (int)@filemtime($file));
-
 	$rows = array_values($rows);
 	if (!\Bitrix\Main\Application::isUtfMode())
 		$rows = \Bitrix\Main\Text\Encoding::convertEncoding($rows, SITE_CHARSET, 'UTF-8');
-	$body = json_encode(array('key' => $key, 'payload' => array('rows' => $rows, 'site_at' => $siteAt ? gmdate('Y-m-d\TH:i:s\Z', $siteAt) : null, 'test' => $test === 'Y')), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+	$body = json_encode(array('key' => $key, 'payload' => array('rows' => $rows, 'site_at' => $siteAt, 'test' => $test === 'Y')), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 	if ($body === false)
 		return 'не удалось подготовить данные: '.json_last_error_msg();
 
-	$http = new \Bitrix\Main\Web\HttpClient(array('socketTimeout' => 15, 'streamTimeout' => 60, 'redirect' => false));
-	$http->setHeader('Content-Type', 'application/json');
-	$http->setHeader('apikey', $public);
-	$text = (string)$http->post($url, $body);
-	$status = (int)$http->getStatus();
-	$answer = json_decode($text, true);
+	list($status, $answer, $errors) = $send('sportpro_prices_push', $body, 60);
 	if ($status !== 200)
 	{
 		if (!$status)
-			return 'нет связи с программой: '.implode('; ', $http->getError());
+			return 'нет связи с программой: '.implode('; ', $errors);
 		return (is_array($answer) && !empty($answer['message']) ? $answer['message'] : 'ответ '.$status);
 	}
 	if (is_array($answer) && isset($answer['status']) && $answer['status'] === 'rejected')
 		return 'программа не приняла данные, прежние цены сохранены: '.$answer['note'];
 	return '';
-})(isset($OFFICE_KEY) ? $OFFICE_KEY : '', isset($OFFICE_TEST) ? $OFFICE_TEST : 'N');
+})(
+	isset($OFFICE_KEY) ? $OFFICE_KEY : '',
+	isset($OFFICE_TEST) ? $OFFICE_TEST : 'N',
+	isset($_REQUEST['ACTION'], $_REQUEST['ACT_FILE']) && $_REQUEST['ACTION'] === 'EXPORT' && $_REQUEST['ACT_FILE'] === 'sportpro_office'
+);
 
 if ($officeError !== '')
 {

@@ -2998,6 +2998,9 @@
     .kp-sync li { margin: 3px 0; }
     .kp-sync summary { cursor: pointer; color: var(--warn); font-weight: 600; }
     .kp-sync-bad { color: var(--bad); }
+    .kp-sync-now { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+    .kp-sync-now[hidden] { display: none; }
+    .kp-sync-now .btn { flex: none; }
     .kp-sync .kp-sync-items summary { color: var(--acc); }
     .kp-map-prev { overflow: auto; max-height: 190px; border: 1px solid var(--line, #d8dde6); border-radius: 8px; margin: 8px 0; }
     .kp-map-prev table { border-collapse: collapse; font-size: 12px; width: 100%; }
@@ -7458,6 +7461,7 @@
       </div>
       <div class="kp-dialog-body">
         <p id="kpBaseInfo">Проверяю базу…</p>
+        <div class="kp-sync-now" id="kpSyncNow" hidden><button class="btn primary" type="button" id="kpSyncGo">Обновить сейчас</button><span id="kpSyncMsg" role="status"></span></div>
         <div class="kp-sync" id="kpSync"></div>
         <p><b>Загрузить файл вручную.</b> Нужно, только если автоматическое обновление не работает. Файл: Битрикс → Магазин → Настройки → Экспорт данных (CSV). Цены хранятся только в защищённой базе: репозиторий и сайт публичные, прайс туда не попадает.</p>
         <input id="kpBaseFile" type="file" accept=".csv,.txt,text/csv,text/plain">
@@ -12287,10 +12291,91 @@
       }
     }
 
+    // Кнопка «Обновить сейчас» (supabase/prices-now.sql): программа ставит запрос, сайт забирает его при следующей проверке, раз в 5 минут.
+    const kpNowBox = document.querySelector("#kpSyncNow");
+    const kpNowGo = document.querySelector("#kpSyncGo");
+    const kpNowMsg = document.querySelector("#kpSyncMsg");
+    let kpNowTimer = 0;
+    const kpNowTime = (value) => (value ? new Date(value).getTime() : 0);
+
+    async function kpNowFetch(path, body) {
+      const token = await ensureCloudSession();
+      const response = await fetch(`${cloudConfig.url}/rest/v1/${path}`, {
+        method: body ? "POST" : "GET",
+        headers: { apikey: cloudConfig.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!response.ok) throw Object.assign(new Error(`ответ ${response.status}`), { status: response.status });
+      return response.json();
+    }
+
+    const kpNowState = async () => (await kpNowFetch(`sportpro_price_state?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}&limit=1`))[0] || {};
+
+    function kpNowSeen(state) {
+      if (!state.seen_at) return "Сайт ещё не выходил на связь.";
+      const minutes = Math.max(0, Math.round((Date.now() - kpNowTime(state.seen_at)) / 6e4));
+      if (minutes > 60) return `Сайт не выходит на связь с ${new Date(state.seen_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. Проверьте профиль и агента в Битриксе.`;
+      return `Сайт на связи, проверка ${minutes < 1 ? "только что" : `${minutes} мин назад`}. После обмена 1С данные приходят сами.`;
+    }
+
+    function kpNowWait(state) {
+      const from = kpNowTime(state.asked_at);
+      kpNowGo.disabled = true;
+      kpNowMsg.textContent = "Запрос отправлен, сайт ответит в течение 5 минут…";
+      clearInterval(kpNowTimer);
+      const timer = setInterval(async () => {
+        let now = null;
+        try {
+          now = await kpNowState();
+        } catch (error) {
+          now = null;
+        }
+        if (timer !== kpNowTimer) return;
+        const done = now && kpNowTime(now.done_at) > from;
+        if (!done && Date.now() - from < 9e5) return;
+        clearInterval(timer);
+        kpNowTimer = 0;
+        kpNowGo.disabled = false;
+        kpNowMsg.textContent = done ? "Готово, сайт прислал данные. Результат в журнале ниже." : "Сайт не ответил за 15 минут. Проверьте профиль и агента в Битриксе.";
+        if (done) {
+          kpSyncLoad();
+          kpBaseLoadInfo();
+        }
+      }, 1e4);
+      kpNowTimer = timer;
+    }
+
+    async function kpNowLoad() {
+      if (kpNowTimer) return;
+      kpNowBox.hidden = true;
+      if (!isCloudReady()) return;
+      try {
+        const state = await kpNowState();
+        kpNowBox.hidden = false;
+        kpNowGo.disabled = false;
+        kpNowMsg.textContent = kpNowSeen(state);
+        if (kpNowTime(state.asked_at) > kpNowTime(state.done_at) && Date.now() - kpNowTime(state.asked_at) < 9e5) kpNowWait(state);
+      } catch (error) {
+        kpNowBox.hidden = true;
+      }
+    }
+
+    kpNowGo.addEventListener("click", async () => {
+      kpNowGo.disabled = true;
+      kpNowMsg.textContent = "Отправляю запрос…";
+      try {
+        kpNowWait(await kpNowFetch("rpc/sportpro_prices_request", { ws: cloudConfig.workspace }));
+      } catch (error) {
+        kpNowGo.disabled = false;
+        kpNowMsg.textContent = `Не удалось отправить запрос: ${error?.message || error}`;
+      }
+    });
+
     function kpBaseOpen() {
       kpBaseModal.classList.remove("hidden");
       kpBaseSay("");
       kpSyncLoad();
+      kpNowLoad();
       kpBaseLoadInfo();
     }
 
