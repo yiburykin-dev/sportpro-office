@@ -4,33 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Рабочие таблицы</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
   <style>
     /* Единый стиль программы: те же цвета, что в КП, Резервах и Обучении. */
     :root {
-      color-scheme: light;
-      --bg: #eef1f5;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --ink: #1d2530;
-      --text: #1d2530;
-      --muted: #6b7686;
-      --line: #d6dce5;
-      --border: #d6dce5;
-      --panel: #ffffff;
-      --hover: #f4f7fb;
-      --accent: #1b5fb4;
-      --accent-strong: #174f95;
-      --accent-soft: #eaf1fb;
-      --accent-contrast: #ffffff;
-      --sidebar-bg: #ffffff;
-      --sidebar-text: #1d2530;
-      --sidebar-muted: #48525f;
-      --sidebar-hover: #f0f4fa;
-      --sidebar-line: #d6dce5;
-      --chart: #1b5fb4;
-      --danger: #b3261e;
-      --ok: #1a7f4b;
-      --warn: #96700a;
+      /* Цвета лежат в theme.css, здесь только прежние имена. */
+      --surface: var(--card);
+      --surface-2: var(--sub);
+      --text: var(--ink);
+      --muted: var(--mut);
+      --border: var(--line);
+      --panel: var(--card);
+      --accent: var(--acc);
+      --accent-strong: var(--acc2);
+      --accent-soft: var(--soft);
+      --accent-contrast: var(--on);
+      --sidebar-bg: var(--card);
+      --sidebar-text: var(--ink);
+      --sidebar-muted: var(--ink2);
+      --sidebar-hover: var(--hover);
+      --sidebar-line: var(--line);
+      --chart: var(--acc);
+      --danger: var(--bad);
       --shadow: 0 0 0 0 transparent;
       font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
@@ -146,7 +142,7 @@
 
     .nav button.active {
       background: var(--accent);
-      color: #fff;
+      color: var(--on);
     }
 
     .nav-label {
@@ -345,8 +341,8 @@
     }
 
     .metric.money-overpay {
-      border-color: color-mix(in srgb, #1a7f4b 34%, var(--line));
-      background: color-mix(in srgb, #1a7f4b 7%, var(--surface));
+      border-color: color-mix(in srgb, var(--ok) 34%, var(--line));
+      background: color-mix(in srgb, var(--ok) 7%, var(--surface));
     }
 
     .wholesale-tabs-row {
@@ -441,7 +437,7 @@
 
     .module-tabs button.active {
       background: var(--accent);
-      color: #fff;
+      color: var(--on);
     }
 
     .cloud-panel {
@@ -562,9 +558,9 @@
       gap: 8px;
       margin: 0 0 14px;
       padding: 12px 14px;
-      border: 1px solid #e7b65f;
+      border: 1px solid var(--warn-line);
       border-radius: 8px;
-      background: #fff8e8;
+      background: var(--warn-soft);
     }
 
     .campaign-reminder {
@@ -613,7 +609,7 @@
     .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--on);
     }
 
     .btn.primary:hover {
@@ -1782,7 +1778,7 @@
 
     .ad-pill {
       background: rgba(14, 165, 233, .16);
-      color: #0284c7;
+      color: var(--acc);
     }
 
     .empty {
@@ -1921,7 +1917,7 @@
       display: grid;
       place-items: center;
       padding: 24px;
-      background: rgba(2, 6, 23, .72);
+      background: var(--veil);
       backdrop-filter: blur(8px);
     }
 
@@ -1933,7 +1929,7 @@
       border-radius: 12px;
       background: var(--surface);
       color: var(--ink);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, .32);
+      box-shadow: 0 24px 70px var(--shade);
     }
 
     .auth-modal-head {
@@ -2076,23 +2072,23 @@
 
     .status-chip.paid,
     .status-chip.docs-ok {
-      background: color-mix(in srgb, #1a7f4b 18%, transparent);
-      color: #1a7f4b;
+      background: color-mix(in srgb, var(--ok) 18%, transparent);
+      color: var(--ok);
     }
 
     .status-chip.warning {
       background: color-mix(in srgb, #f59e0b 18%, transparent);
-      color: #96700a;
+      color: var(--warn);
     }
 
     .status-chip.overdue {
-      background: color-mix(in srgb, #b3261e 18%, transparent);
-      color: #b3261e;
+      background: color-mix(in srgb, var(--bad) 18%, transparent);
+      color: var(--bad);
     }
 
     .status-chip.overpaid {
-      background: color-mix(in srgb, #1a7f4b 20%, transparent);
-      color: #1a7f4b;
+      background: color-mix(in srgb, var(--ok) 20%, transparent);
+      color: var(--ok);
     }
 
     .installation-project-grid {
@@ -2518,7 +2514,7 @@
     }
 
     .kp-status.is-ok { color: var(--accent-strong); }
-    .kp-status.is-warn { color: #96700a; }
+    .kp-status.is-warn { color: var(--warn); }
     .kp-status.is-error { color: var(--danger); }
 
     .kp-status .btn {
@@ -2737,7 +2733,7 @@
     .kp-chip.active {
       border-color: var(--accent);
       background: var(--accent);
-      color: #fff;
+      color: var(--on);
     }
 
     .kp-chip i {
@@ -2813,11 +2809,11 @@
 
     .kp-type-list button.active {
       background: var(--accent);
-      color: #fff;
+      color: var(--on);
     }
 
     .kp-type-list button.active i {
-      color: rgba(255, 255, 255, .8);
+      color: color-mix(in srgb, var(--on) 80%, transparent);
     }
 
     .kp-picker-main {
@@ -2931,7 +2927,7 @@
       padding: 2px 8px;
       border-radius: 6px;
       background: var(--accent);
-      color: #fff;
+      color: var(--on);
       font-size: 11px;
       font-style: normal;
       font-weight: 600;
@@ -3114,7 +3110,7 @@
     .money-overpay strong,
     .money-overpay small,
     .money-overpay span {
-      color: #1a7f4b;
+      color: var(--ok);
     }
 
     .ledger-card {
@@ -3378,7 +3374,7 @@
       height: 28px;
       border-radius: 999px;
       background: var(--accent);
-      color: #fff;
+      color: var(--on);
       font-weight: 600;
       font-size: 13px;
     }
@@ -3704,13 +3700,13 @@
 
     .year-day.type-highlighted {
       background: var(--accent);
-      color: #fff;
+      color: var(--on);
       box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
     .year-day.has-published {
-      border-color: #1a7f4b;
-      background: color-mix(in srgb, var(--surface) 76%, #1a7f4b 24%);
+      border-color: var(--ok);
+      background: color-mix(in srgb, var(--surface) 76%, var(--ok) 24%);
       color: var(--text);
     }
 
@@ -3856,13 +3852,13 @@
     }
 
     .content-card.is-published {
-      border-left-color: #1a7f4b;
-      background: color-mix(in srgb, var(--surface) 82%, #1a7f4b 18%);
+      border-left-color: var(--ok);
+      background: color-mix(in srgb, var(--surface) 82%, var(--ok) 18%);
     }
 
     .content-card.is-overdue {
-      border-left-color: #b3261e;
-      background: color-mix(in srgb, var(--surface) 86%, #b3261e 14%);
+      border-left-color: var(--bad);
+      background: color-mix(in srgb, var(--surface) 86%, var(--bad) 14%);
     }
 
     .content-card strong {
@@ -3912,7 +3908,7 @@
       z-index: 1000;
       width: min(420px, calc(100vw - 32px));
       min-height: 76px;
-      border: 2px dashed #b3261e;
+      border: 2px dashed var(--bad);
       border-radius: 8px;
       background: var(--surface);
       color: var(--ink);
@@ -3930,7 +3926,7 @@
       width: 28px;
       height: 28px;
       margin-bottom: 6px;
-      border: 2px solid #b3261e;
+      border: 2px solid var(--bad);
       border-top-width: 5px;
       border-radius: 3px 3px 6px 6px;
       display: block;
@@ -3944,7 +3940,7 @@
     }
 
     .archive-drop-zone.active {
-      border-color: #b3261e;
+      border-color: var(--bad);
       background: rgba(220, 38, 38, .12);
       color: var(--ink);
       transform: translateX(-50%) scale(1.03);
@@ -3961,11 +3957,11 @@
     }
 
     .content-row-published {
-      background: color-mix(in srgb, var(--surface) 86%, #1a7f4b 14%);
+      background: color-mix(in srgb, var(--surface) 86%, var(--ok) 14%);
     }
 
     .content-row-overdue {
-      background: color-mix(in srgb, var(--surface) 88%, #b3261e 12%);
+      background: color-mix(in srgb, var(--surface) 88%, var(--bad) 12%);
     }
 
     .content-text-cell {
@@ -3996,20 +3992,20 @@
 
     .status-pill.status-published {
       background: rgba(22, 163, 74, .16);
-      color: #1a7f4b;
+      color: var(--ok);
     }
 
     .status-pill.status-overdue {
       background: rgba(220, 38, 38, .14);
-      color: #b3261e;
+      color: var(--bad);
     }
 
     .status-idea { border-left-color: #64748b; }
     .status-work { border-left-color: #2563eb; }
     .status-review { border-left-color: #ca8a04; }
-    .status-planned { border-left-color: #1a7f4b; }
+    .status-planned { border-left-color: var(--ok); }
     .status-published { border-left-color: var(--accent); }
-    .status-paused { border-left-color: #b3261e; }
+    .status-paused { border-left-color: var(--bad); }
 
     .scroll-top-btn {
       position: fixed;
@@ -4459,7 +4455,7 @@
     .floor-object-window .floor-object-shape { fill: color-mix(in srgb, #38bdf8 58%, var(--surface)); stroke: #22d3ee; }
     .floor-object-column .floor-object-shape { fill: color-mix(in srgb, #a855f7 34%, var(--surface)); stroke: #a855f7; }
     .floor-object-zone .floor-object-shape {
-      fill: color-mix(in srgb, #1a7f4b 14%, transparent);
+      fill: color-mix(in srgb, var(--ok) 14%, transparent);
       stroke-dasharray: 8 5;
     }
     .floor-object-equipment .floor-object-shape { fill: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
@@ -4664,13 +4660,26 @@
     .brand { padding: 4px 8px 10px; border-bottom: 1px solid var(--line); }
     .brand-mark { width: 148px; margin-bottom: 6px; }
     .brand h1 { font-size: 13px; font-weight: 400; color: var(--muted); }
-    .brand-avatar { width: 40px; height: 40px; flex-basis: 40px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; text-align: center; font: 600 14px/40px system-ui, sans-serif; }
+    .brand-avatar { width: 40px; height: 40px; flex-basis: 40px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on); text-align: center; font: 600 14px/40px system-ui, sans-serif; }
     .brand-avatar::before { content: "SP"; }
     .nav { gap: 2px; align-content: start; }
-    .nav button { min-height: 38px; padding: 0 10px; }
+    .nav button { min-height: 33px; padding: 0 10px; }
+    .nav-group { display: grid; gap: 0; }
+    .nav-group + .nav-group { margin-top: 5px; padding-top: 6px; border-top: 1px solid var(--line); }
+    .nav-title { margin: 0 0 2px; padding: 0 10px; font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+    .theme-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; margin-top: auto; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--sidebar-muted); text-align: left; flex: none; }
+    .theme-toggle:hover { background: var(--hover); }
+    .theme-toggle svg { width: 18px; height: 18px; flex: none; }
+    .theme-switch { position: relative; width: 34px; height: 20px; margin-left: auto; border-radius: 10px; background: var(--faint); flex: none; }
+    .theme-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); transition: left .15s; }
+    .theme-toggle[aria-pressed="true"] .theme-switch { background: var(--accent); }
+    .theme-toggle[aria-pressed="true"] .theme-switch::after { left: 16px; }
+    body.sidebar-collapsed .nav-title, body.sidebar-collapsed .theme-switch { display: none; }
+    body.sidebar-collapsed .theme-toggle { justify-content: center; padding: 0; }
+    @media screen { [data-theme="dark"] #brandLogo { content: url("assets/logo-white.png"); } }
     .nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .nav-badge { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; text-align: center; }
-    .nav-badge.late { background: #fde4e1; color: var(--danger); }
+    .nav-badge.late { background: var(--bad-bg); color: var(--danger); }
     .nav-badge[hidden] { display: none; }
     body.sidebar-collapsed .nav button { position: relative; }
     body.sidebar-collapsed .nav-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 4px; font-size: 10px; }
@@ -4722,7 +4731,7 @@
     .content-calendar-toolbar .module-tabs { display: inline-flex; gap: 0; margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
     .content-calendar-toolbar .module-tabs button { padding: 7px 14px; border-bottom: 0; border-right: 1px solid var(--line); color: var(--ink); }
     .content-calendar-toolbar .module-tabs button:last-child { border-right: 0; }
-    .content-calendar-toolbar .module-tabs button.active { background: var(--accent); color: #fff; font-weight: 400; }
+    .content-calendar-toolbar .module-tabs button.active { background: var(--accent); color: var(--on); font-weight: 400; }
     .wholesale-new-invoice-top { margin: 0 0 14px; }
 
     .metric, .panel, .placeholder, .guide-card, .access-auth-card, .cloud-panel, .followers-card, .input-card { border-radius: 10px; }
@@ -4738,14 +4747,14 @@
     .panel h3, .guide-card h3, .chart-panel h3, .sales-card h3 { font-size: 16px; }
     .calendar-title, .calendar-month-heading { font-size: 16px; }
 
-    th { font-weight: 500; background: #f6f8fb; }
-    tbody tr:hover > td { background-color: #f7fafd; }
+    th { font-weight: 500; background: var(--sub); }
+    tbody tr:hover > td { background-color: var(--hover); }
     .empty, .dashboard-empty { padding: 30px 18px; }
     .sales-step.active, .objection-item.active { font-weight: 600; }
     .scroll-top-btn { border-radius: 10px; }
 
-    .auth-modal { background: rgba(20, 30, 50, .5); backdrop-filter: none; }
-    .auth-modal-card { box-shadow: 0 18px 60px rgba(10, 20, 40, .35); }
+    .auth-modal { background: var(--veil); backdrop-filter: none; }
+    .auth-modal-card { box-shadow: 0 18px 60px var(--shade); }
     .auth-modal-head { padding: 18px 22px; }
     .auth-modal-head h3 { font-size: 18px; }
     .auth-modal-body { padding: 20px 22px; }
@@ -4788,6 +4797,9 @@
       .app, body.sidebar-collapsed .app { grid-template-columns: minmax(0, 1fr); }
       .sidebar { border-right: 0; border-bottom: 1px solid var(--line); padding: 6px 10px; }
       .nav button { white-space: nowrap; }
+      .nav-group { display: contents; }
+      .nav-title { display: none; }
+      .theme-toggle { margin: 0; min-height: 34px; }
     }
 
     @media (max-width: 680px) {
@@ -4817,14 +4829,8 @@
       </button>
 
       <nav class="nav" aria-label="Разделы">
-        <button class="active" type="button" data-view="ads" title="Реклама">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v10H4V5Zm2 2v6h12V7H6Zm2 10h8v2H8v-2Zm-2 4h12v2H6v-2Z"/></svg>
-          <span class="nav-label">Реклама</span>
-        </button>
-        <button type="button" data-view="contentPlan" title="Контент-план">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2Zm13 8H4v10h16V10ZM4 8h16V6H4v2Zm3 4h4v4H7v-4Zm6 0h4v2h-4v-2Z"/></svg>
-          <span class="nav-label">Контент-план</span>
-        </button>
+        <div class="nav-group" role="group" aria-labelledby="navGroup1">
+        <h2 class="nav-title" id="navGroup1">Продажи и расчёты</h2>
         <button type="button" data-view="sales" title="Скрипт «продажи»">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v2H4V4Zm1 4h14v12H5V8Zm2 2v8h10v-8H7Zm2 2h6v2H9v-2Zm0 3h4v2H9v-2Z"/></svg>
           <span class="nav-label">Скрипт «продажи»</span>
@@ -4841,31 +4847,51 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v4H3V5Zm2 2h14V7H5Zm-1 5h6v7H4v-7Zm2 2v3h2v-3H6Zm7-2h7v2h-7v-2Zm0 4h7v2h-7v-2Zm0 4h7v2h-7v-2Z"/></svg>
           <span class="nav-label">Поставки и оплаты</span>
         </button>
-        <button type="button" data-view="guide" title="Гайд">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 0-3-3V3Zm3 13h9V6a1 1 0 0 0-1-1H7v11.2c.3-.1.7-.2 1-.2Zm1-8h6v2H9V8Zm0 4h6v2H9v-2ZM4 5H2v15a2 2 0 0 0 2 2h15v-2H4V5Z"/></svg>
-          <span class="nav-label">Гайд</span>
-        </button>
-        <button type="button" data-view="learn" title="Обучение: курсы, уроки, тесты">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm0 2.3L18.8 9 12 12.7 5.2 9 12 5.3ZM5 13.2V17c0 1.7 3.1 4 7 4s7-2.3 7-4v-3.8l-2 1.1V17c0 .5-1.9 2-5 2s-5-1.5-5-2v-2.7l-2-1.1Z"/></svg>
-          <span class="nav-label">Обучение</span>
-          <span class="nav-badge" id="learnBadge" hidden></span>
-        </button>
-        <button type="button" data-view="clientSources" title="Источники клиентов">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 1 10 10h-2a8 8 0 1 0-8 8v2A10 10 0 0 1 12 2Zm1 5v6l5 3-.9 1.6-6.1-3.6V7h2Zm6 10h3v2h-3v3h-2v-3h-3v-2h3v-3h2v3Z"/></svg>
-          <span class="nav-label">Источники</span>
-        </button>
         <button type="button" data-view="gymCalculator" title="GYM-калькулятор">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v4h16V5H4Zm0 6v8h16v-8H4Zm2 2h3v2H6v-2Zm5 0h3v2h-3v-2Zm5 0h2v4h-2v-4ZM6 16h8v1.5H6V16Z"/></svg>
           <span class="nav-label">GYM-калькулятор</span>
+        </button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="navGroup2">
+        <h2 class="nav-title" id="navGroup2">Проектирование и монтаж</h2>
+        <button type="button" data-view="floorPlanner" title="План зала">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h18v18H3V3Zm2 2v14h14V5H5Zm2 2h5v2H9v3H7V7Zm8 0h2v5h-2V9h-3V7h3Zm-8 8h2v2h3v2H7v-4Zm10 0v4h-5v-2h3v-2h2Z"/></svg>
+          <span class="nav-label">План зала</span>
         </button>
         <button type="button" data-view="installation" title="Монтаж">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m21.7 18.3-6.4-6.4a6 6 0 0 0-7.2-7.2l3.6 3.6-3.4 3.4-3.6-3.6a6 6 0 0 0 7.2 7.2l6.4 6.4a1 1 0 0 0 1.4 0l2-2a1 1 0 0 0 0-1.4ZM9 14a4 4 0 0 1-4-4c0-.4.1-.8.2-1.2l3.1 3.1 5.6-5.6-3.1-3.1c.4-.1.8-.2 1.2-.2a4 4 0 0 1 2.7 6.9l-.7.7 6 6-1.4 1.4-6-6-.7.7A4 4 0 0 1 9 14Z"/></svg>
           <span class="nav-label">Монтаж</span>
         </button>
-        <button type="button" data-view="floorPlanner" title="План зала">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h18v18H3V3Zm2 2v14h14V5H5Zm2 2h5v2H9v3H7V7Zm8 0h2v5h-2V9h-3V7h3Zm-8 8h2v2h3v2H7v-4Zm10 0v4h-5v-2h3v-2h2Z"/></svg>
-          <span class="nav-label">План зала</span>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="navGroup3">
+        <h2 class="nav-title" id="navGroup3">Маркетинг</h2>
+        <button class="active" type="button" data-view="ads" title="Реклама">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v10H4V5Zm2 2v6h12V7H6Zm2 10h8v2H8v-2Zm-2 4h12v2H6v-2Z"/></svg>
+          <span class="nav-label">Реклама</span>
         </button>
+        <button type="button" data-view="contentPlan" title="Контент-план">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2Zm13 8H4v10h16V10ZM4 8h16V6H4v2Zm3 4h4v4H7v-4Zm6 0h4v2h-4v-2Z"/></svg>
+          <span class="nav-label">Контент-план</span>
+        </button>
+        <button type="button" data-view="clientSources" title="Источники клиентов">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 1 10 10h-2a8 8 0 1 0-8 8v2A10 10 0 0 1 12 2Zm1 5v6l5 3-.9 1.6-6.1-3.6V7h2Zm6 10h3v2h-3v3h-2v-3h-3v-2h3v-3h2v3Z"/></svg>
+          <span class="nav-label">Источники</span>
+        </button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="navGroup4">
+        <h2 class="nav-title" id="navGroup4">Обучение</h2>
+        <button type="button" data-view="learn" title="Обучение: курсы, уроки, тесты">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm0 2.3L18.8 9 12 12.7 5.2 9 12 5.3ZM5 13.2V17c0 1.7 3.1 4 7 4s7-2.3 7-4v-3.8l-2 1.1V17c0 .5-1.9 2-5 2s-5-1.5-5-2v-2.7l-2-1.1Z"/></svg>
+          <span class="nav-label">Обучение</span>
+          <span class="nav-badge" id="learnBadge" hidden></span>
+        </button>
+        <button type="button" data-view="guide" title="Гайд">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 0-3-3V3Zm3 13h9V6a1 1 0 0 0-1-1H7v11.2c.3-.1.7-.2 1-.2Zm1-8h6v2H9V8Zm0 4h6v2H9v-2ZM4 5H2v15a2 2 0 0 0 2 2h15v-2H4V5Z"/></svg>
+          <span class="nav-label">Гайд</span>
+        </button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="navGroup5">
+        <h2 class="nav-title" id="navGroup5">Настройки</h2>
         <button type="button" data-view="access" title="Доступ">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5Zm7-5V6h-3V4h3V1h2v3h3v2h-3v3h-2Z"/></svg>
           <span class="nav-label">Доступ</span>
@@ -4874,7 +4900,12 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v4h14V5H5Zm0 6v8h4v-8H5Zm6 0v8h8v-8h-8Z"/></svg>
           <span class="nav-label">Шаблоны</span>
         </button>
+        </div>
       </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" title="Тёмная тема">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.7 14.2A9 9 0 0 1 9.8 3.3a.8.8 0 0 0-1-1A10.5 10.5 0 1 0 21.7 15.2a.8.8 0 0 0-1-1ZM12 20.5A8.5 8.5 0 0 1 7.6 4.7a10.5 10.5 0 0 0 11.7 11.7A8.5 8.5 0 0 1 12 20.5Z"/></svg>
+        <span class="nav-label">Тёмная тема</span><span class="theme-switch" aria-hidden="true"></span>
+      </button>
 
     </aside>
 
@@ -8761,6 +8792,11 @@
         renderDashboard();
       });
     });
+    const themeToggle = document.querySelector("#themeToggle");
+    const showTheme = () => themeToggle.setAttribute("aria-pressed", String(window.sportproTheme.get() === "dark"));
+    themeToggle.addEventListener("click", () => window.sportproTheme.set(window.sportproTheme.get() === "dark" ? "light" : "dark"));
+    window.addEventListener("themechange", showTheme);
+    showTheme();
     sidebarToggle.addEventListener("click", () => {
       applySidebarState(!document.body.classList.contains("sidebar-collapsed"));
     });
@@ -21649,6 +21685,6 @@
         .replaceAll("'", "&apos;");
     }
   </script>
-<script src="version-check.js" data-also="planner/index.html"></script>
+<script src="version-check.js" data-also="planner/index.html,theme.css"></script>
 </body>
 </html>

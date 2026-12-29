@@ -1,0 +1,28 @@
+/* Общие цвета всех разделов Office. Светлые значения действуют везде, тёмные — когда включена тёмная тема (theme.js).
+   Новые страницы берут цвета отсюда, свои не вводят. Печать и PDF всегда светлые: тёмные значения заданы только для экрана.
+   Класс paper — лист документа (КП, сертификат): он остаётся белым и в тёмной теме, как его увидит клиент. */
+:root, .paper {
+  color-scheme: light;
+  --bg: #eef1f5; --page: #e9edf3; --card: #fff; --sub: #f6f8fb; --hover: #f2f6fb; --hair: #e9edf2; --grey: #eceff4;
+  --line: #d6dce5; --faint: #98a2b0; --mut: #6b7686; --ink2: #48525f; --ink: #1d2530;
+  --acc: #1b5fb4; --acc2: #174f95; --soft: #eaf1fb; --info-line: #a9cbf5; --on: #fff;
+  --ok: #1a7f4b; --ok-ink: #0f5c34; --ok-bg: #e2f4e9; --ok-bg2: #cdebd9; --ok-line: #a8d8ba;
+  --warn: #96700a; --warn-ink: #7a5600; --warn-bg: #fff3c4; --warn-bg2: #ffe99a; --warn-soft: #fbf4e0; --warn-line: #f0d49a;
+  --bad: #b3261e; --bad-bg: #fde4e1; --toast: #263244;
+  --shade: rgba(10, 20, 40, .3); --veil: rgba(20, 28, 40, .5);
+}
+.paper { color: var(--ink); }
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #11161d; --page: #11161d; --card: #1a212b; --sub: #202834; --hover: #263140; --hair: #29323f; --grey: #2c3644;
+    --line: #35404f; --faint: #7d8a9b; --mut: #9aa7b7; --ink2: #bcc6d3; --ink: #e6ebf2;
+    --acc: #6ea8f0; --acc2: #8dbbf5; --soft: #1f3450; --info-line: #355b88; --on: #0e1520;
+    --ok: #5cc58b; --ok-ink: #8adbb0; --ok-bg: #17372a; --ok-bg2: #1f4836; --ok-line: #2f6b4c;
+    --warn: #e0b654; --warn-ink: #ecca7c; --warn-bg: #3c3115; --warn-bg2: #4d3f1c; --warn-soft: #332b17; --warn-line: #6d5722;
+    --bad: #f28b82; --bad-bg: #46221f; --toast: #dfe6ef;
+    --shade: rgba(0, 0, 0, .55); --veil: rgba(0, 0, 0, .6);
+  }
+  /* Окна и поля, которым страница не задала фон: без этого браузер красит их в серый и чёрный. */
+  :where([data-theme="dark"] dialog, [data-theme="dark"] input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), [data-theme="dark"] select, [data-theme="dark"] textarea) { background-color: var(--card); color: var(--ink); }
+}
