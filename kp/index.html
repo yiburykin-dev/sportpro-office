@@ -135,7 +135,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 .list .r{text-align:right}
 .lnk{border:0;background:transparent;color:var(--acc);padding:4px 6px}
 .lnk:hover{text-decoration:underline}
-.hint{font-size:12px;color:var(--mut)}.stock{margin:0 0 10px}.stock:empty{display:none}.stock.old{color:var(--warn)}.cf .stock{margin:0 0 0 auto}
+.hint{font-size:12px;color:var(--mut)}.stock{margin:0 0 10px}.stock:empty{display:none}.stock.old{color:var(--warn)}.cf .stock{margin:0 0 0 auto}.stock button{border:0;background:none;padding:0 2px;margin-left:6px;font:inherit;font-weight:600;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 .find{display:flex;gap:10px}
 .find .btn{white-space:nowrap;border-radius:10px;padding:10px 16px}
@@ -709,12 +709,34 @@ function loadBase(){
     all.forEach(x=>{x.k=akey(x.article);x.s=skey(x.article+' '+x.name);if(x.gone_at){gone.set(x.akey,x);return}live.push(x);if(!by.has(x.k))by.set(x.k,[]);by.get(x.k).push(x)});
     base={all:live,by,gone};baseAt=Date.now();return base})().finally(()=>{baseP=null}))}
 /* На какую дату цены и остатки: сайт передаёт их сам после обмена с 1С, вручную файл загружают в Office. */
+const tShort=v=>new Date(v).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),tms=x=>x?new Date(x).getTime():0;
+const one=async p=>{try{const r=await sb('/rest/v1/'+p);return r.ok?(await r.json())[0]||{}:null}catch(e){return null}};
+let stTxt='',stOld=false,stBtn=false,stMsg='',stT=0,stFrom=0;
+const stDraw=()=>document.querySelectorAll('[data-stock]').forEach(e=>{e.innerHTML=stTxt?esc(stMsg?stTxt+'. '+stMsg:stTxt)+(stBtn&&!stT?'<button type="button" data-stockgo>Обновить</button>':''):'';e.classList.toggle('old',stOld&&!stMsg)});
 async function stockDate(){
-  const get=async p=>{try{const r=await sb('/rest/v1/'+p);return r.ok?(await r.json())[0]:null}catch(e){return null}},w='workspace_id=eq.'+WS();
-  const [s,p]=await Promise.all([get('sportpro_price_sync?'+w+'&status=eq.ok&select=at,site_at&order=id.desc&limit=1'),get('sportpro_prices?'+w+'&select=updated_at&order=updated_at.desc&limit=1')]);
-  const t=x=>x?new Date(x).getTime():0,at=s&&t(p&&p.updated_at)<=t(s.at)+6e4?t(s.site_at||s.at):t(p&&p.updated_at);if(!at)return;
-  const days=Math.floor((Date.now()-at)/864e5),old=days>=10,d=new Date(at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  document.querySelectorAll('[data-stock]').forEach(e=>{e.textContent='Цены и остатки от '+d+(old?', прошло дней: '+days+'. Сверяйте с 1С':'');e.classList.toggle('old',old)})}
+  const w='workspace_id=eq.'+WS(),[s,p,st]=await Promise.all([one('sportpro_price_sync?'+w+'&status=eq.ok&select=at,site_at&order=id.desc&limit=1'),one('sportpro_prices?'+w+'&select=updated_at&order=updated_at.desc&limit=1'),one('sportpro_price_state?'+w+'&limit=1')]);
+  const u=tms(p&&p.updated_at),at=s&&s.at&&u<=tms(s.at)+6e4?tms(s.site_at||s.at):u;if(!at)return;
+  const days=Math.floor((Date.now()-at)/864e5);stOld=days>=10;stTxt='Цены и остатки от '+tShort(at)+(stOld?', прошло дней: '+days+'. Сверяйте с 1С':'');
+  stBtn=!!st;   // null: prices-now.sql ещё не выполнен, кнопки нет
+  if(st&&!stT&&tms(st.asked_at)>tms(st.done_at)&&Date.now()-tms(st.asked_at)<9e5)stWait(st);else stDraw()}
+/* Кнопка «Обновить»: программа ставит запрос, сайт забирает его при следующей проверке (раз в 5 минут) и присылает данные. */
+function stWait(st){
+  stFrom=tms(st.asked_at);stMsg='Запрос отправлен, сайт ответит в течение 5 минут…';clearInterval(stT);stT=setInterval(stPoll,1e4);stDraw()}
+async function stPoll(){
+  const w='workspace_id=eq.'+WS(),st=await one('sportpro_price_state?'+w+'&limit=1'),end=async m=>{clearInterval(stT);stT=0;stMsg=m;await stockDate();stDraw()};
+  if(!stT)return;
+  if(st&&tms(st.done_at)>stFrom){
+    const l=await one('sportpro_price_sync?'+w+'&status=neq.test&select=at,status,added,price,stock,gone,note&order=id.desc&limit=1')||{};
+    if(!stT)return;
+    if(tms(l.at)<stFrom)return end('Проверено: на сайте ничего нового');
+    if(l.status==='rejected')return end('Сайт прислал подозрительные данные, оставлены прежние. Скажите администратору');
+    baseAt=0;loadBase().then(()=>{if(!$('#tabRes').hidden)drawRes()}).catch(()=>0);
+    return end('Обновлено: '+([['остаток',l.stock],['цена',l.price],['новых',l.added],['пропало',l.gone]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(', ')||'изменились описания'))}
+  if(Date.now()-stFrom>9e5)end('Сайт не ответил за 15 минут. Скажите администратору')}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-stockgo]'))return;
+  stMsg='Отправляю запрос…';stBtn=false;stDraw();
+  try{const r=await sb('/rest/v1/rpc/sportpro_prices_request',{method:'POST',body:JSON.stringify({ws:cfg.workspace})});if(!r.ok)throw 0;const st=await r.json();stBtn=true;stWait(st)}
+  catch(x){stBtn=true;stMsg='Не удалось отправить запрос, попробуйте ещё раз';stDraw()}});
 function match(list,raw){
   const words=skey(raw.trim()).split(/\s+/).filter(Boolean),k=akey(raw);
   const rank=x=>x.k===k?0:x.k.startsWith(k)?1:2;
