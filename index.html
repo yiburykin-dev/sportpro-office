@@ -7725,6 +7725,12 @@
     installationEditProjectBtn.id = "installationEditProjectBtn";
     installationEditProjectBtn.textContent = "\u0420\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c";
     installationSaveExitProjectBtn.insertAdjacentElement("afterend", installationEditProjectBtn);
+    installationEditProjectBtn.classList.add("primary");
+    // Кнопки правки стоят у самого проекта: после открытия страница прокручивается к нему, и верхняя панель уже не видна.
+    const installationProjectActions = document.createElement("div");
+    installationProjectActions.className = "actions";
+    installationProjectToggleBtn.replaceWith(installationProjectActions);
+    installationProjectActions.append(installationEditProjectBtn, installationSaveProjectBtn, installationSaveExitProjectBtn, installationProjectToggleBtn);
     const installationArchiveToggleBtn = document.createElement("button");
     installationArchiveToggleBtn.className = "btn";
     installationArchiveToggleBtn.type = "button";
