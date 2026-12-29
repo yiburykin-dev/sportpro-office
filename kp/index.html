@@ -135,7 +135,7 @@ body.is-home .ed-only,body:not(.is-home) .home-only{display:none!important}
 .list .r{text-align:right}
 .lnk{border:0;background:transparent;color:var(--acc);padding:4px 6px}
 .lnk:hover{text-decoration:underline}
-.hint{font-size:12px;color:var(--mut)}
+.hint{font-size:12px;color:var(--mut)}.stock{margin:0 0 10px}.stock:empty{display:none}.stock.old{color:var(--warn)}.cf .stock{margin:0 0 0 auto}
 
 .find{display:flex;gap:10px}
 .find .btn{white-space:nowrap;border-radius:10px;padding:10px 16px}
@@ -273,6 +273,7 @@ td.num{cursor:grab}
   <div class="draft" id="draftBox" hidden><span id="draftText"></span><button class="btn pri" id="bDraft" type="button">Продолжить</button><button class="btn" id="bDraftDel" type="button">Удалить черновик</button></div>
   <div class="draft plan" id="handBox" hidden><span id="handText"></span><button class="btn pri" id="bHand" type="button">Сформировать КП</button><button class="btn" id="bHandDel" type="button">Не нужно</button></div>
   <div class="tabs2" id="tabs"><button type="button" data-tab="kp" aria-pressed="true">Коммерческие предложения</button><button type="button" data-tab="res" aria-pressed="false">Резервы <i id="resN"></i></button><button type="button" data-tab="cl" aria-pressed="false">Клиенты <i id="clN"></i></button><button type="button" data-tab="mk" aria-pressed="false">Пометки товаров <i id="mkN"></i></button></div>
+  <div class="hint stock" data-stock></div>
   <section id="tabKp">
   <div class="hh"><button class="btn pri big" id="bNew" type="button">+ Новое КП</button><input id="aQ" type="search" placeholder="Найти КП: номер, организация или менеджер" autocomplete="off"></div>
   <div class="list" id="aList"></div>
@@ -362,7 +363,7 @@ td.num{cursor:grab}
   <div class="ch"><h2>Каталог</h2><input id="cQ" type="search" placeholder="Поиск: артикул или название" autocomplete="off"><button class="btn" type="button" data-catclose aria-label="Закрыть">×</button></div>
   <div class="top" id="cTop"></div>
   <div class="cb"><aside class="types" id="cTypes"></aside><section class="cm"><div class="cbar" id="cBar"></div><div class="grid" id="cGrid"></div></section></div>
-  <div class="cf"><span class="hint" id="cHint"></span><button class="btn pri" type="button" data-catclose>Готово</button></div>
+  <div class="cf"><span class="hint" id="cHint"></span><span class="hint stock" data-stock></span><button class="btn pri" type="button" data-catclose>Готово</button></div>
 </dialog>
 
 <dialog id="dPlan"><form method="dialog" class="dlg" id="fPlan">
@@ -697,14 +698,23 @@ const skey=v=>String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[авек
 function loadBase(){
   if(base&&Date.now()-baseAt<600000)return Promise.resolve(base);
   return baseP||(baseP=(async()=>{
-    const sel='akey,article,name,preview,opt,opt1,opt2,opt3,qty,weight_kg,length_mm,width_mm,height_mm',all=[];
+    let sel='akey,article,name,preview,opt,opt1,opt2,opt3,qty,weight_kg,length_mm,width_mm,height_mm,gone_at';const all=[];
     for(let off=0;off<50000;){
       const r=await sb('/rest/v1/sportpro_prices?workspace_id=eq.'+WS()+'&select='+sel+'&order=akey&limit=1000&offset='+off);
+      if(r.status===400&&sel.endsWith(',gone_at')){sel=sel.slice(0,-8);continue}   // prices-sync.sql ещё не выполнен
       if(!r.ok)throw new Error(r.status===404?'нет таблицы sportpro_prices':'ответ '+r.status);
       const part=await r.json();if(!part.length)break;all.push(...part);off+=part.length}
-    const by=new Map();
-    all.forEach(x=>{x.k=akey(x.article);x.s=skey(x.article+' '+x.name);if(!by.has(x.k))by.set(x.k,[]);by.get(x.k).push(x)});
-    base={all,by};baseAt=Date.now();return base})().finally(()=>{baseP=null}))}
+    // Товар пропал с сайта: в каталоге и поиске его нет, но прежние резервы и КП его находят.
+    const by=new Map(),live=[],gone=new Map();
+    all.forEach(x=>{x.k=akey(x.article);x.s=skey(x.article+' '+x.name);if(x.gone_at){gone.set(x.akey,x);return}live.push(x);if(!by.has(x.k))by.set(x.k,[]);by.get(x.k).push(x)});
+    base={all:live,by,gone};baseAt=Date.now();return base})().finally(()=>{baseP=null}))}
+/* На какую дату цены и остатки: сайт передаёт их сам после обмена с 1С, вручную файл загружают в Office. */
+async function stockDate(){
+  const get=async p=>{try{const r=await sb('/rest/v1/'+p);return r.ok?(await r.json())[0]:null}catch(e){return null}},w='workspace_id=eq.'+WS();
+  const [s,p]=await Promise.all([get('sportpro_price_sync?'+w+'&status=eq.ok&select=at,site_at&order=id.desc&limit=1'),get('sportpro_prices?'+w+'&select=updated_at&order=updated_at.desc&limit=1')]);
+  const t=x=>x?new Date(x).getTime():0,at=s&&t(p&&p.updated_at)<=t(s.at)+6e4?t(s.site_at||s.at):t(p&&p.updated_at);if(!at)return;
+  const days=Math.floor((Date.now()-at)/864e5),old=days>=10,d=new Date(at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  document.querySelectorAll('[data-stock]').forEach(e=>{e.textContent='Цены и остатки от '+d+(old?', прошло дней: '+days+'. Сверяйте с 1С':'');e.classList.toggle('old',old)})}
 function match(list,raw){
   const words=skey(raw.trim()).split(/\s+/).filter(Boolean),k=akey(raw);
   const rank=x=>x.k===k?0:x.k.startsWith(k)?1:2;
@@ -992,7 +1002,7 @@ function drawFlt(src){
   $('#fCl').value=fCl;$('#fIt').value=fIt;$('#fCl').classList.toggle('on',!!fCl);$('#fIt').classList.toggle('on',!!fIt);$('#fOffAll').hidden=!fCl&&!fIt}
 $('#fCl').onchange=e=>{fCl=e.target.value;drawRes()};$('#fIt').onchange=e=>{fIt=e.target.value;drawRes()};$('#fOffAll').onclick=()=>{fCl=fIt='';drawRes()};
 $('#rSum').addEventListener('click',e=>{const b=e.target.closest('[data-gap]');if(b){rGap=b.dataset.gap;drawRes()}});
-const baseOf=x=>{const b=base&&base.by.get(x.akey.split('~')[0]);return b&&b.find(z=>z.akey===x.akey)};
+const baseOf=x=>{const b=base&&base.by.get(x.akey.split('~')[0]);return(b&&b.find(z=>z.akey===x.akey))||(base&&base.gone.get(x.akey))};
 /* История: два события на резерв — «поставил» и «снял». Части одного резерва, снятого в несколько приёмов,
    складываются обратно в одну постановку; перенос из Excel показан одной строкой. */
 function histEvents(){
@@ -1350,7 +1360,7 @@ window.addEventListener('beforeunload',e=>{if(editing&&dirty&&K.rows.length){kee
   if(history.state&&history.state.kp)history.replaceState(null,'');
   $('#userName').textContent=St.manager||ses.email||'';
   render();docBar();loadThumbs();await loadList();
-  const h=showHand();const t0={'#reserves':'res','#clients':'cl','#marks':'mk'}[location.hash];loadCl();loadMk();if(t0&&!h)document.querySelector('[data-tab='+t0+']').click();
+  const h=showHand();const t0={'#reserves':'res','#clients':'cl','#marks':'mk'}[location.hash];loadCl();loadMk();stockDate();if(t0&&!h)document.querySelector('[data-tab='+t0+']').click();
   if(h&&$('#draftBox').hidden)openStart(h)})();
 })();
 </script>
