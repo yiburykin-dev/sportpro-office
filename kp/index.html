@@ -56,6 +56,8 @@ button{font:inherit;cursor:pointer}
 .flts label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
 .flts select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:var(--card);min-width:220px;max-width:min(460px,90vw)}
 .flts select.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.flts input[type=date]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:var(--card)}
+.flts label[hidden]{display:none}#aDt{min-width:170px}
 .mx th.cc button,.mx td.c0 button{border:0;background:transparent;font:inherit;color:inherit;padding:0;text-align:inherit}
 .mx th.cc button:hover,.mx td.c0 button:hover{color:var(--acc);text-decoration:underline}
 .sumb{color:var(--ink);font-size:14px;margin-bottom:4px}
@@ -276,6 +278,8 @@ td.num{cursor:grab}
   <div class="hint stock" data-stock></div>
   <section id="tabKp">
   <div class="hh"><button class="btn pri big" id="bNew" type="button">+ Новое КП</button><input id="aQ" type="search" placeholder="Найти КП: номер, организация или менеджер" autocomplete="off"></div>
+  <div class="flts"><label>Дата КП<select id="aDt"><option value="">За всё время</option><option value="day">Сегодня</option><option value="week">Последние 7 дней</option><option value="month">Этот месяц</option><option value="prev">Прошлый месяц</option><option value="year">Этот год</option><option value="own">Свой период</option></select></label><label id="aFromL" hidden>С<input id="aFrom" type="date"></label><label id="aToL" hidden>По<input id="aTo" type="date"></label><label>Менеджер<select id="aMg"></select></label><label>Контрагент<select id="aCl"></select></label><button class="btn" id="aOff" type="button" hidden>Сбросить фильтр</button></div>
+  <div class="hint" id="aSum" style="margin-bottom:8px" hidden></div>
   <div class="list" id="aList"></div>
   </section>
   <section id="tabRes" hidden>
@@ -1321,16 +1325,41 @@ async function loadList(){
   $('#draftBox').hidden=!has;if(has)$('#draftText').textContent='Осталось несохранённое '+(dk.num?'КП № '+dk.num:'новое КП')+(dk.client?' для «'+dk.client+'»':'')+', позиций: '+dk.rows.length;
   if(!archRows.length)$('#aList').innerHTML='<div class="empty">Загружаю…</div>';
   try{
-    const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at,date:data->>date&order=num.desc&limit=500');
-    if(!r.ok)throw new Error(r.status===404?'нет таблицы sportpro_kp, выполните supabase/kp-docs.sql':'ответ '+r.status);
-    archRows=await r.json();await loadRes();drawList()
+    const all=[];
+    for(let off=0;off<20000;){   // весь архив, иначе фильтр молча пропустит старые КП
+      const r=await sb('/rest/v1/sportpro_kp?workspace_id=eq.'+WS()+'&select=num,client,total,currency,manager,updated_at,date:data->>date&order=num.desc&limit=1000&offset='+off);
+      if(!r.ok)throw new Error(r.status===404?'нет таблицы sportpro_kp, выполните supabase/kp-docs.sql':'ответ '+r.status);
+      const part=await r.json();all.push(...part);off+=part.length;if(part.length<1000)break}
+    archRows=all;await loadRes();drawList()
   }catch(e){$('#aList').innerHTML='<div class="empty">Не удалось загрузить список: '+esc(e.message)+'<br><button class="btn" type="button" data-again style="margin-top:10px">Повторить</button></div>'}}
-function drawList(){const q=$('#aQ').value.trim().toLowerCase();
-  const rows=archRows.filter(x=>!q||(x.num+' '+x.client+' '+x.manager).toLowerCase().includes(q));
+// Фильтры списка. Названия, которые отличаются только регистром, кавычками или пробелами, считаем одним контрагентом.
+let aDt='',aFrom='',aTo='',aMg='',aCl='';
+const fkey=v=>cn(v).toLowerCase().replace(/ё/g,'е').replace(/[«»"'“”„`.,]/g,' ').replace(/\s+/g,' ').trim()||'-';
+const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const kpDay=x=>x.date&&/^\d{4}-\d\d-\d\d/.test(x.date)?x.date.slice(0,10):isoDay(new Date(x.updated_at));
+function aRange(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),t=isoDay(n);
+  return {day:[t,t],week:[isoDay(new Date(y,m,n.getDate()-6)),t],month:[isoDay(new Date(y,m,1)),isoDay(new Date(y,m+1,0))],prev:[isoDay(new Date(y,m-1,1)),isoDay(new Date(y,m,0))],year:[y+'-01-01',y+'-12-31'],own:aFrom&&aTo&&aFrom>aTo?[aTo,aFrom]:[aFrom,aTo]}[aDt]||['','']}
+function drawList(){const q=$('#aQ').value.trim().toLowerCase(),[from,to]=aRange();
+  const base0=archRows.filter(x=>(!q||(x.num+' '+x.client+' '+x.manager).toLowerCase().includes(q))&&(!from||kpDay(x)>=from)&&(!to||kpDay(x)<=to));
+  // В каждом списке только те, у кого есть КП при остальных выбранных фильтрах.
+  const opts=(sel,cur,rows,get,all,none)=>{const g=new Map();rows.forEach(x=>{const k=fkey(get(x)),o=g.get(k)||{n:0,name:cn(get(x))||none};o.n++;g.set(k,o)});
+    if(cur&&!g.has(cur)){const x=archRows.find(z=>fkey(get(z))===cur);g.set(cur,{n:0,name:x?cn(get(x))||none:none})}
+    const e=$(sel);e.innerHTML='<option value="">'+all+'</option>'+[...g].sort((a,b)=>a[1].name.localeCompare(b[1].name,'ru')).map(([k,o])=>`<option value="${esc(k)}">${esc(o.name)} (${o.n})</option>`).join('');e.value=cur;e.classList.toggle('on',!!cur)};
+  const mg=x=>!aMg||fkey(x.manager)===aMg,cl=x=>!aCl||fkey(x.client)===aCl;
+  opts('#aMg',aMg,base0.filter(cl),x=>x.manager,'Все менеджеры','Не указан');
+  opts('#aCl',aCl,base0.filter(mg),x=>(clFind(x.client)||{}).name||x.client,'Все контрагенты','Без названия');
+  $('#aDt').value=aDt;$('#aDt').classList.toggle('on',!!aDt);$('#aFromL').hidden=$('#aToL').hidden=aDt!=='own';
+  const rows=base0.filter(x=>mg(x)&&cl(x)),on=!!(aDt||aMg||aCl);$('#aOff').hidden=!on;$('#aSum').hidden=!(on||q)||!archRows.length;
+  const sum=c=>rows.filter(x=>(x.currency==='USD')===c&&x.total!=null).reduce((a,x)=>a+Number(x.total),0),money=[[sum(false),' ₸'],[sum(true),' $']].filter(x=>x[0]).map(x=>x[0].toLocaleString('ru-RU',{maximumFractionDigits:2})+x[1]);
+  $('#aSum').textContent='Найдено КП: '+rows.length+' из '+archRows.length+(money.length?'. На сумму '+money.join(' и '):'');
   const d=v=>v?new Date(v.length===10?v+'T00:00:00':v).toLocaleDateString('ru-RU'):'';
   $('#aList').innerHTML=rows.length?'<table><thead><tr><th>№</th><th>Дата</th><th>Для кого</th><th class="r">Сумма</th><th>Менеджер</th><th>Изменено</th><th></th></tr></thead><tbody>'+rows.map(x=>`<tr data-n="${x.num}"><td>${x.num}</td><td>${d(x.date)}</td><td class="cl">${esc(x.client||'без названия')}${RES.some(z=>z.kp_num===x.num)?'<span class="tag">в резерве</span>':''}</td><td class="r">${x.total!=null?Number(x.total).toLocaleString('ru-RU')+' '+(x.currency==='USD'?'$':'₸'):''}</td><td>${esc(x.manager)}</td><td>${d(x.updated_at)}</td><td class="r"><button class="lnk" type="button" data-act="open">Открыть</button><button class="lnk" type="button" data-act="copy">Копия</button></td></tr>`).join('')+'</tbody></table>'
     :`<div class="empty">${archRows.length?'Ничего не найдено':'Пока нет ни одного КП. Нажмите «+ Новое КП»'}</div>`}
 $('#aQ').addEventListener('input',drawList);
+$('#aDt').onchange=e=>{aDt=e.target.value;if(aDt==='own'&&!aFrom&&!aTo){const n=new Date();$('#aFrom').value=aFrom=isoDay(new Date(n.getFullYear(),n.getMonth(),1));$('#aTo').value=aTo=isoDay(n)}drawList()};
+$('#aFrom').onchange=e=>{aFrom=e.target.value;drawList()};$('#aTo').onchange=e=>{aTo=e.target.value;drawList()};
+$('#aMg').onchange=e=>{aMg=e.target.value;drawList()};$('#aCl').onchange=e=>{aCl=e.target.value;drawList()};
+$('#aOff').onclick=()=>{aDt=aMg=aCl=aFrom=aTo='';$('#aFrom').value=$('#aTo').value='';drawList()};
 let opening=false;
 $('#aList').addEventListener('click',async e=>{
   if(e.target.closest('[data-again]')){loadList();return}
