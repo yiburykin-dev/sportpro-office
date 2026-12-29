@@ -1846,6 +1846,11 @@
       line-height: 1.45;
     }
 
+    .nav [data-view][hidden],
+    .nav .nav-group[hidden],
+    #accessView.profile-only > .workspace,
+    #accessView.profile-only > #memberPermissionEditor,
+    #accessView.profile-only #membersRefreshBtn { display: none !important; }
     .access-permissions {
       display: grid;
       gap: 10px;
@@ -7720,6 +7725,12 @@
     installationEditProjectBtn.id = "installationEditProjectBtn";
     installationEditProjectBtn.textContent = "\u0420\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c";
     installationSaveExitProjectBtn.insertAdjacentElement("afterend", installationEditProjectBtn);
+    installationEditProjectBtn.classList.add("primary");
+    // Кнопки правки стоят у самого проекта: после открытия страница прокручивается к нему, и верхняя панель уже не видна.
+    const installationProjectActions = document.createElement("div");
+    installationProjectActions.className = "actions";
+    installationProjectToggleBtn.replaceWith(installationProjectActions);
+    installationProjectActions.append(installationEditProjectBtn, installationSaveProjectBtn, installationSaveExitProjectBtn, installationProjectToggleBtn);
     const installationArchiveToggleBtn = document.createElement("button");
     installationArchiveToggleBtn.className = "btn";
     installationArchiveToggleBtn.type = "button";
@@ -8181,6 +8192,7 @@
     let adsSettings = loadAdsSettings();
     let workspaceMembers = [];
     let activeDashboardMetric = "views";
+    const accessViewModules = { ads: "ads", contentPlan: "contentPlan", sales: "sales", proposal: "proposal", reserves: "proposal", wholesale: "wholesale", clientSources: "sources", gymCalculator: "gymCalculator", installation: "installation", floorPlanner: "floorPlanner", guide: "guide", future: "templates", access: "access" };
     let currentAppView = "ads";
     let activeContentMode = "calendar";
     let activeCalendarMode = "week";
@@ -8261,6 +8273,7 @@
     window.setTimeout(refreshLearnBadge, 1500);
     window.setInterval(refreshLearnBadge, 5 * 60 * 1000);
     window.addEventListener("focus", refreshLearnBadge);
+    window.addEventListener("focus", refreshMyAccess);
     window.addEventListener("focus", () => {
       if (currentAppView === "installation") syncInstallationProjects();
     });
@@ -9207,10 +9220,12 @@
         updateScrollTopButton();
       }, 0);
       navigationReady = true;
+      applyMyAccess();
     }
 
     function activateMainView(view, options = {}) {
-      const nextView = view !== "memory" && views[view] ? view : "ads";
+      let nextView = view !== "memory" && views[view] ? view : "ads";
+      if (isViewClosed(nextView)) nextView = firstOpenView();
       currentAppView = nextView;
       document.querySelectorAll("[data-view]").forEach((item) => item.classList.toggle("active", item.dataset.view === nextView));
       Object.entries(views).forEach(([name, section]) => section.classList.toggle("hidden", name !== nextView));
@@ -9227,6 +9242,7 @@
       if (nextView === "floorPlanner") renderFloorPlanner();
       if (nextView === "memory") renderMemory();
       if (nextView === "proposal") renderProposal();
+      if (nextView === "access" && isCloudReady() && !workspaceMembers.length && myPermission("access") !== "none") loadWorkspaceMembers({ silent: true });
       if (options.persist !== false) persistNavigationState();
     }
 
@@ -13113,7 +13129,13 @@
     function saveCloudSession(session) {
       const userChanged = session.userId !== cloudSession.userId;
       cloudSession = session;
-      if (userChanged) window.setTimeout(refreshLearnBadge, 0);
+      if (userChanged) {
+        window.setTimeout(refreshLearnBadge, 0);
+        window.setTimeout(() => {
+          applyMyAccess();
+          refreshMyAccess();
+        }, 0);
+      }
       localStorage.setItem(cloudSessionKey, JSON.stringify(cloudSession));
       cloudSessionRaw = localStorage.getItem(cloudSessionKey) || "";
       updateCloudAuthStatus();
@@ -13236,6 +13258,56 @@
       editMemberPreset.innerHTML = html;
       memberPreset.value = "manager";
       editMemberPreset.value = "custom";
+    }
+
+    // Права, которые владелец расставил в разделе «Доступ». «Нет» закрывает раздел: его нет в меню и он не открывается по ссылке.
+    // Пока права не загружены (первые секунды после входа, нет связи), действует последняя сохранённая копия этого же пользователя.
+    function myPermission(module) {
+      const saved = readStorage("workspace-tables.access");
+      if (!cloudSession.userId || saved.userId !== cloudSession.userId || saved.role === "owner" || !saved.permissions) return "write";
+      return normalizePermissions(saved.permissions, saved.role)[module] || "none";
+    }
+
+    // «Доступ» не закрываем целиком: в нём профиль и выход. Без прав остаётся только эта часть.
+    function isViewClosed(view) {
+      return view !== "access" && Boolean(accessViewModules[view]) && myPermission(accessViewModules[view]) === "none";
+    }
+
+    function firstOpenView() {
+      const button = [...document.querySelectorAll(".nav [data-view]")].find((item) => views[item.dataset.view] && item.dataset.view !== "access" && !isViewClosed(item.dataset.view) && item.dataset.view !== "proposal");
+      return button ? button.dataset.view : "access";
+    }
+
+    function applyMyAccess() {
+      document.querySelectorAll(".nav [data-view]").forEach((button) => { button.hidden = isViewClosed(button.dataset.view); });
+      document.querySelectorAll(".nav .nav-group").forEach((group) => { group.hidden = ![...group.querySelectorAll("[data-view]")].some((button) => !button.hidden); });
+      const profileOnly = myPermission("access") === "none";
+      const accessButton = document.querySelector('.nav [data-view="access"]');
+      const accessName = profileOnly ? "Профиль" : "Доступ";
+      accessButton.title = accessName;
+      accessButton.querySelector(".nav-label").textContent = accessName;
+      views.access.querySelector(".title h2").textContent = accessName;
+      views.access.querySelector(".title p").textContent = profileOnly ? "Ваш вход, имя и аватар в SPORTPRO Office." : "Пользователи, которые могут входить в облако и работать с общими данными SPORTPRO Office.";
+      views.access.classList.toggle("profile-only", profileOnly);
+      if (navigationReady && isViewClosed(currentAppView)) activateMainView(firstOpenView());
+      else if (navigationReady && currentAppView === "access") document.querySelector("#barTitle").textContent = accessName;
+    }
+
+    async function refreshMyAccess() {
+      if (!isCloudReady() || !cloudSession.userId) return;
+      const userId = cloudSession.userId;
+      try {
+        const rows = await cloudRequest(`${cloudEndpoint("sportpro_workspace_members")}?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}&user_id=eq.${encodeURIComponent(userId)}&select=*&limit=1`);
+        if (!rows?.[0] || cloudSession.userId !== userId) return;
+        const before = JSON.stringify(readStorage("workspace-tables.access"));
+        const next = JSON.stringify({ userId, role: rows[0].role || "member", permissions: rows[0].permissions || null });
+        if (before === next) return;
+        localStorage.setItem("workspace-tables.access", next);
+        applyMyAccess();
+        renderWholesale();
+      } catch (error) {
+        // Нет связи: остаются прежние права.
+      }
     }
 
     function permissionsFromPreset(presetKey) {
@@ -13551,6 +13623,7 @@
       setTimeout(() => {
         syncWithCloud({ silent: true }).catch(() => updateCloudStatus("Автозагрузка не прошла"));
         syncInstallationProjects();
+        refreshMyAccess();
       }, 700);
     }
 
@@ -19616,7 +19689,8 @@
 
     function canViewAllWholesaleTables() {
       if (!isCloudReady()) return true;
-      const member = currentWorkspaceMember();
+      const own = readStorage("workspace-tables.access");
+      const member = currentWorkspaceMember() || (own.userId && own.userId === cloudSession.userId ? own : null);
       if (!member && currentCloudEmail() === wholesaleDefaultOwnerEmail()) return true;
       return Boolean(member?.role === "owner" || member?.permissions?.access === "write");
     }
