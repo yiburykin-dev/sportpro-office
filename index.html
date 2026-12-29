@@ -2998,6 +2998,7 @@
     .kp-sync li { margin: 3px 0; }
     .kp-sync summary { cursor: pointer; color: var(--warn); font-weight: 600; }
     .kp-sync-bad { color: var(--bad); }
+    .kp-sync .kp-sync-items summary { color: var(--acc); }
     .kp-map-prev { overflow: auto; max-height: 190px; border: 1px solid var(--line, #d8dde6); border-radius: 8px; margin: 8px 0; }
     .kp-map-prev table { border-collapse: collapse; font-size: 12px; width: 100%; }
     .kp-map-prev th, .kp-map-prev td { padding: 4px 8px; border-bottom: 1px solid var(--line, #e3e7ee); text-align: left; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
@@ -4798,7 +4799,7 @@
 
     @media (max-width: 1080px) {
       #accessView .workspace { grid-template-columns: minmax(0, 1fr); }
-      .app, body.sidebar-collapsed .app { grid-template-columns: minmax(0, 1fr); }
+      .app, body.sidebar-collapsed .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
       .sidebar { border-right: 0; border-bottom: 1px solid var(--line); padding: 6px 10px; }
       .nav button { white-space: nowrap; }
       .nav-group { display: contents; }
@@ -12181,6 +12182,27 @@
       }
     }
 
+    // Товар, который уже есть в базе, сохраняет свой ключ (то же правило в supabase/prices-sync.sql): на ключ ссылаются КП, резервы и пометки.
+    async function kpBaseKeepKeys(records) {
+      const token = await ensureCloudSession();
+      const known = new Map();
+      for (let offset = 0; ; offset += 1000) {
+        const response = await fetch(`${cloudConfig.url}/rest/v1/sportpro_prices?workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}&select=akey,name&order=akey&limit=1000&offset=${offset}`, {
+          headers: { apikey: cloudConfig.key, Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) throw new Error(`не прочитана база цен, ответ ${response.status}`);
+        const part = await response.json();
+        part.forEach((row) => known.set(row.akey, kpArticleKey(row.name)));
+        if (part.length < 1000) break;
+      }
+      records.forEach((record) => {
+        const plain = kpArticleKey(record.article);
+        const name = kpArticleKey(record.name);
+        if (known.get(plain) === name) record.akey = plain;
+        else if (known.has(`${plain}~${name}`)) record.akey = `${plain}~${name}`;
+      });
+    }
+
     async function kpBaseUpload() {
       if (!kpBaseData) return;
       if (!isCloudReady()) {
@@ -12194,6 +12216,7 @@
       const now = new Date().toISOString();
       const url = `${cloudConfig.url}/rest/v1/sportpro_prices?on_conflict=workspace_id,akey`;
       try {
+        await kpBaseKeepKeys(records);
         for (let start = 0; start < records.length; start += 300) {
           const chunk = records.slice(start, start + 300).map((record) => ({ ...record, workspace_id: cloudConfig.workspace, updated_at: now }));
           kpBaseSay(`Загружаю… ${Math.min(start + 300, records.length)} из ${records.length}`);
@@ -12252,10 +12275,13 @@
         const last = list.find((row) => row.status === "ok");
         const silent = last && Date.now() - new Date(last.checked_at).getTime() > 8 * 864e5;
         const price = (list) => (list || []).map((value) => (value === null ? "—" : Number(value).toLocaleString("ru-RU"))).join(" / ");
-        const alerts = (list.find((row) => row.status !== "rejected") || {}).alerts || [];
+        const fresh = list.find((row) => row.status !== "rejected") || {};
+        const alerts = fresh.alerts || [];
+        const items = (fresh.items || []).filter(() => fresh.added < 100);
         box.innerHTML = `${last ? `<p>1С обновила сайт: <b>${last.site_at ? time(last.site_at) : "нет данных"}</b>. Последняя сверка с сайтом: ${time(last.checked_at)}.${silent ? ' <b class="kp-sync-bad">Сайт молчит больше недели, проверьте профиль в Битриксе.</b>' : ""}</p>` : ""}
           <ul>${list.map((row) => `<li><b>${time(row.at)}</b> ${row.status === "test" ? "Проба, база не изменена: " : row.status === "rejected" ? '<span class="kp-sync-bad">Отклонено, прежние цены сохранены</span>: ' : ""}${escapeHtml(row.status === "rejected" ? row.note : what(row))}</li>`).join("")}</ul>
-          ${alerts.length ? `<details><summary>Проверьте цены в 1С: ${alerts.length}</summary><ul>${alerts.map((item) => `<li><b>${escapeHtml(item.a)}</b> ${escapeHtml(item.n)}<br>${item.k === "jump" ? `резко изменилась: ${price(item.was)} → ${price(item.now)}` : `нарушен порядок ОПТ / ОПТ1 / ОПТ2 / ОПТ3: ${price(item.now)}`}</li>`).join("")}</ul></details>` : ""}`;
+          ${alerts.length ? `<details><summary>Проверьте цены в 1С: ${alerts.length}</summary><ul>${alerts.map((item) => `<li><b>${escapeHtml(item.a)}</b> ${escapeHtml(item.n)}<br>${item.k === "jump" ? `резко изменилась: ${price(item.was)} → ${price(item.now)}` : `нарушен порядок ОПТ / ОПТ1 / ОПТ2 / ОПТ3: ${price(item.now)}`}</li>`).join("")}</ul></details>` : ""}
+          ${items.length ? `<details class="kp-sync-items"><summary>Новые и пропавшие товары: ${items.length}</summary><ul>${items.map((item) => `<li>${item.k === "new" ? "Новый" : "Пропал с сайта"}: <b>${escapeHtml(item.a)}</b> ${escapeHtml(item.n)}</li>`).join("")}</ul></details>` : ""}`;
       } catch (error) {
         box.innerHTML = `<p>${escapeHtml(error?.message || String(error))}</p>`;
       }
