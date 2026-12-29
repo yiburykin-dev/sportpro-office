@@ -6631,6 +6631,7 @@
             <div>
               <h3>Проекты монтажа</h3>
               <p class="sales-goal">Сохраненные проекты отображаются компактными карточками. Открой проект, чтобы продолжить смету и учет работ.</p>
+              <p class="sales-goal" id="installationCloudStatus" role="status"></p>
             </div>
           </div>
           <div class="installation-projects-list" id="installationProjectsList"></div>
@@ -7531,6 +7532,10 @@
     const installationStorageKey = "workspace-tables.installation.data";
     const installationProjectsStorageKey = "workspace-tables.installation.projects";
     const installationAssemblyRatesKey = "workspace-tables.installation.assemblyRates";
+    const installationDeletedKey = "workspace-tables.installation.deleted";
+    let installationSyncTimer = 0;
+    let installationSyncBusy = false;
+    let installationSyncAgain = false;
     const gymCalculatorStorageKey = "workspace-tables.gymCalculator.records";
     const proposalStorageKey = "workspace-tables.proposal.current";
     const proposalArchiveStorageKey = "workspace-tables.proposal.archive";
@@ -8256,6 +8261,9 @@
     window.setTimeout(refreshLearnBadge, 1500);
     window.setInterval(refreshLearnBadge, 5 * 60 * 1000);
     window.addEventListener("focus", refreshLearnBadge);
+    window.addEventListener("focus", () => {
+      if (currentAppView === "installation") syncInstallationProjects();
+    });
 
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -9212,7 +9220,10 @@
       document.title = `${barName} · SPORTPRO`;
       if (nextView === "clientSources") ensureClientSourcesLoaded();
       if (nextView === "gymCalculator") renderGymCalculator();
-      if (nextView === "installation") renderInstallation();
+      if (nextView === "installation") {
+        renderInstallation();
+        syncInstallationProjects();
+      }
       if (nextView === "floorPlanner") renderFloorPlanner();
       if (nextView === "memory") renderMemory();
       if (nextView === "proposal") renderProposal();
@@ -13539,6 +13550,7 @@
       if (!isCloudReady()) return;
       setTimeout(() => {
         syncWithCloud({ silent: true }).catch(() => updateCloudStatus("Автозагрузка не прошла"));
+        syncInstallationProjects();
       }, 700);
     }
 
@@ -15863,6 +15875,7 @@
       const label = project?.project?.clubName || "проект монтажа";
       if (!confirm(`Удалить проект "${label}" из архива навсегда?`)) return;
       installationProjects = installationProjects.filter((item) => item.id !== projectId);
+      localStorage.setItem(installationDeletedKey, JSON.stringify({ ...installationDeleted(), [projectId]: new Date().toISOString() }));
       saveInstallationProjects();
       renderInstallation();
     }
@@ -16913,6 +16926,136 @@
     function saveInstallationProjects() {
       installationProjects = installationProjects.map(normalizeInstallationData);
       localStorage.setItem(installationProjectsStorageKey, JSON.stringify(installationProjects));
+      clearTimeout(installationSyncTimer);
+      installationSyncTimer = setTimeout(syncInstallationProjects, 1500);
+    }
+
+    // Проекты монтажа общие (supabase/installations.sql), копия в браузере остаётся запасной.
+    // Побеждает более позднее изменение проекта. Пока проект открыт на редактирование, чужая версия его не заменяет.
+    const installationDeleted = () => ({ ...readStorage(installationDeletedKey) });
+
+    async function syncInstallationProjects() {
+      const status = document.querySelector("#installationCloudStatus");
+      if (!isCloudReady()) {
+        status.textContent = "Проекты пока только в этом браузере: войдите в программу, чтобы они стали общими.";
+        return;
+      }
+      if (installationSyncBusy) {
+        installationSyncAgain = true;
+        return;
+      }
+      installationSyncBusy = true;
+      const time = (value) => (value ? new Date(value).getTime() || 0 : 0);
+      try {
+        const url = cloudEndpoint("sportpro_installations");
+        const scope = `workspace_id=eq.${encodeURIComponent(cloudConfig.workspace)}`;
+        const rows = [];
+        for (;;) {
+          const part = await cloudRequest(`${url}?${scope}&select=id,data,deleted_at&order=id&limit=500&offset=${rows.length}`);
+          rows.push(...part);
+          if (part.length < 500) break;
+        }
+        const remote = new Map(rows.map((row) => [row.id, row]));
+
+        const deleted = installationDeleted();
+        for (const [id, at] of Object.entries(deleted)) {
+          const row = remote.get(id);
+          if (row && !row.deleted_at) {
+            await cloudRequest(`${url}?${scope}&id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ deleted_at: at, updated_by: cloudSession.email || "" }) });
+            row.deleted_at = at;
+          }
+        }
+        const waiting = installationDeleted();
+        Object.keys(deleted).forEach((id) => delete waiting[id]);
+        localStorage.setItem(installationDeletedKey, JSON.stringify(waiting));
+
+        const push = [];
+        const next = [];
+        let changed = false;
+        installationProjects.forEach((project) => {
+          const row = remote.get(project.id);
+          remote.delete(project.id);
+          const mine = time(project.updatedAt);
+          const editing = installationEditMode && project.id === activeInstallationProjectId;
+          if (!row || mine > time(row.deleted_at || row.data.updatedAt)) {
+            next.push(project);
+            push.push(project);
+          } else if (editing || (!row.deleted_at && mine === time(row.data.updatedAt))) {
+            next.push(project);
+          } else {
+            changed = true;
+            if (!row.deleted_at) next.push(normalizeInstallationData(row.data));
+          }
+        });
+        remote.forEach((row) => {
+          if (row.deleted_at || deleted[row.id]) return;
+          changed = true;
+          next.push(normalizeInstallationData(row.data));
+        });
+
+        if (push.length) {
+          await cloudRequest(`${url}?on_conflict=workspace_id,id`, {
+            method: "POST",
+            headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify(push.map((project) => ({
+              workspace_id: cloudConfig.workspace,
+              id: project.id,
+              data: project,
+              name: String(project.project.clubName || "").trim(),
+              city: String(project.project.city || "").trim(),
+              contractor: String(project.project.contractor || "").trim(),
+              date_from: /^\d{4}-\d\d-\d\d$/.test(project.project.dateFrom || "") ? project.project.dateFrom : null,
+              total: Math.round(installationTotals(project).total * 100) / 100,
+              archived_at: project.archivedAt || null,
+              deleted_at: null,
+              updated_at: project.updatedAt,
+              updated_by: cloudSession.email || "",
+            }))),
+          });
+        }
+
+        if (changed) {
+          // За время запроса проект могли изменить в этом же браузере: такие версии не трогаем.
+          const now = new Map(installationProjects.map((project) => [project.id, project]));
+          const gone = installationDeleted();
+          installationProjects = next.filter((project) => !gone[project.id]).map((project) => {
+            const local = now.get(project.id);
+            now.delete(project.id);
+            return local && time(local.updatedAt) > time(project.updatedAt) ? local : project;
+          });
+          const kept = new Set(next.map((project) => project.id));
+          now.forEach((project, id) => {
+            if (!kept.has(id) && !rows.some((row) => row.id === id && row.deleted_at)) installationProjects.unshift(project);
+          });
+          localStorage.setItem(installationProjectsStorageKey, JSON.stringify(installationProjects));
+          if (!installationEditMode) {
+            const active = installationProjects.find((project) => project.id === activeInstallationProjectId);
+            if (active) installationData = normalizeInstallationData(active);
+            else if (rows.some((row) => row.id === activeInstallationProjectId && row.deleted_at)) {
+              // Открытый проект удалил другой сотрудник.
+              activeInstallationProjectId = "";
+              installationListOnlyMode = true;
+              installationData = defaultInstallationData();
+              localStorage.removeItem("workspace-tables.installation.activeProjectId");
+              localStorage.setItem(installationStorageKey, JSON.stringify(installationData));
+            }
+            if (currentAppView === "installation") renderInstallation();
+          } else {
+            renderInstallationProjectsList();
+          }
+        }
+        status.textContent = "Проекты общие для всех, у кого открыт этот раздел. «Общий бюджет» можно подставить в КП.";
+      } catch (error) {
+        status.textContent = /PGRST205|42P01|404/.test(String(error?.message || error))
+          ? "Проекты пока только в этом браузере. Чтобы они стали общими, администратору нужно выполнить supabase/installations.sql."
+          : "Нет связи с общей базой, проекты сохраняются в этом браузере и отправятся позже.";
+      } finally {
+        installationSyncBusy = false;
+        if (installationSyncAgain) {
+          installationSyncAgain = false;
+          syncInstallationProjects();
+        }
+      }
     }
 
     function renderContentPlan() {
