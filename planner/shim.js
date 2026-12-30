@@ -32,17 +32,21 @@ async function sb(path,opt={}){
     return r}}
 const WS=()=>cfg.workspace,T='/rest/v1/sportpro_floor_plans';
 let force=false;const ver={};   // id → последняя известная версия
+let held=null;  // открытый план: его версию фиксируем при открытии, иначе правки коллеги затирались бы без вопроса
 const err=(code,message)=>Object.assign(new Error(message||code),{code,message:message||code});
 
 const db={
   collection(){let lim=200;const q={
     orderBy(){return q},limit(n){lim=n;return q},
-    onSnapshot(cb,ecb){let stop=false,timer=null,last='';
+    onSnapshot(cb,ecb){let stop=false,timer=null,last=null;
       const pull=async()=>{try{
-        const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&deleted_at=is.null&select=id,name,plan,version,updated_at&order=updated_at.desc&limit='+lim);
+        // Планы тяжёлые: сначала сверяем только номера версий, сами планы берём, если что-то изменилось.
+        if(last&&!force){const l=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&deleted_at=is.null&select=id,version&order=updated_at.desc&limit='+lim);
+          if(l.ok&&(await l.json()).map(x=>x.id+':'+x.version).join()===last)return}
+        const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&deleted_at=is.null&select=id,name,plan,version,updated_at,updated_by&order=updated_at.desc&limit='+lim);
         if(!r.ok)throw err('http_'+r.status,await r.text());const rows=await r.json();
-        rows.forEach(x=>ver[x.id]=x.version);const sig=rows.map(x=>x.id+':'+x.version).join();
-        if(sig!==last||force){force=false;last=sig;cb({docs:rows.map(x=>({id:x.id,data:()=>({name:x.name,updatedAt:x.updated_at,plan:x.plan,version:x.version})}))})}
+        rows.forEach(x=>{if(x.id!==held)ver[x.id]=x.version});const sig=rows.map(x=>x.id+':'+x.version).join();
+        if(sig!==last||force){force=false;last=sig;cb({docs:rows.map(x=>({id:x.id,data:()=>({name:x.name,updatedAt:x.updated_at,by:x.updated_by||'',plan:x.plan,version:x.version})}))})}
       }catch(e){if(ecb)ecb(e)}};
       pull();timer=setInterval(()=>{if(!stop&&!document.hidden)pull()},15000);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
@@ -90,5 +94,10 @@ const archive={
   async restore(id){const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({deleted_at:null,updated_at:new Date().toISOString()})});
     if(!r.ok)throw err('http_'+r.status,await r.text());const rows=await r.json();if(!rows.length)throw err('gone','Проект уже удалён окончательно');ver[id]=rows[0].version;force=true}};
 window.claude={use:async n=>{if(n==='sample'){if(aiOk===null)aiOk=await probe();if(!aiOk)throw err('unavailable','ИИ не подключён');return sample}if(n==='db')return db;if(n==='assets')return assets;if(n==='downloads')return downloads;throw err('unavailable','Недоступно: '+n)},
+  // Подсказки контрагентов: база клиентов и организации из КП.
+  clients:async()=>{const w='workspace_id=eq.'+encodeURIComponent(WS()),get=async p=>{try{const r=await sb('/rest/v1/'+p);return r.ok?await r.json():[]}catch(e){return[]}};
+    const [c,k]=await Promise.all([get('sportpro_clients?'+w+'&deleted_at=is.null&select=name&order=name&limit=1000'),get('sportpro_kp?'+w+'&select=client&order=num.desc&limit=1000')]);
+    const m=new Map();[...c.map(x=>x.name),...k.map(x=>x.client)].forEach(n=>{n=String(n||'').replace(/\s+/g,' ').trim();if(n&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n)});return[...m.values()].sort((a,b)=>a.localeCompare(b,'ru'))},
+  hold:(id,v)=>{held=id;if(id&&v!=null)ver[id]=v},version:id=>ver[id]||0,
   archive,who:()=>ses.email,readOnly:/[?&]ro=1/.test(location.search)};
 })();

@@ -114,14 +114,38 @@ dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;ma
 .zlist button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 .pg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 8px}.pg button{padding:2px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;line-height:1.1;min-height:0}.pg button svg{flex:none}.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.chips button{padding:4px 8px;font-size:12px;min-height:28px}
 .hint{font-size:12px;color:var(--mut);margin:6px 0}
+/* список залов: с него начинается раздел, редактор открывается из него */
+html.home body{display:block;overflow:auto}html.home header,html.home #cnav,html.home main{display:none!important}html:not(.home) #home{display:none}
+#pcli{width:min(220px,60vw)}
+#home{max-width:1240px;margin:0 auto;padding:16px 18px 40px}
+#home h1{font-size:18px;font-weight:600;margin:0 0 12px}html.emb #home h1{display:none}
+.hb,.hf{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.hb input{flex:1 1 280px;min-height:42px}.hb button{min-height:42px}
+.hf label{display:grid;gap:4px;font-size:12px;color:var(--mut)}.hf select{min-width:200px;color:var(--ink)}.hf select.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.hf input[type=date]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:36px;color:var(--ink)}
+#hList{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.hr{display:grid;grid-template-columns:150px minmax(0,1.6fr) minmax(0,1fr) 170px;gap:16px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.hr:last-child{border-bottom:0}.hr:hover{background:var(--hover)}.hr:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.hr .pv{height:72px;display:grid;place-items:center;background:var(--bg);border-radius:8px;overflow:hidden}.hr .pv svg{width:100%;height:100%;padding:5px}
+.hr b{display:block;font-weight:600}.hr small{color:var(--mut);display:block;margin-top:2px;overflow-wrap:anywhere}
+.hr .lk{border:0;background:none;color:var(--acc);padding:4px 0;min-height:0;text-align:left}.hr .lk:hover{text-decoration:underline;background:none}
+#hList .none{padding:34px 18px;text-align:center;color:var(--mut)}
+@media(max-width:800px){.hr{grid-template-columns:92px minmax(0,1fr)}.hr .pv{grid-row:span 3;align-self:start}.hf label{flex:1 1 150px}.hf select{min-width:0;width:100%}}
 </style>
 </head>
 <body>
-<script>if(window.self!==window.top)document.documentElement.classList.add('emb')</script>
+<script>document.documentElement.classList.add('home');if(window.self!==window.top)document.documentElement.classList.add('emb')</script>
+<section id="home" aria-label="Список залов">
+  <h1>Планы залов</h1>
+  <div class="hb"><input id="hQ" type="search" placeholder="Найти зал: название, контрагент или кто менял" autocomplete="off"><button id="hNew" class="pri">+ Новый проект</button><button id="hImp">Импорт</button><button id="hArch" title="Удалённые проекты: хранятся 30 дней">Архив</button></div>
+  <div class="hf"><label>Контрагент<select id="hCl"></select></label><label>Изменён<select id="hDt"><option value="">За всё время</option><option value="day">Сегодня</option><option value="week">Последние 7 дней</option><option value="month">Этот месяц</option><option value="prev">Прошлый месяц</option><option value="year">Этот год</option><option value="own">Свой период</option></select></label><label id="hFromL" hidden>С<input id="hFrom" type="date"></label><label id="hToL" hidden>По<input id="hTo" type="date"></label><button id="hOff" hidden>Сбросить фильтр</button></div>
+  <div class="hint" id="hStatus" role="status">Загружаю список…</div>
+  <div id="hList"></div>
+</section>
 <header>
   <h1><img src="../assets/logo-blue.png" alt="SportPro" style="height:18px;vertical-align:-3px;margin-right:8px" onerror="this.remove()">планировщик залов</h1>
-  <select id="plist" aria-label="Проекты"></select>
+  <button id="bhome" title="Вернуться к списку залов">← Все залы</button>
   <input id="pname" type="text" aria-label="Название проекта" placeholder="Название проекта">
+  <input id="pcli" type="text" list="cliList" aria-label="Контрагент" placeholder="Контрагент" title="Контрагент: по нему план ищут в списке залов" autocomplete="off"><datalist id="cliList"></datalist>
   <button id="bsave" class="pri">Сохранить</button>
   <button id="bcopy">Копия</button>
   <button id="bdelp" title="Убрать проект в архив на 30 дней">Удалить</button>
@@ -176,11 +200,13 @@ dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;ma
   </aside>
 </main>
 <dialog id="dlgDirty" class="dlg"><h3>Сохранить изменения?</h3><p id="dirtyTxt"></p><div class="btns"><button id="ddCancel">Отмена</button><button id="ddDrop">Не сохранять</button><button id="ddSave" class="pri">Сохранить и продолжить</button></div></dialog>
+<dialog id="dlgCli" class="dlg"><h3>Контрагент</h3><p id="cliTxt"></p><input type="text" id="cliName" list="cliList" placeholder="Организация или имя клиента" autocomplete="off"><div class="btns"><button id="cliCancel">Отмена</button><button id="cliOk" class="pri">Сохранить</button></div></dialog>
 <dialog id="dlgCal" class="dlg"><h3>Масштаб по схеме</h3><p>Какое реальное расстояние между двумя отмеченными точками? Возьмите размер, подписанный на схеме, или ручной замер.</p><label for="calM">Расстояние, м</label><input type="number" id="calM" step="0.01" min="0.1" style="width:100%"><div class="btns"><button id="calCancel">Отмена</button><button id="calOk" class="pri">Применить</button></div></dialog>
 <dialog id="dlgAI" class="dlg"><h3>Черновик стен от Claude</h3><p>Claude посмотрит на схему и нарисует стены, проёмы, колонны и подписанные помещения. Это черновик: проверьте и поправьте. Если масштаб уже задан, стены лягут точно на схему.</p>
 <label for="aiHint">Что важно знать (необязательно)</label><textarea id="aiHint" style="width:100%;min-height:70px" placeholder="Например: V-образная стена слева сносится; ориентироваться на ручные замеры; зал справа 18,15 × 9,92 м"></textarea>
 <p id="aiState" class="hint"></p><div class="btns"><button id="aiCancel">Отмена</button><button id="aiOk" class="pri">Оцифровать</button></div></dialog>
 <dialog id="dlgNew" class="dlg"><h3>Новый проект</h3><label for="nName">Название</label><input type="text" id="nName" placeholder="Например: 02 Фитнес-клуб, ул. Абая">
+<label for="nCli">Контрагент</label><input type="text" id="nCli" list="cliList" placeholder="Организация или имя клиента" autocomplete="off">
 <label>Схема помещения</label>
 <p style="margin:0 0 6px">Эскиз от руки, выдержка из техпаспорта (БТИ) или готовый проект — фото, скан или PDF. Ляжет подложкой под план, по ней оцифруем стены.</p>
 <input type="file" id="nFile" accept="image/*,application/pdf" style="width:100%">
@@ -282,7 +308,9 @@ const $=id=>document.getElementById(id);
 const svg=$('svg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P=null,pid=null,sel=null,dirty=false,undo=[],db=null,dl=null,projects=[],vb=null,ghost=null,refRender=false;
-const status=(t)=>{$('status').textContent=t};
+let hMsg=0;   // сообщение в списке держим несколько секунд, потом снова показываем число залов
+const atHome=()=>document.documentElement.classList.contains('home');
+const status=(t)=>{$('status').textContent=t;if(atHome()){$('hStatus').textContent=t;hMsg=Date.now()+8000}};
 const rp=(x,y,r)=>{r=((r%360)+360)%360;if(r===0)return[x,y];if(r===90)return[-y,x];if(r===180)return[-x,-y];if(r===270)return[y,-x];const a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
 const alg=r=>((r%90)+90)%90===0;
 const setRot=(it,v)=>{v=((v%360)+360)%360;v=Math.round(v*10)/10;if(alg(v))v=Math.round(v/90)*90%360;it.rot=v};
@@ -510,6 +538,7 @@ function render(){
   $('spec').innerHTML=Object.keys(cnt).sort((a,b)=>Object.keys(T).indexOf(a)-Object.keys(T).indexOf(b)).map(k=>`<tr><td>${esc((T[k]||{n:k}).n)}</td><td>${cnt[k]}</td></tr>`).join('')+`<tr><td><b>Всего позиций</b></td><td><b>${P.items.length}</b></td></tr>`;
   $('notes').innerHTML=(P.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('');
   if(document.activeElement!==$('pname'))$('pname').value=P.name||'';
+  if(document.activeElement!==$('pcli'))$('pcli').value=P.client||'';
   props()}
 function zprops(el){if(rmTab!=='zones'){rprops(el);return}const A=(P.areas||[]).find(z=>z.id===selA);
   el.innerHTML=rmTabsHTML()+`<h2>Зоны зала</h2><p class="hint">Режим правки зон: тренажёры временно неактивны. Esc — выйти.</p>
@@ -645,16 +674,70 @@ function doUndo(){const s=undo.pop();if(s){P=JSON.parse(s);normAreas();if(selA&&
 $('bundo').onclick=doUndo;
 $('bzone').onclick=()=>{if(P)setZoneMode(!zoneMode)};
 $('pname').oninput=e=>{if(!P)return;P.name=e.target.value;touch(true)};
+$('pcli').oninput=e=>{if(!P)return;P.client=e.target.value.replace(/\s+/g,' ').trimStart();touch(true)};
 // хранение
 function slug(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function fillList(){$('plist').innerHTML=projects.map(p=>`<option value="${esc(p.id)}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('')||'<option>— нет проектов —</option>'}
-function open(id,data){ghost=null;svg.style.cursor='';pid=id;P=JSON.parse(JSON.stringify(data));P.items=P.items||[];P.walls=P.walls||[];normAreas();selA=null;sel=null;undo=[];dirty=false;vb=null;render();fillList();status('Открыт проект');loadUL();if(typeof schemeUI==='function')schemeUI()}
+/* ---- список залов ---- */
+let hCl='',hDt='',hFrom='',hTo='',hReady=false;
+const one=v=>String(v||'').replace(/\s+/g,' ').trim();
+// Названия, которые отличаются только регистром, кавычками или пробелами, считаем одним контрагентом (как в списке КП).
+const fkey=v=>one(v).toLowerCase().replace(/ё/g,'е').replace(/[«»"'“”„`.,]/g,' ').replace(/\s+/g,' ').trim()||'-';
+const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function hRange(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),t=isoDay(n);
+  return {day:[t,t],week:[isoDay(new Date(y,m,n.getDate()-6)),t],month:[isoDay(new Date(y,m,1)),isoDay(new Date(y,m+1,0))],prev:[isoDay(new Date(y,m-1,1)),isoDay(new Date(y,m,0))],year:[y+'-01-01',y+'-12-31'],own:hFrom&&hTo&&hFrom>hTo?[hTo,hFrom]:[hFrom,hTo]}[hDt]||['','']}
+const plural=(n,a,b,c)=>{const x=n%100,y=n%10;return n+' '+(x>10&&x<20||y>4||!y?c:y===1?a:b)};
+// Маленькая схема для списка: стены, колонны и места тренажёров, без подписей и подложки.
+function mini(R){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;const add=(x,y)=>{if(Number.isFinite(x)&&Number.isFinite(y)){x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y)}};
+  const num=v=>Number(v)||0,box=o=>{add(o.x1,o.y1);add(o.x2,o.y2);return `<rect x="${num(o.x1)}" y="${num(o.y1)}" width="${Math.max(0,num(o.x2)-num(o.x1))}" height="${Math.max(0,num(o.y2)-num(o.y1))}"/>`};
+  const walls=(R.walls||[]).map(box).join('')+(R.columns||[]).map(box).join('')+(R.wallPolys||[]).map(q=>{q.forEach(v=>add(v[0],v[1]));return `<polygon points="${q.map(v=>num(v[0])+','+num(v[1])).join(' ')}"/>`}).join('');
+  const items=(R.items||[]).map(i=>{const w=num(i.w),d=num(i.d);add(num(i.x)-w/2,num(i.y)-d/2);add(num(i.x)+w/2,num(i.y)+d/2);return `<rect x="${num(i.x)-w/2}" y="${num(i.y)-d/2}" width="${w}" height="${d}" transform="rotate(${num(i.rot)} ${num(i.x)} ${num(i.y)})"/>`}).join('');
+  return x2>x1?`<svg viewBox="${x1} ${y1} ${x2-x1} ${y2-y1}" aria-hidden="true"><g fill="var(--acc)" fill-opacity=".45">${items}</g><g fill="var(--ink)" fill-opacity=".75">${walls}</g></svg>`:''}
+const pvCache=new Map();
+function drawHome(){if(!atHome())return;
+  const q=$('hQ').value.trim().toLowerCase(),[from,to]=hRange(),day=p=>p.updatedAt?isoDay(new Date(p.updatedAt)):'';
+  const base=projects.filter(p=>(!q||[p.name,p.plan.client,p.by].join(' ').toLowerCase().includes(q))&&(!from||day(p)>=from)&&(!to||day(p)<=to));
+  const g=new Map();base.forEach(p=>{const k=fkey(p.plan.client),o=g.get(k)||{n:0,name:one(p.plan.client)||'Не указан'};o.n++;g.set(k,o)});
+  if(hCl&&!g.has(hCl)){const p=projects.find(z=>fkey(z.plan.client)===hCl);g.set(hCl,{n:0,name:p&&one(p.plan.client)||'Не указан'})}
+  $('hCl').innerHTML='<option value="">Все контрагенты</option>'+[...g].sort((a,b)=>(a[0]==='-')-(b[0]==='-')||a[1].name.localeCompare(b[1].name,'ru')).map(([k,o])=>`<option value="${esc(k)}">${esc(o.name)} (${o.n})</option>`).join('');
+  $('hCl').value=hCl;$('hCl').classList.toggle('on',!!hCl);$('hDt').value=hDt;$('hDt').classList.toggle('on',!!hDt);$('hFromL').hidden=$('hToL').hidden=hDt!=='own';
+  const rows=base.filter(p=>!hCl||fkey(p.plan.client)===hCl);$('hOff').hidden=!(hCl||hDt);
+  if(!hReady)return;
+  if(Date.now()>hMsg)$('hStatus').textContent=projects.length?(rows.length===projects.length?'Залов: '+projects.length:'Найдено залов: '+rows.length+' из '+projects.length):'';
+  $('hList').innerHTML=rows.map(p=>{const pk=p.id+':'+p.version+':'+p.updatedAt;if(!pvCache.has(pk))pvCache.set(pk,mini(p.plan));const n=(p.plan.items||[]).length;
+    return `<div class="hr" role="button" tabindex="0" data-id="${esc(p.id)}"><span class="pv">${pvCache.get(pk)}</span><span><b>${esc(p.name)}</b><small>${n?plural(n,'тренажёр','тренажёра','тренажёров'):'пока только стены'}</small></span><span>${one(p.plan.client)?esc(one(p.plan.client)):`<button class="lk" type="button" data-cli="${esc(p.id)}">указать контрагента</button>`}</span><span>${p.updatedAt?new Date(p.updatedAt).toLocaleDateString('ru-RU'):''}<small>${esc(p.by||'')}</small></span></div>`}).join('')
+    ||`<div class="none">${projects.length?'Ничего не найдено. Измените поиск или сбросьте фильтр.':'Залов пока нет. Нажмите «+ Новый проект».'}</div>`}
+const fillList=drawHome;
+function goHome(){guard(()=>{if(ghost)ghostCancel();if(zoneMode)setZoneMode(false);if(ref.on)refShow(false);if(!$('v3').hidden)close3D();P=null;pid=null;sel=null;undo=[];dirty=false;claude.hold&&claude.hold(null);document.documentElement.classList.add('home');render();drawHome();window.scrollTo(0,0)})}
+$('bhome').onclick=goHome;
+const openId=id=>{const p=projects.find(x=>x.id===id);if(p)open(p.id,p.plan,p.version)};
+$('hList').onclick=e=>{const c=e.target.closest('[data-cli]');if(c){askCli(c.dataset.cli);return}const r=e.target.closest('.hr');if(r)openId(r.dataset.id)};
+$('hList').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hr')){e.preventDefault();openId(e.target.dataset.id)}};
+$('hQ').oninput=()=>{hMsg=0;drawHome()};$('hCl').onchange=e=>{hMsg=0;hCl=e.target.value;drawHome()};
+$('hDt').onchange=e=>{hMsg=0;hDt=e.target.value;if(hDt==='own'&&!hFrom&&!hTo){const n=new Date();$('hFrom').value=hFrom=isoDay(new Date(n.getFullYear(),n.getMonth(),1));$('hTo').value=hTo=isoDay(n)}drawHome()};
+$('hFrom').onchange=e=>{hFrom=e.target.value;drawHome()};$('hTo').onchange=e=>{hTo=e.target.value;drawHome()};
+$('hOff').onclick=()=>{hMsg=0;hCl=hDt=hFrom=hTo='';$('hFrom').value=$('hTo').value='';drawHome()};
+$('hNew').onclick=()=>$('bnew').click();$('hImp').onclick=()=>$('bimp').click();$('hArch').onclick=()=>$('barch').click();
+// Контрагент прямо из списка, не открывая план.
+let cliId=null;
+function askCli(id){const p=projects.find(x=>x.id===id);if(!p)return;cliId=id;$('cliTxt').textContent='План «'+p.name+'»';$('cliName').value=p.plan.client||'';$('dlgCli').showModal();$('cliName').focus()}
+$('cliCancel').onclick=()=>$('dlgCli').close();$('cliName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('cliOk').click()}};
+$('cliOk').onclick=async()=>{const p=projects.find(x=>x.id===cliId),v=one($('cliName').value);if(!p||!v||!db)return;$('cliOk').disabled=true;
+  const plan=Object.assign({},p.plan,{client:v});claude.hold&&claude.hold(p.id,p.version);
+  try{await db.doc('projects/'+p.id).set({name:p.name,plan});keep(p.id,p.name,plan);$('dlgCli').close();drawHome()}
+  catch(e){$('cliTxt').textContent=e&&e.code==='conflict'?'Этот план только что изменил коллега. Закройте окно и попробуйте через несколько секунд.':'Не удалось сохранить: '+(e&&e.message||e)}
+  finally{claude.hold&&claude.hold(null);$('cliOk').disabled=false}};
+// Сохранённое сразу видно в списке, не дожидаясь ответа базы.
+function keep(id,name,plan){const i=projects.findIndex(x=>x.id===id),v=claude.version?claude.version(id):0,o={id,name,plan:JSON.parse(JSON.stringify(plan)),updatedAt:new Date().toISOString(),by:claude.who?claude.who():'',version:v};if(i>=0)projects.splice(i,1);projects.unshift(o)}
+(async()=>{try{const a=await claude.clients();$('cliList').innerHTML=a.map(n=>`<option value="${esc(n)}">`).join('')}catch(e){}})();
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||e.data.type!=='sportpro-plan-home'||atHome())return;
+  // Вернулись из другого раздела с несохранённым планом: оставляем его открытым.
+  if(dirty&&!e.data.again)return;goHome()});
+function open(id,data,ver){document.documentElement.classList.remove('home');claude.hold&&claude.hold(id,ver);ghost=null;svg.style.cursor='';pid=id;P=JSON.parse(JSON.stringify(data));P.items=P.items||[];P.walls=P.walls||[];normAreas();selA=null;sel=null;undo=[];dirty=false;vb=null;render();fillList();status('Открыт проект');loadUL();if(typeof schemeUI==='function')schemeUI()}
 async function loadUL(){$('zul').hidden=!(P&&P.underlay);const u=P&&P.underlay;if(!u||ulCache[u.src]||/^data:/.test(u.src)||!/^(sb:)?[\w./-]+$/.test(u.src))return;try{const b=/^sb:/.test(u.src)?await window.__sbBlob(u.src):await (await fetch(u.src)).blob();const r=new FileReader();r.onload=()=>{ulCache[u.src]=r.result;render()};r.readAsDataURL(b)}catch(e){}}
-$('plist').onchange=e=>{const id=e.target.value;guard(()=>{const p=projects.find(x=>x.id===id);if(p)open(p.id,p.plan)})};
 async function save(asCopy){if(!P)return;if(!db){status('Общее хранилище недоступно — скачайте JSON');return}
   let id=pid;if(asCopy){id=slug();P=JSON.parse(JSON.stringify(P));P.name=(P.name||'Проект')+' (копия)'}
-  status('Сохраняю…');try{await db.doc('projects/'+id).set({name:P.name||'Без названия',updatedAt:new Date().toISOString(),plan:P});pid=id;dirty=false;status('Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));render()}
-  catch(e){if(e&&e.code==='conflict'&&!asCopy&&confirm('Этот проект уже изменил коллега. «ОК» — перезаписать его вашей версией; «Отмена» — не сохранять (потом можно нажать «Копия»).')){try{await db.doc('projects/'+id).set({name:P.name||'Без названия',updatedAt:new Date().toISOString(),plan:P},{force:true});dirty=false;status('Сохранено (версия коллеги перезаписана)');render();return}catch(e2){e=e2}}
+  status('Сохраняю…');try{await db.doc('projects/'+id).set({name:P.name||'Без названия',updatedAt:new Date().toISOString(),plan:P});pid=id;claude.hold&&claude.hold(id);keep(id,P.name||'Без названия',P);dirty=false;status('Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));render()}
+  catch(e){if(e&&e.code==='conflict'&&!asCopy&&confirm('Этот проект уже изменил коллега. «ОК» — перезаписать его вашей версией; «Отмена» — не сохранять (потом можно нажать «Копия»).')){try{await db.doc('projects/'+id).set({name:P.name||'Без названия',updatedAt:new Date().toISOString(),plan:P},{force:true});keep(id,P.name||'Без названия',P);dirty=false;status('Сохранено (версия коллеги перезаписана)');render();return}catch(e2){e=e2}}
     status(e&&e.code==='conflict'?'Не сохранено: проект изменил коллега':'Не удалось сохранить: '+(e&&e.message||e))}}
 $('bsave').onclick=()=>save(false);$('bcopy').onclick=()=>save(true);
 async function archFill(){const box=$('archList');box.textContent='Загружаю…';
@@ -666,8 +749,7 @@ async function archFill(){const box=$('archList');box.textContent='Загруж�
 $('barch').onclick=()=>{$('dlgArch').showModal();archFill()};$('archClose').onclick=()=>$('dlgArch').close();
 $('bdelp').onclick=async()=>{if(!P||!pid||!db)return;const nm=P.name||pid;
   if(!confirm('Убрать проект «'+nm+'» в архив? Он исчезнет у всех пользователей. 30 дней его можно восстановить из «Архива», потом он удалится окончательно.'))return;
-  try{await db.doc('projects/'+pid).delete();const i=projects.findIndex(x=>x.id===pid);if(i>=0)projects.splice(i,1);dirty=false;P=null;pid=null;
-    if(projects.length)open(projects[0].id,projects[0].plan);else{fillList();render()}status('Проект в архиве: '+nm+' (восстановить — кнопка «Архив»)')}
+  try{await db.doc('projects/'+pid).delete();const i=projects.findIndex(x=>x.id===pid);if(i>=0)projects.splice(i,1);dirty=false;goHome();status('Проект в архиве: '+nm+' (восстановить — кнопка «Архив»)')}
   catch(e){status('Не удалось удалить: '+(e&&e.message||e))}};
 if(window.claude&&claude.readOnly){$('bsave').hidden=true;$('bcopy').hidden=true;document.title+=' (только чтение)'}
 // ---- схема помещения: загрузка (фото/скан/PDF) → подложка, масштаб по двум точкам, черновик стен от Claude ----
@@ -734,12 +816,13 @@ function guard(next){if(!dirty||!P){next();return}$('dirtyTxt').textContent='В 
   $('ddSave').onclick=async()=>{d.close();await save(false);if(!dirty)next();else fillList()};d.showModal()}
 function blankPlan(name,Wm,Dm){const W=Math.round(Wm*1000),D=Math.round(Dm*1000),t=300;return{version:1,name,walls:[{x1:-t,y1:-t,x2:W+t,y2:0},{x1:-t,y1:D,x2:W+t,y2:D+t},{x1:-t,y1:0,x2:0,y2:D},{x1:W,y1:0,x2:W+t,y2:D}],
   columns:[],rooms:[],areas:[],items:[],openings:[],keepClear:[],mirrors:[],dims:[{t:(W/1000).toLocaleString('ru-RU')+' м',x:W/2,y:-700},{t:(D/1000).toLocaleString('ru-RU')+' м',x:900,y:D/2}],notes:['Помещение-заготовка '+Wm+' × '+Dm+' м — заменить контуром по плану клиента.']}}
-$('bnew').onclick=()=>guard(()=>{$('nName').value='';$('nFile').value='';$('nWalls').disabled=!P;$('nEmpty').checked=true;$('dlgNew').showModal();$('nName').focus()});
+$('bnew').onclick=()=>guard(()=>{$('nName').value='';$('nCli').value=P&&P.client||'';$('nFile').value='';$('nWalls').disabled=!P;$('nEmpty').checked=true;$('dlgNew').showModal();$('nName').focus()});
 $('nCancel').onclick=()=>$('dlgNew').close();
 $('nOk').onclick=async()=>{const name=$('nName').value.trim()||'Новый проект';let plan;
   if($('nWalls').checked&&P){plan=JSON.parse(JSON.stringify(P));plan.name=name;plan.items=[];plan.notes=['Стены взяты из проекта «'+(P.name||'')+'».'];delete plan.underlay}
   else if($('nScheme').checked&&$('nFile').files[0]){plan={version:1,name,walls:[],columns:[],rooms:[],areas:[],items:[],openings:[],keepClear:[],mirrors:[],dims:[],notes:[]}}
   else{const w=parseFloat($('nW').value)||20,d=parseFloat($('nD').value)||10;plan=blankPlan(name,w,d)}
+  plan.client=one($('nCli').value);
   const f=$('nFile').files[0],kind=$('nKind').value;$('dlgNew').close();open(slug(),plan);dirty=true;
   if(f)await attachScheme(f,kind);if(db)await save(false);else status('Новый проект создан — скачайте JSON, чтобы не потерять')};
 $('nFile').onchange=()=>{if($('nFile').files[0])$('nScheme').checked=true};
@@ -757,7 +840,7 @@ const HAND='sp-handoff';
 const akey=v=>String(v||'').toUpperCase().replace(/[АВЕЁКМНОРСТУХ]/g,c=>({А:'A',В:'B',Е:'E',Ё:'E',К:'K',М:'M',Н:'H',О:'O',Р:'P',С:'C',Т:'T',У:'Y',Х:'X'}[c])).replace(/[\s\-_./]/g,'');
 $('bkp').onclick=()=>{if(!P)return;if(!P.items.length){status('В плане нет тренажёров, КП собирать не из чего');return}
   guard(()=>{const m=new Map();for(const it of P.items){const a=String(it.article||'').trim(),k=a?'a:'+akey(a):'t:'+it.type,g=m.get(k)||{article:a,name:a?((ICONS[a]||{}).name||''):nm(it),qty:0};g.qty++;m.set(k,g)}
-    localStorage.setItem(HAND,JSON.stringify({to:'kp',plan:P.name||'Без названия',rows:[...m.values()]}));
+    localStorage.setItem(HAND,JSON.stringify({to:'kp',plan:P.name||'Без названия',client:one(P.client),rows:[...m.values()]}));
     window.top.location.href=new URL('../kp/index.html',location.href).href})};
 /* тренажёры рядами: спиной вверх, проходы по зонам безопасности модели; возвращает высоту занятого места */
 function packRows(items,x0,y0,W){let x=x0,y=y0,row=[],bottom=y0;const cl=it=>(T[it.type]||{cl:[600,600,600,600]}).cl;let prevF=0;
@@ -783,15 +866,16 @@ function fromKp(h){const byK={};for(const a of Object.keys(ICONS))if(!a.startsWi
     const need=packRows(items,0,0,W*1000);
     // не поместилось в заданный зал: эти тренажёры ждут под планом
     if(need>D*1000){const out=items.filter(i=>i.y+i.d/2+T[i.type].cl[0]>D*1000);if(out.length)packRows(out,0,D*1000+1500,W*1000)}
-    const plan=blankPlan(h.name,W,D);plan.items=items;plan.notes.push(...notes);open(slug(),plan);
+    const plan=blankPlan(h.name,W,D);plan.items=items;plan.client=one(h.client);plan.notes.push(...notes);open(slug(),plan);
   }else{const plan=JSON.parse(JSON.stringify(src.plan));
-    if(h.mode==='walls'){plan.name=h.name;plan.items=[];plan.notes=['Стены взяты из проекта «'+src.name+'».'];delete plan.underlay}
-    open(h.mode==='walls'?slug():src.id,plan);const B=bounds();let y=B.y2;for(const i of P.items)y=Math.max(y,body(i).y2);
+    if(h.mode==='walls'){plan.name=h.name;plan.items=[];plan.notes=['Стены взяты из проекта «'+src.name+'».'];delete plan.underlay;plan.client=''}
+    if(!one(plan.client))plan.client=one(h.client);
+    if(h.mode==='walls')open(slug(),plan);else open(src.id,plan,src.version);const B=bounds();let y=B.y2;for(const i of P.items)y=Math.max(y,body(i).y2);
     packRows(items,B.x1,y+1500,B.x2-B.x1);P.items.push(...items);P.notes=(P.notes||[]).concat(notes)}
   vb=null;touch();fit();
   const tail=(h.mode==='empty'?'':' Они стоят под планом, перетащите их в зал.')+(skip.length?' Нет в каталоге: '+skip.join(', ')+'.':'');
   if(h.mode==='add')status('Добавлено из КП: '+items.length+'.'+tail+' Проверьте и нажмите «Сохранить»');
-  else save(false).then(()=>{if(!dirty&&!projects.some(p=>p.id===pid)){projects.unshift({id:pid,name:P.name,plan:JSON.parse(JSON.stringify(P))});fillList()}if(!dirty)status('План создан из КП, тренажёров: '+items.length+'.'+tail)});
+  else save(false).then(()=>{if(!dirty)status('План создан из КП, тренажёров: '+items.length+'.'+tail)});
   return true}
 let handBusy=false;
 async function takeKp(){if(handBusy)return true;let h=null;try{h=JSON.parse(localStorage.getItem(HAND)||'null')}catch(e){}if(!h||h.to!=='plan')return false;
@@ -965,11 +1049,11 @@ document.addEventListener('keydown',e=>{if(!ghost)return;if(e.key==='Escape'){e.
 (async()=>{
   let to=setTimeout(()=>status('Хранилище пока не отвечает…'),10000);
   try{db=await claude.use('db')}catch(e){db=null}
-  if(!db){clearTimeout(to);status('Общее хранилище недоступно: работайте через импорт/экспорт JSON');return}
+  if(!db){clearTimeout(to);hReady=true;drawHome();status('Общее хранилище недоступно: работайте через импорт/экспорт JSON');return}
   db.collection('projects').orderBy('updatedAt','desc').limit(200).onSnapshot(snap=>{clearTimeout(to);
-    projects=snap.docs.map(d=>{const v=d.data()||{};return{id:d.id,name:String(v.name||d.id),plan:v.plan}}).filter(p=>p.plan&&p.plan.walls);
-    if(!P)takeKp().then(ok=>{if(ok||P)return;const m=$('status').textContent;if(projects.length){open(projects[0].id,projects[0].plan);if(/КП|проект не найден/.test(m))status(m)}});else fillList();
-    if(!projects.length&&!P){status('Проектов пока нет');render()}},
+    projects=snap.docs.map(d=>{const v=d.data()||{};return{id:d.id,name:String(v.name||d.id),plan:v.plan,updatedAt:v.updatedAt,by:v.by,version:v.version}}).filter(p=>p.plan&&p.plan.walls);
+    const first=!hReady;hReady=true;
+    if(!P)takeKp().then(ok=>{if(ok||P)return;const m=$('status').textContent;drawHome();if(first&&/КП|проект не найден/.test(m))status(m)})},
     e=>{clearTimeout(to);status('Хранилище недоступно: '+(e&&e.code||''))});
 })();
 }
