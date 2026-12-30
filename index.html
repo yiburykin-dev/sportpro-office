@@ -8319,6 +8319,10 @@
 
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => {
+        // «План зала» в меню открывает список залов, даже если раньше был открыт конкретный план.
+        if (button.dataset.view === "floorPlanner") {
+          document.querySelector("#floorPlannerFrame").contentWindow?.postMessage({ type: "sportpro-plan-home", again: currentAppView === "floorPlanner" }, window.location.origin);
+        }
         // Коммерческие предложения — отдельная страница; раздел здесь хранит базу цен и старые КП.
         if (button.dataset.view === "sales") {
           persistNavigationState();

@@ -941,7 +941,7 @@ let fromPlan=null,sSel=St.types.slice();
 const drawStart=typeBtns($('#sTypes'),()=>sSel,v=>{sSel=v});
 function openStart(h){
   fromPlan=h&&h.rows?h:null;$('#sTitle').textContent=fromPlan?'КП по плану «'+fromPlan.plan+'»':'Новое коммерческое предложение';
-  $('#sClient').value='';sSel=St.types.slice();drawStart();$('#sCur').value=St.cur;$('#sRate').value=St.rate||'';$('#sRound').value=String(St.round);
+  $('#sClient').value=fromPlan&&fromPlan.client||'';sSel=St.types.slice();drawStart();$('#sCur').value=St.cur;$('#sRate').value=St.rate||'';$('#sRound').value=String(St.round);
   dStart.showModal();setTimeout(()=>$('#sClient').focus(),50)}
 // Пока есть несохранённый черновик, другое КП не открываем: иначе черновик затрётся.
 const draftBlocks=()=>{if($('#draftBox').hidden)return false;say('Сначала продолжите или удалите несохранённый черновик','err');return true};
@@ -1307,7 +1307,7 @@ $('#fPlan').addEventListener('submit',async()=>{
   const rows=K.rows.filter(r=>!r.own&&Number(r.qty)>0).map(r=>({article:r.article,name:r.name,qty:Number(r.qty)}));
   if(!await askLeave())return;
   const title=(K.num?'КП № '+K.num:'КП')+(K.client?' для «'+K.client+'»':'');
-  localStorage.setItem(HAND,JSON.stringify({to:'plan',mode,name,planId,W,D,title,rows}));
+  localStorage.setItem(HAND,JSON.stringify({to:'plan',mode,name,planId,W,D,title,client:K.client||'',rows}));
   dirty=false;location.href='../index.html#floorPlanner'});
 
 /* ---------- Excel ---------- */
