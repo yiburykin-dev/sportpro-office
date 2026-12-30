@@ -123,13 +123,13 @@ html.home body{display:block;overflow:auto}html.home header,html.home #cnav,html
 .hb input{flex:1 1 280px;min-height:42px}.hb button{min-height:42px}
 .hf label{display:grid;gap:4px;font-size:12px;color:var(--mut)}.hf select{min-width:200px;color:var(--ink)}.hf select.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.hf input[type=date]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:36px;color:var(--ink)}
 #hList{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-.hr{display:grid;grid-template-columns:150px minmax(0,1.6fr) minmax(0,1fr) 170px;gap:16px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.hr{display:grid;grid-template-columns:150px minmax(0,1.6fr) minmax(0,1fr) 170px auto;gap:16px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
 .hr:last-child{border-bottom:0}.hr:hover{background:var(--hover)}.hr:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .hr .pv{height:72px;display:grid;place-items:center;background:var(--bg);border-radius:8px;overflow:hidden}.hr .pv svg{width:100%;height:100%;padding:5px}
 .hr b{display:block;font-weight:600}.hr small{color:var(--mut);display:block;margin-top:2px;overflow-wrap:anywhere}
-.hr .lk{border:0;background:none;color:var(--acc);padding:4px 0;min-height:0;text-align:left}.hr .lk:hover{text-decoration:underline;background:none}
+.hr .lk{border:0;background:none;color:var(--acc);padding:4px 0;min-height:0;text-align:left}.hr .lk:hover{text-decoration:underline;background:none}.hr .lk.del{color:var(--mut)}.hr .lk.del:hover{color:var(--red)}
 #hList .none{padding:34px 18px;text-align:center;color:var(--mut)}
-@media(max-width:800px){.hr{grid-template-columns:92px minmax(0,1fr)}.hr .pv{grid-row:span 3;align-self:start}.hf label{flex:1 1 150px}.hf select{min-width:0;width:100%}}
+@media(max-width:800px){.hr{grid-template-columns:92px minmax(0,1fr)}.hr .pv{grid-row:span 4;align-self:start}.hf label{flex:1 1 150px}.hf select{min-width:0;width:100%}}
 </style>
 </head>
 <body>
@@ -220,7 +220,7 @@ html.home body{display:block;overflow:auto}html.home header,html.home #cnav,html
   <div class="bar"><button id="v3close" class="pri">← К плану</button><b id="v3name"></b><span class="hint">3D по текущей расстановке. Изменения вносятся на плане, затем нажмите «Посмотреть в 3D» снова.</span></div>
   <div class="box"><div class="msg" id="v3msg">Загружаю 3D-движок…</div></div>
 </div>
-<dialog id="dlgArch" style="border:1px solid var(--line);border-radius:10px;padding:18px 20px;width:min(520px,92vw)"><b style="font-size:16px">Архив проектов</b><div style="color:var(--mut);font-size:12px;margin:4px 0 10px">Удалённые проекты хранятся 30 дней, потом исчезают окончательно.</div><div id="archList" style="display:grid;gap:6px;max-height:50vh;overflow:auto"></div><div style="text-align:right;margin-top:12px"><button id="archClose">Закрыть</button></div></dialog>
+<dialog id="dlgArch" style="border:1px solid var(--line);border-radius:10px;padding:18px 20px;width:min(640px,92vw)"><b style="font-size:16px">Архив проектов</b><div style="color:var(--mut);font-size:12px;margin:4px 0 10px">Удалённые проекты хранятся 30 дней, потом исчезают окончательно.</div><div id="archList" style="display:grid;gap:6px;max-height:50vh;overflow:auto"></div><div style="text-align:right;margin-top:12px"><button id="archClose">Закрыть</button></div></dialog>
 <script src="shim.js"></script>
 <script>
 {
@@ -704,13 +704,13 @@ function drawHome(){if(!atHome())return;
   if(!hReady)return;
   if(Date.now()>hMsg)$('hStatus').textContent=projects.length?(rows.length===projects.length?'Залов: '+projects.length:'Найдено залов: '+rows.length+' из '+projects.length):'';
   $('hList').innerHTML=rows.map(p=>{const pk=p.id+':'+p.version+':'+p.updatedAt;if(!pvCache.has(pk))pvCache.set(pk,mini(p.plan));const n=(p.plan.items||[]).length;
-    return `<div class="hr" role="button" tabindex="0" data-id="${esc(p.id)}"><span class="pv">${pvCache.get(pk)}</span><span><b>${esc(p.name)}</b><small>${n?plural(n,'тренажёр','тренажёра','тренажёров'):'пока только стены'}</small></span><span>${one(p.plan.client)?esc(one(p.plan.client)):`<button class="lk" type="button" data-cli="${esc(p.id)}">указать контрагента</button>`}</span><span>${p.updatedAt?new Date(p.updatedAt).toLocaleDateString('ru-RU'):''}<small>${esc(p.by||'')}</small></span></div>`}).join('')
+    return `<div class="hr" role="button" tabindex="0" data-id="${esc(p.id)}"><span class="pv">${pvCache.get(pk)}</span><span><b>${esc(p.name)}</b><small>${n?plural(n,'тренажёр','тренажёра','тренажёров'):'пока только стены'}</small></span><span>${one(p.plan.client)?esc(one(p.plan.client)):`<button class="lk" type="button" data-cli="${esc(p.id)}">указать контрагента</button>`}</span><span>${p.updatedAt?new Date(p.updatedAt).toLocaleDateString('ru-RU'):''}<small>${esc(p.by||'')}</small></span><button class="lk del" type="button" data-del="${esc(p.id)}" title="Убрать в архив на 30 дней">Удалить</button></div>`}).join('')
     ||`<div class="none">${projects.length?'Ничего не найдено. Измените поиск или сбросьте фильтр.':'Залов пока нет. Нажмите «+ Новый проект».'}</div>`}
 const fillList=drawHome;
 function goHome(){guard(()=>{if(ghost)ghostCancel();if(zoneMode)setZoneMode(false);if(ref.on)refShow(false);if(!$('v3').hidden)close3D();P=null;pid=null;sel=null;undo=[];dirty=false;claude.hold&&claude.hold(null);document.documentElement.classList.add('home');render();drawHome();window.scrollTo(0,0)})}
 $('bhome').onclick=goHome;
 const openId=id=>{const p=projects.find(x=>x.id===id);if(p)open(p.id,p.plan,p.version)};
-$('hList').onclick=e=>{const c=e.target.closest('[data-cli]');if(c){askCli(c.dataset.cli);return}const r=e.target.closest('.hr');if(r)openId(r.dataset.id)};
+$('hList').onclick=e=>{const x=e.target.closest('[data-del]');if(x){const p=projects.find(z=>z.id===x.dataset.del);if(p)toArchive(p.id,p.name);return}const c=e.target.closest('[data-cli]');if(c){askCli(c.dataset.cli);return}const r=e.target.closest('.hr');if(r)openId(r.dataset.id)};
 $('hList').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hr')){e.preventDefault();openId(e.target.dataset.id)}};
 $('hQ').oninput=()=>{hMsg=0;drawHome()};$('hCl').onchange=e=>{hMsg=0;hCl=e.target.value;drawHome()};
 $('hDt').onchange=e=>{hMsg=0;hDt=e.target.value;if(hDt==='own'&&!hFrom&&!hTo){const n=new Date();$('hFrom').value=hFrom=isoDay(new Date(n.getFullYear(),n.getMonth(),1));$('hTo').value=hTo=isoDay(n)}drawHome()};
@@ -744,13 +744,18 @@ async function archFill(){const box=$('archList');box.textContent='Загруж�
   try{const rows=await claude.archive.list();box.textContent='';if(!rows.length){box.textContent='Архив пуст';return}
     rows.forEach(r=>{const left=Math.max(0,30-Math.floor((Date.now()-new Date(r.deleted_at))/864e5));const d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:6px 8px';
       d.innerHTML='<span><b></b><br><small style="color:var(--mut)"></small></span>';d.querySelector('b').textContent=r.name||r.id;d.querySelector('small').textContent='удалён '+new Date(r.deleted_at).toLocaleDateString('ru-RU')+(r.updated_by?' · '+r.updated_by:'')+' · осталось дней: '+left;
-      const bt=document.createElement('button');bt.textContent='Восстановить';bt.onclick=async()=>{bt.disabled=true;try{await claude.archive.restore(r.id);d.remove();status('Проект восстановлен: '+(r.name||r.id)+' — он появится в списке через несколько секунд')}catch(e){bt.disabled=false;status('Не удалось восстановить: '+(e&&e.message||e))}};d.appendChild(bt);box.appendChild(d)})}
+      const bt=document.createElement('button');bt.textContent='Восстановить';bt.onclick=async()=>{bt.disabled=true;try{await claude.archive.restore(r.id);d.remove();status('Проект восстановлен: '+(r.name||r.id)+' — он появится в списке через несколько секунд')}catch(e){bt.disabled=false;status('Не удалось восстановить: '+(e&&e.message||e))}};const bs=document.createElement('span');bs.style.cssText='display:flex;gap:6px;flex:none';bs.appendChild(bt);
+      if(claude.owner&&claude.owner()){const x=document.createElement('button');x.textContent='Удалить навсегда';x.style.color='var(--red)';bs.appendChild(x);
+        x.onclick=async()=>{if(!confirm('Удалить «'+(r.name||r.id)+'» навсегда? Вернуть план будет нельзя.'))return;x.disabled=bt.disabled=true;
+          try{await claude.archive.purge(r.id);d.remove();if(!box.children.length)box.textContent='Архив пуст';status('Удалён навсегда: '+(r.name||r.id))}catch(e){x.disabled=bt.disabled=false;status('Не удалось удалить: '+(e&&e.message||e));alert('Не удалось удалить план: '+(e&&e.message||e))}}}
+      d.appendChild(bs);box.appendChild(d)})}
   catch(e){box.textContent='Не удалось загрузить архив: '+(e&&e.message||e)}}
 $('barch').onclick=()=>{$('dlgArch').showModal();archFill()};$('archClose').onclick=()=>$('dlgArch').close();
-$('bdelp').onclick=async()=>{if(!P||!pid||!db)return;const nm=P.name||pid;
+async function toArchive(id,nm){if(!db)return;
   if(!confirm('Убрать проект «'+nm+'» в архив? Он исчезнет у всех пользователей. 30 дней его можно восстановить из «Архива», потом он удалится окончательно.'))return;
-  try{await db.doc('projects/'+pid).delete();const i=projects.findIndex(x=>x.id===pid);if(i>=0)projects.splice(i,1);dirty=false;goHome();status('Проект в архиве: '+nm+' (восстановить — кнопка «Архив»)')}
-  catch(e){status('Не удалось удалить: '+(e&&e.message||e))}};
+  try{await db.doc('projects/'+id).delete();const i=projects.findIndex(x=>x.id===id);if(i>=0)projects.splice(i,1);if(id===pid){dirty=false;goHome()}else drawHome();status('Проект в архиве: '+nm+' (восстановить — кнопка «Архив»)')}
+  catch(e){status('Не удалось удалить: '+(e&&e.message||e))}}
+$('bdelp').onclick=()=>{if(P&&pid)toArchive(pid,P.name||pid)};
 if(window.claude&&claude.readOnly){$('bsave').hidden=true;$('bcopy').hidden=true;document.title+=' (только чтение)'}
 // ---- схема помещения: загрузка (фото/скан/PDF) → подложка, масштаб по двум точкам, черновик стен от Claude ----
 let assetsNS=null,sampleNS=null,calib=null;

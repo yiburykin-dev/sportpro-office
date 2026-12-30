@@ -415,6 +415,7 @@
       vertical-align: top;
     }
 
+    .module-tabs.hidden { display: none; }
     .module-tabs {
       display: inline-flex;
       gap: 4px;
@@ -2121,11 +2122,6 @@
       font-weight: 600;
     }
 
-    .installation-project-compact.focused {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
     .installation-summary {
       display: grid;
       grid-template-columns: repeat(6, minmax(130px, 1fr));
@@ -2133,42 +2129,38 @@
       margin: 14px 0;
     }
 
-    .installation-projects-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 10px;
-    }
-
-    .installation-project-card {
-      display: grid;
-      gap: 8px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 12px;
-      background: var(--surface-2);
-    }
-
-    .installation-project-card.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .installation-project-card strong {
-      font-size: 16px;
-    }
-
-    .installation-project-card span {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.35;
-    }
-
-    .installation-project-card-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
+    .inst-bar, .inst-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+    .inst-bar input { flex: 1 1 280px; min-height: 42px; }
+    .inst-bar .btn { min-height: 42px; }
+    .inst-filters label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .inst-filters label[hidden], .inst-filters .btn[hidden] { display: none; }
+    .inst-filters select { min-width: 200px; }
+    .inst-filters select.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .inst-note { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+    .inst-note:empty { display: none; }
+    .inst-list { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+    .inst-list:empty { display: none; }
+    .inst-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) 190px 120px auto; gap: 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .inst-row:last-child { border-bottom: 0; }
+    .inst-row:hover { background: var(--hover); }
+    .inst-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .inst-archive .inst-row { cursor: default; }
+    .inst-archive .inst-row:hover { background: none; }
+    .inst-row > * { overflow-wrap: anywhere; }
+    .inst-row strong { display: block; font-weight: 600; }
+    .inst-row small { display: block; margin-top: 2px; color: var(--muted); }
+    .inst-row .sum { text-align: right; font-weight: 600; white-space: nowrap; }
+    .inst-row .links { display: flex; gap: 14px; justify-content: flex-end; }
+    .inst-row .links button { border: 0; background: none; padding: 4px 0; font: inherit; color: var(--muted); cursor: pointer; }
+    .inst-row .links button:hover { color: var(--accent); text-decoration: underline; }
+    .inst-row .links button.del:hover { color: var(--bad); }
+    .inst-archive { margin-top: 26px; }
+    .inst-archive h3 { margin: 0 0 4px; }
+    @media (max-width: 900px) {
+      .inst-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; }
+      .inst-row .links { grid-column: 1 / -1; justify-content: flex-start; }
+      .inst-filters label { flex: 1 1 150px; }
+      .inst-filters select { min-width: 0; width: 100%; }
     }
 
     .installation-block-grid {
@@ -6644,6 +6636,7 @@
             <p>Проект монтажа, расходы по логистике, проживанию, работам и рабочему времени.</p>
           </div>
           <div class="actions">
+            <button class="btn" id="installationBackBtn" type="button">← Все монтажи</button>
             <button class="btn dashboard-settings-btn" type="button" data-dashboard-settings="installation" data-dashboard-title="Монтаж" title="Настроить показатели">⚙</button>
             <button class="btn" id="installationExportExcelBtn" type="button">Excel</button>
             <button class="btn" id="installationExportPdfBtn" type="button">PDF</button>
@@ -6652,27 +6645,29 @@
           </div>
         </div>
 
-        <section class="panel chart-panel">
-          <div class="toolbar">
-            <div>
-              <h3>Проекты монтажа</h3>
-              <p class="sales-goal">Сохраненные проекты отображаются компактными карточками. Открой проект, чтобы продолжить смету и учет работ.</p>
-              <p class="sales-goal" id="installationCloudStatus" role="status"></p>
-            </div>
+        <section id="installationListView">
+          <div class="inst-bar">
+            <input id="installationFind" type="search" placeholder="Найти монтаж: клуб, город или контрагент" autocomplete="off">
           </div>
-          <div class="installation-projects-list" id="installationProjectsList"></div>
-          <div class="empty hidden" id="installationProjectsEmpty">РџСЂРѕРµРєС‚РѕРІ РїРѕРєР° РЅРµС‚. Р—Р°РїРѕР»РЅРёС‚Рµ РґР°РЅРЅС‹Рµ РЅРёР¶Рµ Рё РЅР°Р¶РјРёС‚Рµ вЂњРЎРѕС…СЂР°РЅРёС‚СЊ РїСЂРѕРµРєС‚вЂќ.</div>
-        </section>
-
-        <section class="panel chart-panel">
-          <div class="toolbar">
-            <div>
-              <h3>Архив проектов монтажа</h3>
-              <p class="sales-goal">Удаленные проекты попадают сюда. При необходимости их можно восстановить.</p>
-            </div>
+          <div class="inst-filters">
+            <label>Контрагент<select id="installationFilterClient"></select></label>
+            <label>Дата монтажа<select id="installationFilterDate">
+              <option value="">За всё время</option><option value="day">Сегодня</option><option value="week">Последние 7 дней</option><option value="month">Этот месяц</option><option value="next">Следующий месяц</option><option value="prev">Прошлый месяц</option><option value="year">Этот год</option><option value="own">Свой период</option>
+            </select></label>
+            <label id="installationFilterFromBox" hidden>С<input id="installationFilterFrom" type="date"></label>
+            <label id="installationFilterToBox" hidden>По<input id="installationFilterTo" type="date"></label>
+            <button class="btn" id="installationFilterReset" type="button" hidden>Сбросить фильтр</button>
           </div>
-          <div class="installation-projects-list" id="installationArchiveList"></div>
-          <div class="empty hidden" id="installationArchiveEmpty">Архив проектов пока пуст.</div>
+          <p class="inst-note" id="installationListNote" role="status"></p>
+          <p class="inst-note" id="installationCloudStatus" role="status"></p>
+          <div class="inst-list" id="installationProjectsList"></div>
+          <div class="empty hidden" id="installationProjectsEmpty"></div>
+          <section class="inst-archive">
+            <h3>Архив</h3>
+            <p class="inst-note">Удалённые проекты лежат здесь, пока их не восстановят или не удалят навсегда.</p>
+            <div class="inst-list" id="installationArchiveList"></div>
+            <div class="empty hidden" id="installationArchiveEmpty">Архив пуст.</div>
+          </section>
         </section>
 
         <section class="panel chart-panel">
@@ -7747,7 +7742,10 @@
     const installationProjectsEmpty = document.querySelector("#installationProjectsEmpty");
     const installationArchiveList = document.querySelector("#installationArchiveList");
     const installationArchiveEmpty = document.querySelector("#installationArchiveEmpty");
-    const installationArchivePanel = installationArchiveList.closest(".panel");
+    const installationArchivePanel = installationArchiveList.closest(".inst-archive");
+    const installationListView = document.querySelector("#installationListView");
+    const installationFind = document.querySelector("#installationFind");
+    const installationFilters = { client: "", date: "", from: "", to: "" };
     const installationSaveProjectBtn = document.querySelector("#installationSaveProjectBtn");
     const installationNewProjectBtn = document.querySelector("#installationNewProjectBtn");
     const installationProjectPanel = installationProjectFields.closest(".panel");
@@ -7776,7 +7774,8 @@
     installationArchiveToggleBtn.type = "button";
     installationArchiveToggleBtn.id = "installationArchiveToggleBtn";
     installationArchiveToggleBtn.textContent = "\u0410\u0440\u0445\u0438\u0432";
-    installationNewProjectBtn.insertAdjacentElement("afterend", installationArchiveToggleBtn);
+    installationNewProjectBtn.textContent = "+ Новый проект";
+    installationListView.querySelector(".inst-bar").append(installationNewProjectBtn, installationArchiveToggleBtn);
     installationArchivePanel.classList.add("hidden");
     const installationSummary = document.querySelector("#installationSummary");
     const installationBars = document.querySelector("#installationBars");
@@ -8242,6 +8241,7 @@
     let activeInstallationProjectId = localStorage.getItem("workspace-tables.installation.activeProjectId") || "";
     let installationEditMode = false;
     let installationListOnlyMode = false;
+    let installationTouched = false;   // в открытом проекте уже что-то изменили
     let activeMemoryMode = "today";
     let activeMemoryCardId = "";
     let memoryReviewRevealed = false;
@@ -9279,7 +9279,8 @@
       if (nextView === "clientSources") ensureClientSourcesLoaded();
       if (nextView === "gymCalculator") renderGymCalculator();
       if (nextView === "installation") {
-        renderInstallation();
+        // Раздел всегда начинается со списка. Правки сохраняются сами, поэтому открытый проект не теряется.
+        leaveInstallationProject();
         syncInstallationProjects();
       }
       if (nextView === "floorPlanner") renderFloorPlanner();
@@ -15566,6 +15567,8 @@
       installationSaveProjectBtn.classList.toggle("hidden", !isEditing);
       installationSaveExitProjectBtn.classList.toggle("hidden", !isEditing);
       installationEditProjectBtn.classList.toggle("hidden", isEditing || isListOnly || !canEditCurrentProject);
+      installationListView.classList.toggle("hidden", !isListOnly);
+      document.querySelector("#installationView > .topbar").classList.toggle("hidden", isListOnly);
       installationProjectPanel.classList.toggle("hidden", isListOnly);
       installationSummary.classList.toggle("hidden", isListOnly);
       installationModeTabs.classList.toggle("hidden", isListOnly);
@@ -15596,78 +15599,162 @@
       installationSaveStatus.textContent = "\u0420\u0435\u0436\u0438\u043c \u0440\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u044f: \u0432\u043d\u0435\u0441\u0438\u0442\u0435 \u043f\u0440\u0430\u0432\u043a\u0438 \u0438 \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u00ab\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u043f\u0440\u043e\u0435\u043a\u0442\u00bb.";
     }
 
+    // Список монтажей: поиск, контрагент и дата. Названия с разным регистром, кавычками и пробелами считаем одним контрагентом.
+    function contractorKey(value) {
+      return String(value || "").toLowerCase().replace(/ё/g, "е").replace(/[«»"'“”„`.,]/g, " ").replace(/\s+/g, " ").trim() || "-";
+    }
+
+    function installationPeriod() {
+      const now = new Date();
+      const day = (y, m, d) => {
+        const date = new Date(y, m, d);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      };
+      const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+      const { from, to } = installationFilters;
+      return {
+        day: [day(y, m, d), day(y, m, d)],
+        week: [day(y, m, d - 6), day(y, m, d)],
+        month: [day(y, m, 1), day(y, m + 1, 0)],
+        next: [day(y, m + 1, 1), day(y, m + 2, 0)],
+        prev: [day(y, m - 1, 1), day(y, m, 0)],
+        year: [`${y}-01-01`, `${y}-12-31`],
+        own: from && to && from > to ? [to, from] : [from, to],
+      }[installationFilters.date] || ["", ""];
+    }
+
     function renderInstallationProjectsList() {
-      installationProjectsEmpty.textContent = "\u041f\u0440\u043e\u0435\u043a\u0442\u043e\u0432 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442. \u0421\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u043d\u043e\u0432\u044b\u0439 \u043f\u0440\u043e\u0435\u043a\u0442 \u0438\u043b\u0438 \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0435 \u043f\u0440\u043e\u0435\u043a\u0442 \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430.";
-      installationArchiveEmpty.textContent = "\u0410\u0440\u0445\u0438\u0432 \u043f\u0440\u043e\u0435\u043a\u0442\u043e\u0432 \u043f\u043e\u043a\u0430 \u043f\u0443\u0441\u0442.";
-      const projects = installationProjects
-        .filter((project) => !project.archivedAt)
-        .slice()
-        .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
-      const archivedProjects = installationProjects
-        .filter((project) => project.archivedAt)
-        .slice()
-        .sort((a, b) => (b.archivedAt || "").localeCompare(a.archivedAt || ""));
-      const showDraft = hasInstallationDraftData() && (!activeInstallationProjectId || !projects.some((project) => project.id === activeInstallationProjectId));
-      const cards = [
-        ...(showDraft ? [installationProjectCardHtml(installationData, { draft: true })] : []),
-        ...projects.map((project) => installationProjectCardHtml(project)),
-      ];
-      installationProjectsEmpty.classList.toggle("hidden", cards.length > 0);
-      installationProjectsList.innerHTML = cards.join("");
-      installationArchiveEmpty.classList.toggle("hidden", archivedProjects.length > 0);
-      installationArchiveList.innerHTML = archivedProjects.map((project) => installationProjectCardHtml(project, { archived: true })).join("");
-      installationArchiveToggleBtn.textContent = `\u0410\u0440\u0445\u0438\u0432${archivedProjects.length ? ` (${archivedProjects.length})` : ""}`;
-      addInstallationCopyButtons();
+      const byDate = (a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "");
+      const projects = installationProjects.filter((project) => !project.archivedAt).sort(byDate);
+      const archived = installationProjects.filter((project) => project.archivedAt).sort((a, b) => (b.archivedAt || "").localeCompare(a.archivedAt || ""));
+      const words = installationFind.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const [from, to] = installationPeriod();
+      const found = projects.filter(({ project }) => {
+        const [start = "", end = start] = [project.dateFrom, project.dateTo].filter(Boolean).sort();
+        const text = `${project.clubName || ""} ${project.city || ""} ${project.contractor || ""}`.toLowerCase();
+        // Монтаж попадает в период, если хотя бы один его день внутри.
+        return words.every((word) => text.includes(word)) && (!(from || to) || start) && (!from || end >= from) && (!to || start <= to);
+      });
+
+      const groups = new Map();
+      found.forEach(({ project }) => {
+        const key = contractorKey(project.contractor);
+        const group = groups.get(key) || { count: 0, name: String(project.contractor || "").trim() || "Не указан" };
+        group.count += 1;
+        groups.set(key, group);
+      });
+      if (installationFilters.client && !groups.has(installationFilters.client)) {
+        const known = projects.find((item) => contractorKey(item.project.contractor) === installationFilters.client);
+        groups.set(installationFilters.client, { count: 0, name: String(known?.project.contractor || "").trim() || "Не указан" });
+      }
+      const clientSelect = document.querySelector("#installationFilterClient");
+      clientSelect.innerHTML = `<option value="">Все контрагенты</option>${[...groups]
+        .sort((a, b) => (a[0] === "-") - (b[0] === "-") || a[1].name.localeCompare(b[1].name, "ru"))
+        .map(([key, group]) => `<option value="${escapeHtml(key)}">${escapeHtml(group.name)} (${group.count})</option>`).join("")}`;
+      clientSelect.value = installationFilters.client;
+      clientSelect.classList.toggle("on", Boolean(installationFilters.client));
+      const dateSelect = document.querySelector("#installationFilterDate");
+      dateSelect.value = installationFilters.date;
+      dateSelect.classList.toggle("on", Boolean(installationFilters.date));
+      document.querySelector("#installationFilterFromBox").hidden = installationFilters.date !== "own";
+      document.querySelector("#installationFilterToBox").hidden = installationFilters.date !== "own";
+      document.querySelector("#installationFilterReset").hidden = !(installationFilters.client || installationFilters.date);
+
+      const rows = found.filter((item) => !installationFilters.client || contractorKey(item.project.contractor) === installationFilters.client);
+      const draft = !activeInstallationProjectId && hasInstallationDraftData();
+      const total = rows.reduce((sum, item) => sum + installationTotals(item).total, 0);
+      document.querySelector("#installationListNote").textContent = projects.length
+        ? `${rows.length === projects.length ? `Монтажей: ${projects.length}` : `Найдено монтажей: ${rows.length} из ${projects.length}`}${total ? ` · общий бюджет ${formatMoney(total)} ₸` : ""}`
+        : "";
+      installationProjectsList.innerHTML = (draft ? installationListRowHtml(installationData, "draft") : "") + rows.map((item) => installationListRowHtml(item)).join("");
+      installationProjectsEmpty.classList.toggle("hidden", rows.length > 0 || draft);
+      installationProjectsEmpty.textContent = projects.length ? "Ничего не найдено. Измените поиск или сбросьте фильтр." : "Монтажей пока нет. Нажмите «+ Новый проект».";
+      installationArchiveEmpty.classList.toggle("hidden", archived.length > 0);
+      installationArchiveList.innerHTML = archived.map((item) => installationListRowHtml(item, "archived")).join("");
+      installationArchiveToggleBtn.textContent = `Архив${archived.length ? ` (${archived.length})` : ""}`;
+    }
+
+    // Удалять навсегда может только администратор (роль «Владелец»).
+    function isWorkspaceOwner() {
+      const own = readStorage("workspace-tables.access");
+      return Boolean(cloudSession.userId) && own.userId === cloudSession.userId && own.role === "owner";
+    }
+
+    function installationListRowHtml(item, kind = "") {
+      const { project } = item;
+      const id = escapeHtml(item.id);
+      const action = (name, label, className = "") => `<button type="button" class="${className}" data-installation-project-action="${name}" data-project-id="${id}">${label}</button>`;
+      const links = {
+        draft: action("discard-draft", "Удалить", "del"),
+        archived: action("restore", "Восстановить") + (isWorkspaceOwner() ? action("delete-final", "Удалить навсегда", "del") : ""),
+      }[kind] ?? action("copy", "Копировать") + action("delete", "Удалить", "del");
+      const open = kind === "archived" ? "" : ` role="button" tabindex="0" data-installation-project-action="${kind === "draft" ? "focus" : "open"}" data-project-id="${id}"`;
+      const note = kind === "draft" ? "Черновик: впишите название и сохраните" : [project.city, kind === "archived" && item.archivedAt ? `в архиве с ${formatDate(item.archivedAt.slice(0, 10))}` : ""].filter(Boolean).join(" · ");
+      return `
+        <div class="inst-row"${open}>
+          <span><strong>${escapeHtml(project.clubName || "Без названия")}</strong><small>${escapeHtml(note)}</small></span>
+          <span>${escapeHtml(project.contractor || "")}</span>
+          <span>${escapeHtml(installationProjectDatesLabel(project))}</span>
+          <span class="sum">${formatMoney(installationTotals(item).total)}</span>
+          <span class="links">${links}</span>
+        </div>`;
+    }
+
+    // Возврат к списку. Новый проект с названием сохраняется, без названия остаётся в списке черновиком.
+    function leaveInstallationProject() {
+      if (installationEditMode && !activeInstallationProjectId && String(installationData.project.clubName || "").trim()) {
+        saveCurrentInstallationProject({ exit: true });
+      }
+      installationEditMode = false;
+      installationListOnlyMode = true;
+      renderInstallation();
     }
 
     function toggleInstallationArchivePanel() {
       installationArchivePanel.classList.toggle("hidden");
+      if (installationArchivePanel.classList.contains("hidden")) return;
+      renderInstallationProjectsList();
+      installationArchivePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function addInstallationCopyButtons() {
-      [installationProjectsList, installationArchiveList].forEach((list) => {
-        list.querySelectorAll(".installation-project-card .actions").forEach((actions) => {
-          if (actions.querySelector('[data-installation-project-action="copy"]')) return;
-          const sourceButton = actions.querySelector("[data-project-id]");
-          const projectId = sourceButton?.dataset.projectId;
-          if (!projectId) return;
-          const beforeButton = actions.querySelector('[data-installation-project-action="delete"], [data-installation-project-action="delete-final"]');
-          const copyButton = document.createElement("button");
-          copyButton.className = "btn";
-          copyButton.type = "button";
-          copyButton.dataset.installationProjectAction = "copy";
-          copyButton.dataset.projectId = projectId;
-          copyButton.textContent = "Копировать";
-          actions.insertBefore(copyButton, beforeButton || null);
-        });
-      });
-    }
-
-    function installationProjectCardHtml(project, options = {}) {
-      const totals = installationTotals(project);
-      const dates = installationProjectDatesLabel(project.project);
-      const active = options.draft || project.id === activeInstallationProjectId;
-      const archived = Boolean(options.archived);
-      return `
-        <article class="installation-project-card ${active ? "active" : ""} ${archived ? "muted" : ""}">
-          <strong>${escapeHtml(project.project.clubName || "Проект без названия")}</strong>
-          <span>${escapeHtml([project.project.city, dates, project.project.contractor].filter(Boolean).join(" · ") || "Данные проекта не заполнены")}</span>
-          <div class="installation-project-card-footer">
-            <span>${options.draft ? "Текущий черновик · еще не сохранен в список" : project.savedAt ? `Сохранен: ${formatDate(project.savedAt.slice(0, 10))}` : "Черновик"}</span>
-            <strong>${formatMoney(totals.total)}</strong>
-          </div>
-          <div class="actions">
-            ${archived
-              ? `<button class="btn primary" type="button" data-installation-project-action="restore" data-project-id="${escapeHtml(project.id)}">Восстановить</button>
-                 <button class="btn danger" type="button" data-installation-project-action="delete-final" data-project-id="${escapeHtml(project.id)}">Удалить навсегда</button>`
-              : options.draft
-              ? `<button class="btn primary" type="button" data-installation-project-action="save-draft">Сохранить</button>`
-              : `<button class="btn ${active ? "" : "primary"}" type="button" data-installation-project-action="${active ? "focus" : "open"}" data-project-id="${escapeHtml(project.id)}">${active ? "Открыт" : "Открыть"}</button>
-                 <button class="btn danger" type="button" data-installation-project-action="delete" data-project-id="${escapeHtml(project.id)}">Удалить</button>`}
-          </div>
-        </article>
-      `;
-    }
+    installationFind.addEventListener("input", renderInstallationProjectsList);
+    document.querySelector("#installationFilterClient").addEventListener("change", (event) => {
+      installationFilters.client = event.target.value;
+      renderInstallationProjectsList();
+    });
+    document.querySelector("#installationFilterDate").addEventListener("change", (event) => {
+      installationFilters.date = event.target.value;
+      if (event.target.value === "own" && !installationFilters.from && !installationFilters.to) {
+        const now = new Date();
+        const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        document.querySelector("#installationFilterFrom").value = installationFilters.from = `${month}-01`;
+        document.querySelector("#installationFilterTo").value = installationFilters.to = `${month}-${String(now.getDate()).padStart(2, "0")}`;
+      }
+      renderInstallationProjectsList();
+    });
+    document.querySelector("#installationFilterFrom").addEventListener("change", (event) => {
+      installationFilters.from = event.target.value;
+      renderInstallationProjectsList();
+    });
+    document.querySelector("#installationFilterTo").addEventListener("change", (event) => {
+      installationFilters.to = event.target.value;
+      renderInstallationProjectsList();
+    });
+    document.querySelector("#installationFilterReset").addEventListener("click", () => {
+      Object.assign(installationFilters, { client: "", date: "", from: "", to: "" });
+      document.querySelector("#installationFilterFrom").value = "";
+      document.querySelector("#installationFilterTo").value = "";
+      renderInstallationProjectsList();
+    });
+    document.querySelector("#installationBackBtn").addEventListener("click", () => {
+      leaveInstallationProject();
+      window.scrollTo({ top: 0 });
+    });
+    installationProjectsList.addEventListener("keydown", (event) => {
+      if ((event.key !== "Enter" && event.key !== " ") || !event.target.matches(".inst-row")) return;
+      event.preventDefault();
+      event.target.click();
+    });
 
     function hasInstallationDraftData() {
       const project = installationData.project || {};
@@ -15711,7 +15798,7 @@
     }
 
     function installationProjectDatesLabel(project = installationData.project) {
-      return [project.dateFrom ? formatDate(project.dateFrom) : "", project.dateTo ? formatDate(project.dateTo) : ""].filter(Boolean).join(" - ");
+      return [...new Set([project.dateFrom, project.dateTo].filter(Boolean))].map(formatDate).join(" - ");
     }
 
     function renderInstallationSummary() {
@@ -15881,13 +15968,13 @@
       const button = event.target.closest("[data-installation-project-action]");
       if (!button) return;
       const projectId = button.dataset.projectId;
-      if (button.dataset.installationProjectAction === "save-draft") {
-        saveCurrentInstallationProject();
-      }
       if (button.dataset.installationProjectAction === "focus") {
-        installationListOnlyMode = false;
+        showInstallationProject();
+      }
+      if (button.dataset.installationProjectAction === "discard-draft" && confirm("Удалить черновик монтажа?")) {
+        installationData = defaultInstallationData();
+        saveInstallationData({ skipProjectUpdate: true });
         renderInstallation();
-        focusInstallationProjectArea();
       }
       if (button.dataset.installationProjectAction === "open") {
         openInstallationProject(projectId);
@@ -15907,15 +15994,6 @@
       if (button.dataset.installationProjectAction === "delete-final") {
         deleteInstallationProjectForever(projectId);
         return;
-      }
-      if (button.dataset.installationProjectAction === "delete" && confirm("Удалить проект монтажа из списка?")) {
-        installationProjects = installationProjects.filter((project) => project.id !== projectId);
-        if (activeInstallationProjectId === projectId) {
-          activeInstallationProjectId = "";
-          localStorage.removeItem("workspace-tables.installation.activeProjectId");
-        }
-        saveInstallationProjects();
-        renderInstallation();
       }
     }
 
@@ -15967,7 +16045,7 @@
       renderInstallation();
       openInstallationProjectFields();
       setInstallationMode("dashboard");
-      focusInstallationProjectArea();
+      window.scrollTo({ top: 0 });
     }
 
     function restoreInstallationProject(projectId) {
@@ -16039,22 +16117,21 @@
       }
       installationData = normalizeInstallationData(project);
       activeInstallationProjectId = installationData.id;
-      installationListOnlyMode = false;
-      installationEditMode = false;
       localStorage.setItem("workspace-tables.installation.activeProjectId", activeInstallationProjectId);
       saveInstallationData({ skipProjectUpdate: true });
-      installationProjectFields.classList.add("hidden");
-      installationProjectToggleBtn.textContent = "Развернуть";
-      renderInstallation();
-      setTimeout(() => focusInstallationProjectArea(), 30);
+      showInstallationProject();
     }
 
-    function focusInstallationProjectArea() {
+    // Проект из списка открывается сразу на правку, как план зала.
+    function showInstallationProject() {
+      installationListOnlyMode = false;
+      installationTouched = false;
+      installationEditMode = myPermission("installation") === "write";   // у кого «просмотр», правку включают кнопкой
+      renderInstallation();
+      if (installationEditMode) openInstallationProjectFields({ focus: false });
       setInstallationMode("dashboard");
-      installationSaveStatus.textContent = `Открыт проект: ${installationData.project.clubName || "без названия"}. Автосохранение включено.`;
-      installationProjectCompact.classList.add("focused");
-      installationProjectCompact.scrollIntoView({ behavior: "smooth", block: "center" });
-      window.setTimeout(() => installationProjectCompact.classList.remove("focused"), 1200);
+      installationSaveStatus.textContent = installationEditMode ? "Правки сохраняются сами." : "";
+      window.scrollTo({ top: 0 });
     }
 
     function handleInstallationClick(event) {
@@ -17247,6 +17324,7 @@
     function saveInstallationData(options = {}) {
       installationData.updatedAt = new Date().toISOString();
       localStorage.setItem(installationStorageKey, JSON.stringify(normalizeInstallationData(installationData)));
+      if (!options.skipProjectUpdate) installationTouched = true;
       if (!options.skipProjectUpdate && activeInstallationProjectId) {
         const project = normalizeInstallationData({ ...installationData, id: activeInstallationProjectId, savedAt: installationData.savedAt || new Date().toISOString() });
         const index = installationProjects.findIndex((item) => item.id === activeInstallationProjectId);
@@ -17267,8 +17345,12 @@
     }
 
     // Проекты монтажа общие (supabase/installations.sql), копия в браузере остаётся запасной.
-    // Побеждает более позднее изменение проекта. Пока проект открыт на редактирование, чужая версия его не заменяет.
+    // Побеждает более позднее изменение проекта. Пока в открытом проекте идёт правка, чужая версия его не заменяет.
     const installationDeleted = () => ({ ...readStorage(installationDeletedKey) });
+
+    function isInstallationBusy() {
+      return installationEditMode && (installationTouched || Boolean(document.activeElement?.closest("#installationView input, #installationView select, #installationView textarea")));
+    }
 
     async function syncInstallationProjects() {
       const status = document.querySelector("#installationCloudStatus");
@@ -17312,7 +17394,7 @@
           const row = remote.get(project.id);
           remote.delete(project.id);
           const mine = time(project.updatedAt);
-          const editing = installationEditMode && project.id === activeInstallationProjectId;
+          const editing = isInstallationBusy() && project.id === activeInstallationProjectId;
           if (!row || mine > time(row.deleted_at || row.data.updatedAt)) {
             next.push(project);
             push.push(project);
@@ -17364,13 +17446,14 @@
             if (!kept.has(id) && !rows.some((row) => row.id === id && row.deleted_at)) installationProjects.unshift(project);
           });
           localStorage.setItem(installationProjectsStorageKey, JSON.stringify(installationProjects));
-          if (!installationEditMode) {
+          if (!isInstallationBusy()) {
             const active = installationProjects.find((project) => project.id === activeInstallationProjectId);
             if (active) installationData = normalizeInstallationData(active);
             else if (rows.some((row) => row.id === activeInstallationProjectId && row.deleted_at)) {
               // Открытый проект удалил другой сотрудник.
               activeInstallationProjectId = "";
               installationListOnlyMode = true;
+              installationEditMode = false;
               installationData = defaultInstallationData();
               localStorage.removeItem("workspace-tables.installation.activeProjectId");
               localStorage.setItem(installationStorageKey, JSON.stringify(installationData));
@@ -17380,7 +17463,7 @@
             renderInstallationProjectsList();
           }
         }
-        status.textContent = "Проекты общие для всех, у кого открыт этот раздел. «Общий бюджет» можно подставить в КП.";
+        status.textContent = "";
       } catch (error) {
         status.textContent = /PGRST205|42P01|404/.test(String(error?.message || error))
           ? "Проекты пока только в этом браузере. Чтобы они стали общими, администратору нужно выполнить supabase/installations.sql."
