@@ -61,7 +61,7 @@ const db={
       const r=await sb(T,{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(Object.assign(row,{workspace_id:WS(),id,version:1}))});
       if(r.status===409)throw err('conflict','Проект с таким номером уже есть');
       if(!r.ok)throw err('http_'+r.status,await r.text());const rows=await r.json();ver[id]=rows[0].version},
-    async delete(){const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({deleted_at:new Date().toISOString()})});if(!r.ok)throw err('http_'+r.status);force=true}}}
+    async delete(){const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({deleted_at:new Date().toISOString(),updated_by:ses.email||''})});if(!r.ok)throw err('http_'+r.status);force=true}}}
 };
 
 const assets={
@@ -89,15 +89,20 @@ const sample={
 const probe=async()=>{try{const r=await sb('/functions/v1/plan-ai',{method:'OPTIONS'});return r.ok}catch(e){return false}};
 
 const archive={
-  async list(){const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&deleted_at=not.is.null&select=id,name,deleted_at,updated_by&order=deleted_at.desc');
+  async list(){const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&deleted_at=gt.2001-01-01&select=id,name,deleted_at,updated_by&order=deleted_at.desc');
     if(!r.ok)throw err('http_'+r.status,await r.text());return r.json()},
   async restore(id){const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({deleted_at:null,updated_at:new Date().toISOString()})});
-    if(!r.ok)throw err('http_'+r.status,await r.text());const rows=await r.json();if(!rows.length)throw err('gone','Проект уже удалён окончательно');ver[id]=rows[0].version;force=true}};
+    if(!r.ok)throw err('http_'+r.status,await r.text());const rows=await r.json();if(!rows.length)throw err('gone','Проект уже удалён окончательно');ver[id]=rows[0].version;force=true},
+  // Навсегда: содержимое стираем сразу, дата 2000 года убирает запись из архива, а ночная очистка (supabase/planner-archive.sql) удаляет и её.
+  async purge(id){const r=await sb(T+'?workspace_id=eq.'+encodeURIComponent(WS())+'&id=eq.'+encodeURIComponent(id)+'&deleted_at=not.is.null',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({name:'',plan:{},deleted_at:'2000-01-01T00:00:00Z',updated_by:ses.email||''})});
+    if(!r.ok)throw err('http_'+r.status,await r.text());if(!(await r.json()).length)throw err('gone','его уже восстановили или удалили')}};
 window.claude={use:async n=>{if(n==='sample'){if(aiOk===null)aiOk=await probe();if(!aiOk)throw err('unavailable','ИИ не подключён');return sample}if(n==='db')return db;if(n==='assets')return assets;if(n==='downloads')return downloads;throw err('unavailable','Недоступно: '+n)},
   // Подсказки контрагентов: база клиентов и организации из КП.
   clients:async()=>{const w='workspace_id=eq.'+encodeURIComponent(WS()),get=async p=>{try{const r=await sb('/rest/v1/'+p);return r.ok?await r.json():[]}catch(e){return[]}};
     const [c,k]=await Promise.all([get('sportpro_clients?'+w+'&deleted_at=is.null&select=name&order=name&limit=1000'),get('sportpro_kp?'+w+'&select=client&order=num.desc&limit=1000')]);
     const m=new Map();[...c.map(x=>x.name),...k.map(x=>x.client)].forEach(n=>{n=String(n||'').replace(/\s+/g,' ').trim();if(n&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n)});return[...m.values()].sort((a,b)=>a.localeCompare(b,'ru'))},
+  // Администратор: роль «Владелец» в разделе «Доступ».
+  owner:()=>{const a=rd('workspace-tables.access');return !!(a&&ses.userId&&a.userId===ses.userId&&a.role==='owner')},
   hold:(id,v)=>{held=id;if(id&&v!=null)ver[id]=v},version:id=>ver[id]||0,
   archive,who:()=>ses.email,readOnly:/[?&]ro=1/.test(location.search)};
 })();
