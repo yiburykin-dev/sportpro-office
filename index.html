@@ -19405,6 +19405,7 @@
         adRecord = normalizeRecord({
           id: createId(),
           date: publishedDate,
+          platform: item.platform,
           type: contentTypeToAdType(item.type),
           topic: item.topic,
           views: 0,
@@ -19430,6 +19431,7 @@
         item.linkedAdId = adRecord.id;
         adRecord.linkedContentId = item.id;
         adRecord.date = publishedDate;
+        adRecord.platform = item.platform || "Instagram";
         adRecord.type = contentTypeToAdType(item.type);
         adRecord.topic = item.topic;
         adRecord.isAd = Boolean(item.isAd);
@@ -19548,6 +19550,18 @@
       const dedupeResult = dedupeLinkedAdRecords();
       if (dedupeResult.removedIds.length) recordsChanged = true;
       if (dedupeResult.contentChanged) contentChanged = true;
+      // До 31.12.2026 площадка из плана терялась, и запись попадала в «Рекламу» как Instagram. Исправляем такие записи, в том числе архивные.
+      // Обратный случай (в плане Instagram, в «Рекламе» другая площадка) не трогаем: так ошибка не проявлялась.
+      const recordsById = new Map(records.map((record) => [record.id, record]));
+      const recordsByContent = new Map(records.filter((record) => record.linkedContentId).map((record) => [record.linkedContentId, record]));
+      contentPlanItems.forEach((item) => {
+        if (!isContentPublished(item) || !item.platform || item.platform === "Instagram") return;
+        const linked = recordsByContent.get(item.id) || recordsById.get(item.linkedAdId);
+        if (!linked || linked.platform !== "Instagram" || (linked.linkedContentId && linked.linkedContentId !== item.id)) return;
+        linked.platform = item.platform;
+        linked.updatedAt = new Date().toISOString();
+        recordsChanged = true;
+      });
       contentPlanItems.forEach((item) => {
         if (item.adSyncDisabled) return;
         if (!isContentPublished(item) || item.archivedAt || isFutureContentDate(item.date)) return;
@@ -19558,6 +19572,7 @@
           adRecord = normalizeRecord({
             id: createId(),
             date: publishedDate,
+            platform: item.platform,
             type: contentTypeToAdType(item.type),
             topic: item.topic,
             views: 0,
@@ -19624,7 +19639,7 @@
         const looksLinked = record.linkedContentId || String(record.conclusion || "").includes("Из контент-плана:");
         if (!looksLinked || Number(record.views) || Number(record.reach) || Number(record.saves) || Number(record.messages)
           || Number(record.followers) || Number(record.likes) || Number(record.forwards) || Number(record.reposts) || Number(record.profileVisits)) return;
-        const key = `${record.date}|${record.type}|${normalizeMemoryText(record.topic)}|${normalizeMemoryText(record.conclusion)}`;
+        const key = `${record.date}|${record.platform}|${record.type}|${normalizeMemoryText(record.topic)}|${normalizeMemoryText(record.conclusion)}`;
         const list = groups.get(key) || [];
         list.push(record);
         groups.set(key, list);
