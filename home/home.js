@@ -134,9 +134,7 @@
           ['Бюджет за 30 дней', money(fresh.reduce((a, x) => a + installationTotals(x.x).total, 0)) + ' ₸'], ...(arch ? [['В архиве, не посчитаны', num(arch)]] : [])] };
     },
     ads() {
-      // Публикация из контент-плана попадает в «Рекламу» без площадки и записывается как Instagram, поэтому площадку берём из плана.
-      const place = new Map(contentPlanItems.map((x) => [x.id, x.platform]));
-      const pub = records.filter(isPublishedAdRecord), of = (p) => pub.filter((x) => (place.get(x.linkedContentId) || x.platform) === p), fresh = (l) => l.filter((x) => x.date >= from30());
+      const pub = records.filter(isPublishedAdRecord), of = (p) => pub.filter((x) => x.platform === p), fresh = (l) => l.filter((x) => x.date >= from30());
       const ig = of('Instagram'), yt = of('YouTube'), rest = pub.length - ig.length - yt.length;
       return { nums: [[num(ig.length), 'в Instagram', plus(fresh(ig).length, 'за 30 дней')], [num(yt.length), 'на YouTube', plus(fresh(yt).length, 'за 30 дней')]],
         facts: [...(rest ? [['На других площадках', num(rest)]] : []), ['Подписчики Instagram', num(getAccountFollowersTotal('Instagram'))], ['Подписчики YouTube', num(getAccountFollowersTotal('YouTube'))],
