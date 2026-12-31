@@ -1,0 +1,79 @@
+/* Сводка: открывается по клику на логотип. Цвета берём из theme.css, свой только тёмно-синий фон шапки. */
+.brand { position: relative; }
+.brand-home { position: absolute; inset: 0; z-index: 1; border: 0; border-radius: 8px; background: transparent; }
+.brand:hover .brand-mark, .brand:hover .brand-avatar { opacity: .8; }
+
+#homeView { --hero: #0f3f7a; max-width: 1480px; margin: 0 auto; }
+[data-theme="dark"] #homeView { --hero: #17314f; }
+#homeView .title { display: none; }
+
+.hm-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 1.5fr); gap: 20px 44px; align-items: end; padding: 28px 32px 22px; border-radius: 14px; background: var(--hero); color: #fff; }
+/* Диск штанги, обрезанный краем */
+.hm-hero::before { content: ""; position: absolute; left: -130px; top: -150px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, transparent 0 32px, rgba(255,255,255,.07) 33px 74px, transparent 75px 116px, rgba(255,255,255,.05) 117px 186px, transparent 187px); pointer-events: none; }
+.hm-hero > * { position: relative; }
+.hm-hero.solo { grid-template-columns: minmax(0, 1fr); }
+.hm-hi { align-self: start; }
+.hm-hi h3 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; }
+.hm-hi p { margin: 6px 0 0; color: #c6d8ef; }
+.hm-lead { margin-top: 28px; }
+.hm-lead strong { display: block; font-size: 60px; line-height: 1; font-weight: 600; letter-spacing: -.02em; }
+.hm-lead span { display: block; margin-top: 8px; color: #dce8f7; }
+.hm-chart { min-width: 0; }
+.hm-chart h4 { margin: 0 0 14px; font-size: 13px; font-weight: 400; color: #c6d8ef; }
+.hm-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 132px; border-bottom: 1px solid rgba(255,255,255,.35); }
+.hm-bar { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; outline: 0; }
+.hm-bar i { width: min(24px, 66%); border-radius: 4px 4px 0 0; background: #7fabe0; }
+.hm-bar.now i { background: #fff; }
+.hm-bar:hover i, .hm-bar:focus-visible i { background: #cfe1f7; }
+.hm-bar b { margin-bottom: 4px; font-size: 13px; }
+.hm-tip { position: absolute; bottom: calc(100% - 46px); left: 50%; z-index: 3; transform: translateX(-50%); display: none; padding: 7px 11px; border-radius: 8px; background: #fff; color: #48525f; font-size: 12.5px; white-space: nowrap; text-align: center; pointer-events: none; }
+.hm-tip strong { display: block; color: #1d2530; font-size: 14px; }
+.hm-bar:hover .hm-tip, .hm-bar:focus-visible .hm-tip { display: block; }
+.hm-bar:nth-child(-n+2) .hm-tip { left: 0; transform: none; }
+.hm-bar:nth-child(n+11) .hm-tip { left: auto; right: 0; transform: none; }
+.hm-ends { display: flex; justify-content: space-between; margin-top: 6px; color: #c6d8ef; font-size: 12.5px; }
+
+.hm-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 0; }
+.hm-line h3, .hm-group { margin: 0; font-size: 15px; font-weight: 600; }
+.hm-alert { display: inline-flex; gap: 8px; align-items: baseline; min-height: 36px; padding: 7px 13px; border: 1px solid var(--warn-line); border-radius: 8px; background: var(--warn-soft); color: var(--warn-ink); text-align: left; }
+.hm-alert b { font-variant-numeric: tabular-nums; }
+.hm-alert.bad { border-color: transparent; background: var(--bad-bg); color: var(--bad); }
+.hm-alert:hover { text-decoration: underline; }
+.hm-calm { color: var(--mut); }
+.hm-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--mut); font-size: 13px; }
+
+.hm-group { margin: 26px 0 10px; }
+.hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.hm-card { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; transition: border-color .15s; }
+.hm-card:hover { border-color: var(--acc); }
+.hm-top { display: flex; align-items: center; gap: 10px; color: var(--ink2); font-weight: 600; }
+.hm-top svg { width: 20px; height: 20px; color: var(--acc); flex: none; }
+.hm-top em { margin-left: auto; color: var(--faint); font-style: normal; font-size: 18px; line-height: 1; }
+.hm-card:hover .hm-top em { color: var(--acc); }
+.hm-nums { display: flex; gap: 28px; margin: 16px 0 12px; }
+.hm-num { min-width: 0; }
+.hm-num strong { display: block; font-size: 32px; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.hm-num span { display: block; margin-top: 3px; color: var(--mut); font-size: 13px; }
+.hm-num .hm-new { color: var(--ok); }
+.hm-meter { display: block; height: 8px; margin: 0 0 12px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.hm-meter i { display: block; height: 100%; border-radius: 4px; background: var(--acc); }
+.hm-facts { display: block; }
+.hm-fact { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-top: 1px solid var(--hair); font-size: 13px; color: var(--mut); }
+.hm-fact b { min-width: 0; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-fact span { flex: none; }
+.hm-fact.bad b { color: var(--bad); }
+.hm-msg { display: block; margin: 16px 0 10px; color: var(--mut); }
+
+/* На телефоне и планшете логотип раньше прятался, а он теперь открывает сводку. */
+@media (max-width: 1080px) {
+  .sidebar .brand, body.sidebar-collapsed .sidebar .brand { display: flex; align-items: center; justify-content: flex-start; width: auto; min-height: 36px; padding: 0 6px; border: 0; }
+  .sidebar .brand .brand-mark, body.sidebar-collapsed .sidebar .brand .brand-mark { display: block; width: 124px; margin: 0; }
+  .sidebar .brand h1, .sidebar .brand .brand-avatar, body.sidebar-collapsed .sidebar .brand .brand-avatar { display: none; }
+}
+@media (max-width: 860px) {
+  .hm-hero { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 18px; }
+  .hm-lead { margin-top: 18px; }
+  .hm-tools { margin-left: 0; width: 100%; }
+}
+@media (max-width: 680px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } .hm-lead strong { font-size: 48px; } }
+@media (prefers-reduced-motion: reduce) { .hm-card { transition: none; } }
