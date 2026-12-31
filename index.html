@@ -6,6 +6,7 @@
   <title>Рабочие таблицы</title>
   <link rel="stylesheet" href="theme.css">
   <script src="theme.js"></script>
+  <link rel="stylesheet" href="home/home.css">
   <style>
     /* Единый стиль программы: те же цвета, что в КП, Резервах и Обучении. */
     :root {
@@ -4849,6 +4850,7 @@
         <img class="brand-mark" id="brandLogo" src="assets/logo-blue.png" alt="SPORTPRO">
         <span class="brand-avatar" role="img" aria-label="SPORTPRO"></span>
         <h1>Office</h1>
+        <button class="brand-home" id="brandHome" type="button" title="Сводка" aria-label="Открыть сводку"></button>
       </div>
       <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Свернуть боковую панель" title="Свернуть боковую панель">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.4 6 17 7.6 12.6 12 17 16.4 15.4 18l-6-6 6-6Z"/></svg>
@@ -4946,6 +4948,11 @@
           </span>
         </button>
       </div>
+
+      <section id="homeView" class="hidden">
+        <div class="title"><h2>Сводка</h2></div>
+        <div id="homeBody"></div>
+      </section>
 
       <section id="adsView">
         <div class="topbar">
@@ -7553,6 +7560,7 @@
   <button class="scroll-top-btn" id="scrollTopBtn" type="button" aria-label="Наверх" title="Наверх">↑</button>
 
   <script src="assets/kp-logo-data.js"></script>
+  <script src="home/home.js"></script>
   <script>
     const storageKey = "workspace-tables.ads.records";
     const funnelStorageKey = "workspace-tables.ads.funnel";
@@ -7861,6 +7869,7 @@
     const contentCancelEditBtn = document.querySelector("#contentCancelEditBtn");
     const funnelFormTitle = document.querySelector("#funnelFormTitle");
     const views = {
+      home: document.querySelector("#homeView"),
       ads: document.querySelector("#adsView"),
       contentPlan: document.querySelector("#contentPlanView"),
       proposal: document.querySelector("#proposalView"),
@@ -9276,6 +9285,8 @@
       const barName = views[nextView].querySelector(".title h2")?.textContent.trim() || document.querySelector(`.nav [data-view="${nextView}"]`)?.title || "";
       document.querySelector("#barTitle").textContent = barName;
       document.title = `${barName} · SPORTPRO`;
+      document.querySelector("#brandHome").toggleAttribute("aria-current", nextView === "home");
+      if (nextView === "home") window.sportproHome.open();
       if (nextView === "clientSources") ensureClientSourcesLoaded();
       if (nextView === "gymCalculator") renderGymCalculator();
       if (nextView === "installation") {
@@ -9347,6 +9358,7 @@
       renderProposal();
       renderMemory();
       applyAllDashboardSettings();
+      window.sportproHome.refresh();
     }
 
     function applySidebarState(collapsed) {
@@ -12852,6 +12864,7 @@
       }
       renderUserProfile();
       renderUserProfileEditor();
+      window.sportproHome.refresh();
     }
 
     function currentUserProfileKey() {
@@ -13335,6 +13348,7 @@
       views.access.classList.toggle("profile-only", profileOnly);
       if (navigationReady && isViewClosed(currentAppView)) activateMainView(firstOpenView());
       else if (navigationReady && currentAppView === "access") document.querySelector("#barTitle").textContent = accessName;
+      if (navigationReady) window.sportproHome.refresh();
     }
 
     async function refreshMyAccess() {
@@ -22400,6 +22414,6 @@
         .replaceAll("'", "&apos;");
     }
   </script>
-<script src="version-check.js" data-also="planner/index.html,theme.css"></script>
+<script src="version-check.js" data-also="planner/index.html,theme.css,home/home.js,home/home.css"></script>
 </body>
 </html>
